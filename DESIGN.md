@@ -181,7 +181,14 @@ Mesures en 4G lente (1,6 Mbit/s, 150 ms) sur téléphone moyen (processeur 4× p
   moteur de carte (`modulepreload`, `fetchpriority="low"`) ; connexion à Supabase ouverte d'avance (`preconnect`) ;
   calcul des tuiles demandé dès la page chargée (`prefetch`, même adresse que MapLibre, `?v=` = sa version). Mesuré :
   démarrage du site 3,7 → 1,9 s, premier affichage 3,8 → 2,3 s, restaurants sur la carte 0,3 à 0,5 s plus tôt. En
-  changeant une bibliothèque de `vendor/`, changer aussi ces adresses.
+  changeant une bibliothèque de `vendor/`, changer aussi ces adresses, et celles de `PRECACHE` dans `sw.js`.
+- **Visites suivantes** (`sw.js`, 28/11/2026) : la page est demandée au réseau pendant que le service worker démarre
+  (« navigation preload ») ; la page et les bibliothèques sont gardées dès l'installation ; réseau coupé : page en
+  0,1 s ; serveur qui ne répond pas : page gardée au bout de 3 s (6 s avant, et rien tant que la page n'avait pas été
+  gardée lors d'une visite).
+- **MapLibre 6.18** (au lieu de 6.14) : corrections pour iPhone (carte qui ne chargeait plus après un passage en
+  arrière-plan, sur Safari 26.6 et quand iOS coupe les calculs en arrière-plan ; carte réduite à un pixel au retour)
+  et tuiles chargées plus vite ; +12 Ko. Mêmes parcours et mêmes captures qu'avec la 6.14.
 - **Une image = une adresse** : le logo `icon-192.png?v=2` partout (il était téléchargé deux fois, avec et sans `?v=2`).
 - **Pas de texte qui saute au chargement** : la mention « © OpenStreetMap » est repliée en bouton « i » dès que MapLibre
   la remplit (elle s'affichait dépliée puis sautait : décalage de mise en page 0,05 → 0).
