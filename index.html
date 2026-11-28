@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <!-- Sources autorisées (CSP) : générée par scripts/csp.mjs, à relancer après toute modification d'un script de la page -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-aW1U8DUWi1hfyoLjjr2+vvY1jdn70QBlXK2+RRnh8tg=' 'sha256-Y6GSibUZXgeceIaN+k577iZs6vKrcmW5fkplGtBw4/s=' 'sha256-iB5EYR5wdnieOkfYcDfo3Rt3CUJv9/waiAh1mloskWU=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-iB5EYR5wdnieOkfYcDfo3Rt3CUJv9/waiAh1mloskWU=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <!-- Mobile-first : plein écran ; le zoom de la page reste possible (accessibilité : agrandir le texte à deux doigts) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Restaurants, food-trucks, kebabs, pizzas, burgers et douceurs de La Roche-sur-Yon sur une carte, avec les bons plans du moment. Gratuit pour les clients." />
@@ -68,7 +68,7 @@
       // Feuille de style de la carte chargée sans bloquer l'affichage (l'écran de chargement peut apparaître tout de suite)
       var css = document.createElement('link');
       css.rel = 'stylesheet';
-      css.href = 'vendor/maplibre-gl-6.14.0/maplibre-gl.css';
+      css.href = 'vendor/maplibre-gl-6.18.0/maplibre-gl.css';
       document.head.appendChild(css);
     })();
   </script>
@@ -86,10 +86,10 @@
   <!-- MapLibre GL : moteur de secours (carte « style Google Maps ») utilisé tant qu'aucune clé Google n'est configurée.
        Feuille de style ajoutée par le script ci-dessus ; le moteur est téléchargé dès maintenant (priorité basse : après
        la page et Supabase) et lancé en bas de page. -->
-  <link rel="modulepreload" href="vendor/maplibre-gl-6.14.0/maplibre-gl.mjs" fetchpriority="low" />
+  <link rel="modulepreload" href="vendor/maplibre-gl-6.18.0/maplibre-gl.mjs" fetchpriority="low" />
 
   <noscript>
-    <link rel="stylesheet" href="vendor/maplibre-gl-6.14.0/maplibre-gl.css" />
+    <link rel="stylesheet" href="vendor/maplibre-gl-6.18.0/maplibre-gl.css" />
   </noscript>
 
   <style>
@@ -4809,7 +4809,7 @@
      Module chargé en parallèle : l'écran de compte et le reste du site n'attendent pas ce gros fichier.
      Son calcul des tuiles (maplibre-gl-worker.mjs) est trouvé par le module lui-même, dans le même dossier. -->
 <script>
-  window.__maplibreReady = import('./vendor/maplibre-gl-6.14.0/maplibre-gl.mjs')
+  window.__maplibreReady = import('./vendor/maplibre-gl-6.18.0/maplibre-gl.mjs')
     .then(function (m) { window.maplibregl = m; })
     .catch(function () { window.__maplibreFailed = true; });
 </script>
@@ -16613,6 +16613,6 @@
 <!-- Calcul des tuiles de la carte (maplibre-gl-worker.mjs, 131 Ko) : demandé dès que la page est chargée, au lieu
      d'attendre que la carte soit créée (le réseau restait inoccupé entre les deux) ; les repères apparaissent plus tôt
      à la première visite. Même adresse que celle construite par MapLibre (« ?v= » : sa version). -->
-<link rel="prefetch" href="vendor/maplibre-gl-6.14.0/maplibre-gl-worker.mjs?v=6.14.0" />
+<link rel="prefetch" href="vendor/maplibre-gl-6.18.0/maplibre-gl-worker.mjs?v=6.18.0" />
 </body>
 </html>
