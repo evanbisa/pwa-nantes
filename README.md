@@ -46,6 +46,27 @@ Pour toucher aussi les jeunes actifs et les trentenaires, pas seulement les étu
   depuis l'école »). Puce « 📍 Ma position ▾ » au début des filtres, et « Mes lieux » dans le profil. Les lieux restent
   **sur l'appareil** (`localStorage`, clé `flashmiam:places`) : rien n'est envoyé au serveur.
 
+## Audit du 25 novembre 2026 : ce qui a changé
+
+- **Couleur** : orange du logo partout (carte, espace restaurateur, pages `/app/`) ; le bleu ne sert plus qu'à « ma
+  position ». Champ actif orange vif, rouge réservé aux erreurs. Thème par défaut : comme le téléphone.
+- **Horaires par jour** (`opening_hours.days`, jusqu'à 3 créneaux par jour, chevauchements refusés) et **fermeture
+  exceptionnelle** (`closed_from` / `closed_until` / `closure_note`) : la fiche reste visible avec « Fermé jusqu'au … ».
+- **Catégories** : Asiatique, Tacos, Crêperie, Boulangerie, Café, Bar, Cuisine du monde, Traditionnel ; « Sucré ».
+  **Infos pratiques** (`amenities` : sur place, terrasse, végétarien, halal…) avec filtres « Pratique » ; **liens**
+  Instagram, site, commande (`links`, clics dans les statistiques) ; gamme de prix calculée d'après la carte.
+- **Avis vérifiés** (`reviews.verified`, badge « ✓ Visite vérifiée », explication du contrôle des avis) ; option
+  « avis réservés aux visites validées » (`reviews_verified_only`).
+- **Offres** : modifier, prolonger de 7 jours, republier une offre terminée ; liste client avec ouvert / fermé et fin.
+- **Compte client** : prénom et nom, e-mail, mot de passe, « Mes avis », « Mes visites » ; inscription : prénom,
+  e-mail, mot de passe, puis sexe et âge.
+- **Visiteur** : « Voir la carte » ouvre la carte directement (plus d'écran de localisation).
+- **Pages publiques des restaurants** (`scripts/restaurant-pages.mjs`, `/restaurants/<nom>-<id>/`) : Google et
+  aperçus des liens partagés. Republication quotidienne si le secret `VERCEL_DEPLOY_HOOK` est enregistré
+  (`.github/workflows/pages-restaurants.yml`).
+- **Carte de fidélité** (`loyalty_goal`, `loyalty_reward`, table `loyalty_rewards`), **équipiers** qui scannent
+  (`merchant_staff`, 5 au plus), **plats** avec étiquettes, photo et « épuisé aujourd'hui » (`menu_json`).
+
 ## Visiteurs sans compte
 
 La carte s'ouvre **sans compte** : bouton « Voir la carte → » en haut de l'écran d'accueil (le choix est gardé : les
@@ -179,6 +200,15 @@ iPhone 15 Pro Max, iPhone SE, Android), pour tout essayer depuis un ordinateur :
 vrais comptes et ses vraies données. Pour cela, le site accepte d'être affiché dans un cadre **par lui-même
 seulement** (`X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`) ; un autre site ne peut toujours pas
 l'afficher. Le modèle choisi indique au site s'il est sur iPhone ou Android (`FLASHMIAM_SIM.platform`).
+
+## Mesurer la fluidité sur un vrai téléphone
+
+`https://flashmiam.fr/?mesure` ouvre le site avec un petit panneau de mesure (`mesure.js`, téléchargé seulement avec ce
+lien). On fait 5 gestes (glisser la carte, zoomer à deux doigts, ouvrir une fiche, la fermer, ouvrir les offres) ; chaque
+case se coche toute seule, puis « Voir le résultat » affiche, pour chaque geste, les images par seconde, la part
+d'images en retard (saccades), la pire image et le temps de réaction au toucher, avec le modèle et le système du
+téléphone. Rien n'est envoyé : capture d'écran ou bouton « Copier le résultat ». Les gestes de la mesure ne comptent pas
+dans les statistiques des restaurants. Désactiver le mode Économie d'énergie avant (il limite l'écran à 30 images/s).
 
 ## Tester en local
 

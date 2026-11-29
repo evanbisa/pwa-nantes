@@ -80,7 +80,7 @@ export default function AgePicker({ value, onChange, labelledBy, onEnter }: {
         </span>
         <span
           aria-hidden
-          className="su-thumb absolute top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-brand bg-white shadow-md transition-transform group-active:scale-110 dark:border-brand-night dark:bg-night dark:shadow-[0_0_18px_rgb(255_122_69/0.45)]"
+          className="su-thumb absolute top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-slate-900 bg-white shadow-md transition-transform group-active:scale-110 dark:border-white dark:bg-night dark:shadow-[0_0_18px_rgb(255_122_69/0.45)]"
           style={{ left: `${pct}%` }}
         />
       </div>
@@ -114,7 +114,7 @@ function HoldButton({ label, disabled, onStep, children }: { label: string; disa
       type="button" aria-label={label} disabled={disabled}
       onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
       onClick={() => { if (held.current) { held.current = false; return; } step.current(); }}
-      className="grid h-14 w-14 place-items-center rounded-full bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-30 dark:bg-white/[0.05] dark:text-zinc-200 dark:ring-white/10 dark:backdrop-blur-xl dark:hover:bg-white/10 dark:focus-visible:ring-brand-night"
+      className="grid h-14 w-14 place-items-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-100 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-30 dark:bg-white/[0.05] dark:text-zinc-200 dark:ring-white/10 dark:backdrop-blur-xl dark:hover:bg-white/10 dark:focus-visible:ring-brand-night"
     >
       {children}
     </button>

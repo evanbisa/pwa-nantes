@@ -10,7 +10,7 @@ NEXT_PUBLIC_BASE_PATH=/app npm run build   # inclut la vérification des types
 cd ..
 rm -rf dist
 mkdir -p dist
-cp index.html confidentialite.html conditions.html sw.js icon-192.png icon-512.png icon-1024.png icon-maskable-192.png icon-maskable-512.png icon-maskable-1024.png apple-touch-icon.png favicon.ico favicon-96.png og-image.jpg manifest.webmanifest qr-worker.js dist/
+cp index.html confidentialite.html conditions.html sw.js icon-192.png icon-512.png icon-1024.png icon-maskable-192.png icon-maskable-512.png icon-maskable-1024.png apple-touch-icon.png favicon.ico favicon-96.png og-image.jpg manifest.webmanifest qr-worker.js mesure.js dist/
 # Réglages de publication (variable MAP_STYLE : style de la carte), puis politique de sécurité du contenu (CSP)
 # recalculée sur les pages publiées : toujours à jour
 node scripts/config.mjs dist/index.html
@@ -21,5 +21,7 @@ cp -r simulateur dist/   # simulateur de téléphone (/simulateur/) : le site da
 cp -r web/out dist/app
 # Référencement : adresse principale (SITE_URL) dans les balises de partage, robots.txt, sitemap.xml, page 404
 node scripts/seo.mjs dist
+# Une page par restaurant en ligne (Google, aperçus des liens partagés) et le plan du site à jour
+node scripts/restaurant-pages.mjs dist
 # Version publiée (numéro du commit, fourni par Vercel) : les vérifications en ligne attendent qu'elle soit arrivée
 printf '%s\n' "${VERCEL_GIT_COMMIT_SHA:-${GITHUB_SHA:-}}" > dist/version.txt

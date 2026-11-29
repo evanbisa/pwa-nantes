@@ -3,15 +3,21 @@
 /* « dark: » suit le mode nuit choisi sur la carte (attribut data-theme), pas seulement le système */
 @custom-variant dark (&:where([data-theme="night"], [data-theme="night"] *));
 
+/*
+ * Monde « étiquette du marché » (comme la carte, index.html, et DESIGN.md) : police du système, comme Apple (SF Pro sur
+ * iPhone et Mac, Roboto sur Android, Segoe sur Windows ; rien à télécharger), encre bleu marine à la place des gris,
+ * orange du logo #ff4d2e réservé à l'action principale et aux offres.
+ */
+
 :root {
   --background: #ffffff;
-  --foreground: #202124;
+  --foreground: #16213a;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 /*
@@ -22,10 +28,19 @@
  * Passage d'une question à l'autre : l'écran glisse, et ses éléments apparaissent l'un après l'autre en sortant du flou.
  */
 @theme {
-  --color-brand: #d9381e;
-  --color-brand-strong: #b93815;
-  --color-brand-night: #ff8a5c;
-  --color-night: #111113;
+  --color-brand: #ff4d2e;
+  --color-brand-strong: #d9361a;
+  --color-brand-night: #ff6a45;
+  --color-night: #0e1626;
+  /* Gris de Tailwind (slate, zinc) → encre bleu marine ; orange de Tailwind → orange du logo (#ff4d2e en 500) */
+  --color-slate-50: #f6f7fa; --color-slate-100: #eef0f4; --color-slate-200: #dfe3ea; --color-slate-300: #c5cbd7; --color-slate-400: #9aa3b5;
+  /* slate-500 (texte secondaire) : #6c7790 → #67728a le 28/11/2026, 2 % plus foncé, pour le contraste minimum des petits
+     textes (4,5:1 ; il était à 4,49 sur blanc et 4,19 sur le fond gris des pages juridiques). Mode nuit : voir plus bas. */
+  --color-slate-500: #67728a; --color-slate-600: #55607a; --color-slate-700: #3a4560; --color-slate-800: #243049; --color-slate-900: #16213a; --color-slate-950: #0e1626;
+  --color-zinc-50: #f6f7fa; --color-zinc-100: #eef0f4; --color-zinc-200: #dfe3ea; --color-zinc-300: #c5cbd7; --color-zinc-400: #9aa3b5;
+  --color-zinc-500: #6c7790; --color-zinc-600: #55607a; --color-zinc-700: #3a4560; --color-zinc-800: #243049; --color-zinc-900: #16213a; --color-zinc-950: #0e1626;
+  --color-orange-50: #fff1ec; --color-orange-100: #ffdfd4; --color-orange-200: #ffbfaa; --color-orange-300: #ff9a7c; --color-orange-400: #ff6a45;
+  --color-orange-500: #ff4d2e; --color-orange-600: #d9361a; --color-orange-700: #b02a10; --color-orange-800: #8a220e; --color-orange-900: #6e1e10; --color-orange-950: #3d0f07;
   --animate-step-next: step-next 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-step-prev: step-prev 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-pop: pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -45,63 +60,26 @@
   .su-cascade > * > :nth-child(n + 6) { animation-delay: 250ms; }
 }
 
-/* Jour : halos chauds dans la carte, mots clés et bouton principal orange → rouge, choix coché au contour dégradé */
-.su-glow {
-  background:
-    radial-gradient(30rem 20rem at 88% -6%, rgb(255 194 51 / 0.22), transparent 70%),
-    radial-gradient(28rem 22rem at -8% 45%, rgb(255 138 61 / 0.12), transparent 70%),
-    radial-gradient(26rem 20rem at 100% 100%, rgb(255 77 46 / 0.10), transparent 70%);
-}
-.su-em {
-  background: linear-gradient(90deg, #e67700, #f0501f 50%, #d9301a);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone;
-}
-.su-cta {
-  background: linear-gradient(100deg, #f2610c, #e8401c 55%, #d9301a);
-  text-shadow: 0 1px 1px rgb(120 30 0 / 0.25);
-  box-shadow: 0 14px 30px -12px rgb(232 64 28 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.25);
-}
-.su-cta:hover:not(:disabled) { filter: brightness(1.05); }
-.su-cta:disabled { box-shadow: none; }
-.su-picked {
-  border-color: transparent;
-  background: linear-gradient(#fff6ef, #fff6ef) padding-box, linear-gradient(135deg, #ffc233, #ff8a3d 50%, #ff4d2e) border-box;
-  box-shadow: 0 8px 24px -12px rgb(232 64 28 / 0.4);
-}
-.su-gradient { background: linear-gradient(90deg, #ffc233, #ff8a3d 50%, #ff4d2e); }
-
-/* Nuit : halos chauds très doux derrière la page */
-[data-theme="night"] .su-glow {
-  background:
-    radial-gradient(38rem 26rem at 50% 16%, rgb(255 138 61 / 0.13), transparent 70%),
-    radial-gradient(26rem 22rem at 6% 74%, rgb(255 77 46 / 0.09), transparent 70%),
-    radial-gradient(28rem 24rem at 96% 94%, rgb(255 194 51 / 0.07), transparent 70%);
-}
-/* Nuit : mots clés en dégradé, plus lumineux */
-[data-theme="night"] .su-em { background: linear-gradient(90deg, #ffd25e, #ff9a4d 50%, #ff6a4a); -webkit-background-clip: text; background-clip: text; }
-/* Nuit : bouton principal sombre au contour dégradé, avec une lueur orangée */
-[data-theme="night"] .su-cta {
-  border: 1.5px solid transparent;
-  background: linear-gradient(#17171b, #17171b) padding-box, linear-gradient(100deg, #ffc233, #ff8a3d 50%, #ff4d2e) border-box;
-  color: #fff; text-shadow: none;
-  box-shadow: 0 10px 36px -14px rgb(255 106 61 / 0.6);
-}
-[data-theme="night"] .su-cta:hover:not(:disabled) {
-  filter: none;
-  background: linear-gradient(#1f1f25, #1f1f25) padding-box, linear-gradient(100deg, #ffc233, #ff8a3d 50%, #ff4d2e) border-box;
-}
-[data-theme="night"] .su-cta:disabled { box-shadow: none; }
-/* Nuit : choix coché (sexe), contour dégradé */
-[data-theme="night"] .su-picked {
-  background: linear-gradient(#1f1915, #1f1915) padding-box, linear-gradient(135deg, #ffc233, #ff8a3d 50%, #ff4d2e) border-box;
-  box-shadow: 0 8px 30px -12px rgb(255 106 61 / 0.55);
-}
+/*
+ * Inscription : panneau uni, titres d'une seule couleur ; orange réservé au bouton principal et aux liens (choix coché,
+ * progression, curseur et champ actif à l'encre, 27/11/2026). Pas de halo ni de dégradé (comme l'écran de compte de la carte, index.html).
+ */
+.su-glow { background: none; }
+.su-em { color: inherit; font-style: normal; }
+.su-cta { border-radius: 14px; background: #ff4d2e; color: #16213a; font-weight: 700; text-shadow: none; box-shadow: none; transition: background-color 0.15s; }
+.su-cta:hover:not(:disabled) { background: #e8401f; }
+.su-picked { border-color: #16213a; background: #fff; color: #16213a; box-shadow: none; }
+.su-gradient { background: #16213a; }
+[data-theme="night"] .su-cta { background: #ff6a45; color: #0e1626; border: 0; }
+[data-theme="night"] .su-cta:hover:not(:disabled) { background: #ff8a73; }
+[data-theme="night"] .su-picked { border-color: #f2f4f8; background: rgb(242 244 248 / 0.08); color: #f2f4f8; }
+[data-theme="night"] .su-gradient { background: #f2f4f8; }
 
 /* Mode nuit seulement s'il a été choisi (par défaut : mode jour, quel que soit le réglage du téléphone) */
 [data-theme="night"] {
-  --background: #202124;
-  --foreground: #e8eaed;
+  --background: #0e1626;
+  --foreground: #f2f4f8;
+  --color-slate-500: #6c7790;   /* la nuit, slate-500 sert sur fond sombre : on garde l'ancien gris (plus clair = plus lisible) */
 }
 
 html,
@@ -116,6 +94,11 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Titres : lignes équilibrées. Espacement des lettres : celui du système (Safari applique de lui-même la table de
+   SF Pro, propre à chaque taille ; en ajouter un doublerait l'effet). */
+h1, h2 { text-wrap: balance; }
+::selection { background: rgb(255 77 46 / 0.16); color: #16213a; }
+
 /* ---------- Animation de chargement : burger, sushi et pizza en orbite ---------- */
 .food-loader {
   display: grid; place-items: center; width: 100%; height: 100%; padding: 24px;
@@ -127,7 +110,7 @@ body {
 .food-orbit-ring { position: absolute; inset: 0; animation: food-spin 2.6s linear infinite; }
 .food-orbit-item {
   position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px;
-  display: grid; place-items: center; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1px solid rgba(0, 0, 0, 0.08);
 }
 .food-orbit-item svg { width: 34px; height: 34px; animation: food-self 2.6s linear infinite; }
 .food-orbit-item:nth-child(1) { transform: rotate(0deg) translateY(-48px); }
@@ -136,7 +119,7 @@ body {
 .food-orbit-item:nth-child(1) svg { --base: 0deg; }
 .food-orbit-item:nth-child(2) svg { --base: -120deg; }
 .food-orbit-item:nth-child(3) svg { --base: -240deg; }
-.food-orbit-center { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #1a73e8; animation: food-pulse 1.3s ease-in-out infinite; }
+.food-orbit-center { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #ff4d2e; animation: food-pulse 1.3s ease-in-out infinite; }
 @keyframes food-spin { to { transform: rotate(360deg); } }
 @keyframes food-self { from { transform: rotate(var(--base)); } to { transform: rotate(calc(var(--base) + 90deg)); } }
 @keyframes food-pulse { 50% { transform: scale(0.6); opacity: 0.5; } }
@@ -163,8 +146,8 @@ body {
 }
 /* La page entière défile (la carte, elle, bloque le rebond) ; fond de la page = celui des documents */
 html:has(.legal-root), html:has(.legal-root) body { height: auto; min-height: 100%; overscroll-behavior: auto; }
-html:has(.legal-root) body { background: #f8fafc; }
-html[data-theme="night"]:has(.legal-root) body { background: #020617; }
+html:has(.legal-root) body { background: #f6f7fa; }
+html[data-theme="night"]:has(.legal-root) body { background: #0e1626; }
 @media print {
   html:has(.legal-root) body { background: #fff; }
 }
@@ -172,7 +155,7 @@ html[data-theme="night"]:has(.legal-root) body { background: #020617; }
 /* ---------- Tableau de bord de l'équipe (/tableau-de-bord) ---------- */
 /* Couleurs des graphiques : bleu puis orange (lisibles par les daltoniens, jour et nuit), grille discrète */
 .dash { --viz-1: #2a78d6; --viz-2: #eb6834; --viz-grid: rgb(15 23 42 / 0.08); --dash-surface: #ffffff; }
-[data-theme="night"] .dash { --viz-1: #3987e5; --viz-2: #d95926; --viz-grid: rgb(255 255 255 / 0.09); --dash-surface: #1a1a1d; }
+[data-theme="night"] .dash { --viz-1: #3987e5; --viz-2: #d95926; --viz-grid: rgb(255 255 255 / 0.09); --dash-surface: #16223a; }
 /* Tableau de bord : entrée des sections, barre de chargement, squelettes (désactivés si « réduire les animations ») */
 @keyframes dash-enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .dash-enter { animation: dash-enter 0.22s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -186,7 +169,7 @@ html[data-theme="night"]:has(.legal-root) body { background: #020617; }
   .dash-enter, .dash-progress, .dash-skel, .dash-pop { animation: none; }
 }
 .btn-dash {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 999px;
-  font-weight: 600; color: #fff; background: var(--color-brand); text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 12px;
+  font-weight: 700; color: #16213a; background: var(--color-brand); text-decoration: none;
 }
-[data-theme="night"] .btn-dash { color: #111113; background: var(--color-brand-night); }
+[data-theme="night"] .btn-dash { color: #0e1626; background: var(--color-brand-night); }

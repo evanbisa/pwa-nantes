@@ -21,7 +21,7 @@ import { ModerationButtons } from "./moderation";
 
 /* ---------- Libellés ---------- */
 
-export const CATEGORY: Record<string, string> = { food_truck: "Food-truck", kebab: "Kebab", burger: "Burger", sweets: "Douceurs", pizza: "Pizza", other: "Autre" };
+export const CATEGORY: Record<string, string> = { food_truck: "Food-truck", kebab: "Kebab", burger: "Burger", sweets: "Sucré", pizza: "Pizza", asian: "Asiatique", tacos: "Tacos", creperie: "Crêperie", bakery: "Boulangerie, snack", cafe: "Café", bar: "Bar", world: "Cuisine du monde", traditional: "Traditionnel", other: "Autre" };
 export const STATUS: Record<string, [string, "good" | "warning" | "critical" | "neutral"]> = {
   published: ["En ligne", "good"], draft: ["Brouillon", "neutral"], awaiting_docs: ["Attend ses justificatifs", "warning"],
   awaiting_review: ["À vérifier par l'équipe", "warning"],
@@ -68,7 +68,7 @@ type Analytics = {
 type Detail = {
   merchant: {
     id: string; name: string; category: string; description: string | null; address: string | null; phone: string | null; status: string; is_test: boolean; is_open: boolean;
-    opening_hours: { services?: [string, string][]; closed_on?: number[] } | null; menu_json: { name: string; price?: number; section?: string }[] | null;
+    opening_hours: { services?: [string, string][]; closed_on?: number[]; days?: Record<string, [string, string][]> } | null; menu_json: { name: string; price?: number; section?: string }[] | null;
     photos_urls: string[] | null; created_at: string; published_at: string | null; honor_at: string | null; accepts_meal_vouchers: boolean;
     approved_at: string | null; review_note: string | null;
   };
@@ -137,7 +137,7 @@ export function RestaurantList() {
         <div role="radiogroup" aria-label="Filtre" className="flex max-w-full overflow-x-auto rounded-full bg-slate-200/70 p-1 dark:bg-white/[0.06]">
           {FILTERS.map((f) => (
             <button key={f.id} type="button" role="radio" aria-checked={filter === f.id} onClick={() => setFilter(f.id)}
-              className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-600 aria-checked:bg-white aria-checked:text-slate-900 aria-checked:shadow-sm dark:text-zinc-400 dark:aria-checked:bg-white/15 dark:aria-checked:text-white">
+              className="shrink-0 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap text-slate-600 aria-checked:bg-white aria-checked:text-slate-900 dark:text-zinc-400 dark:aria-checked:bg-white/15 dark:aria-checked:text-white">
               {f.label} · {n(rows.filter(f.test).length)}
             </button>
           ))}
@@ -210,7 +210,7 @@ export function RestaurantDetail({ id, days }: { id: string; days: number }) {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
           <BackLink href={sectionHref("directory")}>Toutes les fiches</BackLink>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight break-words sm:text-3xl">{m.name}</h2>
+          <h2 className="mt-2 text-2xl font-bold break-words sm:text-3xl">{m.name}</h2>
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <Pill tone={tone}>{label}</Pill>
             {m.is_test && <Pill>fiche de test</Pill>}
@@ -242,7 +242,7 @@ export function RestaurantDetail({ id, days }: { id: string; days: number }) {
         <Fiche m={m} />
       </div>
 
-      <h2 className="mt-8 text-lg font-bold tracking-tight">Statistiques du restaurant</h2>
+      <h2 className="mt-8 text-lg font-bold">Statistiques du restaurant</h2>
       <p className="text-sm text-slate-600 dark:text-zinc-400">Les mêmes chiffres que dans l&apos;espace du restaurateur, sur {Math.min(days, 90)} jours.</p>
       {d.analytics ? <Stats a={d.analytics} visits={d.visits} /> : <Muted>Pas encore de statistiques.</Muted>}
 
@@ -411,6 +411,15 @@ function Subscription({ sub }: { sub: Sub | null }) {
   );
 }
 
+/** Horaires lisibles : mêmes créneaux chaque jour, ou un jour par jour (« lun 11:30–14:30 · mar fermé… »). */
+function hoursLabel(h: NonNullable<Detail["merchant"]["opening_hours"]>): string {
+  const slots = (list: [string, string][] | undefined) => (list ?? []).map(([a, b]) => `${a}–${b}`).join(", ");
+  if (h.days) {
+    return [1, 2, 3, 4, 5, 6, 0].map((d) => `${WEEKDAY[d]} ${slots(h.days?.[d]) || "fermé"}`).join(" · ");
+  }
+  return `${slots(h.services) || "—"}${h.closed_on?.length ? ` · fermé le ${h.closed_on.map((x) => WEEKDAY[x]).join(", ")}` : ""}`;
+}
+
 function Fiche({ m }: { m: Detail["merchant"] }) {
   const h = m.opening_hours ?? {};
   const menu = m.menu_json ?? [];
@@ -421,7 +430,7 @@ function Fiche({ m }: { m: Detail["merchant"] }) {
         <div className="col-span-2"><Kv k="Adresse" v={m.address || "—"} /></div>
         <Kv k="Téléphone" v={m.phone || "—"} />
         <Kv k="Titres-restaurant" v={m.accepts_meal_vouchers ? "acceptés" : "non"} />
-        <div className="col-span-2"><Kv k="Horaires" v={`${(h.services ?? []).map(([a, b]) => `${a}–${b}`).join(", ") || "—"}${h.closed_on?.length ? ` · fermé le ${h.closed_on.map((x) => WEEKDAY[x]).join(", ")}` : ""}`} /></div>
+        <div className="col-span-2"><Kv k="Horaires" v={hoursLabel(h)} /></div>
         <Kv k="Carte" v={`${n(menu.length)} plat(s)`} sub={sections.size ? `${n(sections.size)} rubrique(s)` : undefined} />
         <Kv k="Attestation sur l'honneur" v={m.honor_at ? dayLabel(m.honor_at) : "non donnée"} />
       </dl>

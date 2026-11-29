@@ -4,9 +4,9 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import { ArrowLeft, Cake, Check, Eye, EyeOff, Inbox, Loader2, LockKeyhole, Mail, MailCheck, Smile, Sparkles, type LucideIcon } from "lucide-react";
 import { setRemember, siteClient } from "@/lib/supabase/site-session";
-import { CAPTCHA_FAILED, captchaRefused, captchaToken } from "@/lib/captcha";
+import { CAPTCHA_FAILED, captchaRefused, captchaToken, prefetchCaptcha } from "@/lib/captcha";
 import AgePicker from "@/components/signup/AgePicker";
-import GoogleSignup from "@/components/signup/GoogleSignup";
+import GoogleSignup, { googleFirstName } from "@/components/signup/GoogleSignup";
 import { useKeyboardInset } from "@/components/signup/useKeyboardInset";
 import { canAddToHome, isPersonalDevice, promptInstall, type InstallResult } from "@/lib/install";
 import {
@@ -14,9 +14,10 @@ import {
 } from "@/lib/signup/validation";
 
 /**
- * Inscription d'un client, une question par écran : prénom, sexe (facultatif) et âge (15 ans au moins), e-mail (ou Google), relecture de
- * l'adresse, mot de passe. « S'inscrire avec Google » est proposé à l'écran de l'e-mail seulement : le compte est créé
- * par Google, avec le prénom, le sexe et l'âge déjà répondus. Le compte est créé par la fonction serveur client-signup (adresse vérifiée, plafond
+ * Inscription d'un client, une question par écran : prénom, e-mail (ou Google), relecture de l'adresse, mot de passe,
+ * puis sexe (facultatif) et âge (15 ans au moins) : l'essentiel d'abord, le compte est créé à la dernière question.
+ * « S'inscrire avec Google » est proposé à l'écran de l'e-mail seulement : le compte est ouvert par Google, puis le sexe
+ * et l'âge sont demandés et enregistrés sur le profil. Le compte est créé par la fonction serveur client-signup (adresse vérifiée, plafond
  * anti-robots), puis la session est ouverte avec le mot de passe choisi, dans le stockage de la carte : la personne
  * arrive ensuite sur la carte déjà connectée (?bienvenue=1 : accueil et localisation).
  * Si la confirmation par e-mail est activée (réglage du serveur), un code à 6 chiffres est envoyé à l'adresse : la
@@ -33,9 +34,10 @@ type Reply = { ok: true; confirm: boolean } | { ok: false; code: string; message
 /** Délai avant de pouvoir redemander un code (comme Supabase : un envoi par minute). */
 const RESEND_DELAY = 60;
 
-const FLOW: Step[] = ["name", "gender", "age", "email", "confirm", "password"];
+// L'essentiel d'abord (prénom, e-mail, mot de passe), puis sexe et âge : le compte est créé à la dernière question
+const FLOW: Step[] = ["name", "email", "confirm", "password", "gender", "age"];
 /** Questions comptées dans la barre de progression (la relecture fait partie de la question de l'e-mail). */
-const QUESTIONS: Step[] = ["name", "gender", "age", "email", "password"];
+const QUESTIONS: Step[] = ["name", "email", "password", "gender", "age"];
 const GENDERS: { value: Gender; label: string }[] = [
   { value: "female", label: "Une femme" },
   { value: "male", label: "Un homme" },
@@ -101,17 +103,19 @@ export default function SignupWizard() {
 
 function Wizard() {
   const [step, setStep] = useState<Step>("name");
+  // Compte Google tout neuf : déjà ouvert, il reste le sexe et l'âge à enregistrer (pas de retour vers l'e-mail)
+  const [googleMode, setGoogleMode] = useState(false);
   const [dir, setDir] = useState<"next" | "prev">("next");
   const [name, setName] = useState("");
   const [gender, setGender] = useState<Gender | undefined>(undefined);
   const [age, setAge] = useState(20);
-  const [ageSet, setAgeSet] = useState(false);
   const [email, setEmail] = useState("");
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRememberChoice] = useState(isPersonalDevice);
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState<string | null>(null);   // connexion Google en cours : texte du bouton
   const [terms, setTerms] = useState(false);   // « J'accepte les conditions d'utilisation »
   const [termsError, setTermsError] = useState(false);   // case pas cochée : la case est encadrée en rouge
   const [code, setCode] = useState("");
@@ -124,7 +128,8 @@ function Wizard() {
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const suggestedFor = useRef("");
   const checkedEmail = useRef("");
-  const keyboard = useKeyboardInset();   // clavier ouvert : marge sous la page
+  const mainRef = useRef<HTMLElement>(null);
+  useKeyboardInset(mainRef, step);   // clavier ouvert : le contenu de l'étape remonte au-dessus de lui, en glissant
 
   const firstName = capitalize(name.trim().split(/\s+/)[0] ?? "");
   const cleanEmail = email.trim().toLowerCase();
@@ -132,11 +137,13 @@ function Wizard() {
   const score = passwordScore(password);
   const flow = FLOW;
   const questions = QUESTIONS;
-  const question = questions.indexOf(step === "confirm" ? "email" : step === "code" ? "password" : step) + 1;
+  const question = questions.indexOf(step === "confirm" ? "email" : step === "code" ? "age" : step) + 1;
 
-  // Arrivée sur un écran : focus sur sa réponse (sans faire défiler pendant le glissement)
+  // Arrivée sur un écran : focus sur sa réponse (sans faire défiler pendant le glissement). L'anti-robots se prépare
+  // en même temps : son jeton est prêt quand la personne valide ou revient de Google (au lieu de 1 à 3 s d'attente).
   useEffect(() => {
     document.getElementById(FOCUS[step])?.focus({ preventScroll: true });
+    if (step !== "done") prefetchCaptcha();
   }, [step]);
   useEffect(() => () => { if (advanceTimer.current) clearTimeout(advanceTimer.current); }, []);
   // Compte à rebours avant de pouvoir redemander un code
@@ -173,6 +180,7 @@ function Wizard() {
   /** Retour : question précédente, ou accueil de la carte depuis la première (mauvais bouton touché). */
   const back = () => {
     const i = flow.indexOf(step);
+    if (googleMode && step === "gender") return;   // compte Google déjà ouvert : pas de retour vers l'e-mail
     if (i > 0) go(flow[i - 1], "prev");
     else if (i === 0) openMap();
   };
@@ -188,7 +196,7 @@ function Wizard() {
     if (!terms) return termsMissing();
     setName(capitalize(clean));
     setError("name", null);
-    go("gender");
+    go("email");
   }
   /** Case des conditions pas cochée : la case est encadrée en rouge, le message est dessous, et on l'amène sous les yeux. */
   function termsMissing() {
@@ -207,12 +215,31 @@ function Wizard() {
     ev.preventDefault();
     answerAge();
   }
-  /** Âge donné (obligatoire, 15 ans au moins) : question suivante. */
+  /** Âge donné (obligatoire, 15 ans au moins) : dernière question, le compte est créé (ou complété après Google). */
   function answerAge() {
+    if (busy) return;
     if (age < MIN_AGE) return setError("age", TOO_YOUNG);
     setError("age", null);
-    setAgeSet(true);
-    go("email");
+    if (googleMode) void saveGoogleAbout();
+    else void createAccount();
+  }
+  /** Mot de passe choisi : on passe au sexe et à l'âge (le compte est créé à la fin). */
+  function submitPassword(ev: FormEvent) {
+    ev.preventDefault();
+    if (score < PASSWORD_RULES.length) return;
+    setError("password", null);
+    go("gender");
+  }
+  /** Compte Google tout neuf : sexe et âge enregistrés sur le profil, puis la carte. */
+  async function saveGoogleAbout() {
+    setBusy(true);
+    const sb = siteClient();
+    const { data } = await sb.auth.getUser();
+    if (data.user) {
+      await sb.from("profiles").update({ gender: gender || null, birth_year: new Date().getFullYear() - age }).eq("id", data.user.id);
+    }
+    setBusy(false);
+    go("done");
   }
   async function submitEmail(ev: FormEvent) {
     ev.preventDefault();
@@ -240,21 +267,20 @@ function Wizard() {
     }
     go("confirm");
   }
-  async function createAccount(ev: FormEvent) {
-    ev.preventDefault();
+  async function createAccount() {
     if (score < PASSWORD_RULES.length || busy) return;
     askInstall();
     setBusy(true);
-    setError("password", null);
+    setError("age", null);
     const body: Record<string, string> = { action: "signup", email: cleanEmail, password, first_name: name.trim(), accept_terms: TERMS_VERSION };
     if (gender) body.gender = gender;
-    if (ageSet) body.birth_year = String(new Date().getFullYear() - age);
+    body.birth_year = String(new Date().getFullYear() - age);   // âge demandé juste avant (dernière question)
     try {
       const token = await captchaToken();
       if (token) body.captcha_token = token;
     } catch {
       setBusy(false);
-      return setError("password", CAPTCHA_FAILED);
+      return setError("age", CAPTCHA_FAILED);
     }
     const res = await callSignup(body);
     if (!res.ok) {
@@ -267,7 +293,8 @@ function Wizard() {
       if (res.code === "invalid_age") { go("age", "prev"); return setError("age", TOO_YOUNG); }
       if (res.code === "terms") { setTerms(false); go("name", "prev"); return termsMissing(); }
       if (res.code === "invalid_name") { go("name", "prev"); return setError("name", res.message); }
-      return setError("password", res.message);
+      if (res.code === "weak_password" || res.code === "password") { go("password", "prev"); return setError("password", res.message); }
+      return setError("age", res.message);
     }
     // Confirmation par e-mail activée : le code part vers l'adresse, la session s'ouvrira avec lui
     if (res.confirm) {
@@ -282,7 +309,7 @@ function Wizard() {
     try { loginToken = await captchaToken(); } catch { loginToken = undefined; }
     const { error } = await siteClient().auth.signInWithPassword({ email: cleanEmail, password, options: { captchaToken: loginToken } });
     setBusy(false);
-    if (error) return setError("password", <>Votre compte est créé, mais la connexion a échoué. <button type="button" className={linkClass} onClick={() => openLogin(cleanEmail)}>Se connecter sur la carte</button></>);
+    if (error) return setError("age", <>Votre compte est créé, mais la connexion a échoué. <button type="button" className={linkClass} onClick={() => openLogin(cleanEmail)}>Se connecter sur la carte</button></>);
     go("done");
   }
 
@@ -325,14 +352,16 @@ function Wizard() {
 
   /**
    * Inscription avec Google : Supabase vérifie le jeton et crée le compte client (ou ouvre celui qui existe). Compte tout
-   * neuf : le prénom, le sexe et l'âge déjà répondus sont enregistrés. Un compte restaurateur ne passe pas par Google.
+   * neuf : le prénom est enregistré, puis viennent le sexe et l'âge. Un compte restaurateur ne passe pas par Google.
    */
   async function googleSignIn(credential: string, nonce?: string) {
     const at: Step = "email";   // le bouton n'est proposé qu'à l'écran de l'e-mail
+    const who = googleFirstName(credential);
+    setGoogleBusy(who ? `Bonjour ${who}, connexion…` : "Connexion avec Google…");   // tout de suite, au retour de Google
     setBusy(true);
     setError(at, null);
     const sb = siteClient();
-    const fail = (message: ReactNode) => { setBusy(false); setError(at, message); };
+    const fail = (message: ReactNode) => { setBusy(false); setGoogleBusy(null); setError(at, message); };
     let token: string | undefined;
     try { token = await captchaToken(); } catch { return fail(CAPTCHA_FAILED); }
     const { data, error } = await sb.auth.signInWithIdToken({ provider: "google", token: credential, nonce, options: { captchaToken: token } });
@@ -343,36 +372,37 @@ function Wizard() {
       return fail(<>Cette adresse est celle d&apos;un compte restaurateur : <button type="button" className={linkClass} onClick={() => openLogin(data.user.email ?? "", "pro")}>connectez-vous sur la carte</button> avec votre mot de passe.</>);
     }
     const fresh = !!profile && isFresh(profile.created_at);
-    // Compte créé à l'instant par Google : l'acceptation des conditions (case cochée) est enregistrée sur le compte
-    if (fresh) await sb.rpc("accept_terms", { p_version: TERMS_VERSION });
     if (fresh) {
-      await sb.from("profiles").update({
-        first_name: name.trim() || undefined,
-        gender: gender || null,
-        birth_year: ageSet ? new Date().getFullYear() - age : null,
-      }).eq("id", data.user.id);
+      // Compte créé à l'instant par Google : acceptation des conditions (case cochée) et prénom, enregistrés ensemble
+      await Promise.all([
+        sb.rpc("accept_terms", { p_version: TERMS_VERSION }),
+        sb.from("profiles").update({ first_name: name.trim() || undefined }).eq("id", data.user.id),
+      ]);
+      setBusy(false);
+      setGoogleBusy(null);
+      setGoogleMode(true);
+      go("gender");   // reste le sexe et l'âge (obligatoire, 15 ans au moins)
+    } else {
+      setGoogleBusy("Connecté ! Ouverture de la carte…");   // reste affiché jusqu'au changement de page
+      openMap();   // compte déjà existant : directement la carte
     }
-    setBusy(false);
-    if (fresh) go("done");
-    else openMap();   // compte déjà existant : directement la carte
   }
 
   /* ---------- Rendu ---------- */
   return (
     <div
-      data-kb={keyboard ? "" : undefined} style={keyboard ? { paddingBottom: keyboard } : undefined}
       className="group/page relative isolate flex min-h-full flex-col px-3 pt-[max(12px,env(safe-area-inset-top))] pb-[max(12px,env(safe-area-inset-bottom))] text-slate-900 antialiased dark:text-zinc-50 dark:[color-scheme:dark]"
     >
       <MapBackdrop />
       {/* Carte de l'inscription posée sur la carte de la ville, comme l'écran d'accueil */}
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col relative isolate overflow-hidden rounded-[28px] bg-white/80 shadow-2xl ring-1 ring-black/5 backdrop-blur-[6px] dark:bg-night/75 dark:ring-white/10">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col relative isolate overflow-hidden rounded-[22px] bg-white ring-1 ring-black/5 dark:bg-[#16223a] dark:ring-white/10">
       <div aria-hidden className="su-glow pointer-events-none absolute inset-0 -z-10" />
       <header className="flex w-full items-center gap-3 px-5 pt-4 pb-2">
         <button
           type="button"
           onClick={back}
           aria-label={atStart ? "Retour à l'accueil" : "Question précédente"}
-          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-slate-700 shadow-sm ring-1 ring-slate-200 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-white/[0.05] dark:text-zinc-200 dark:ring-white/10 dark:backdrop-blur-xl dark:hover:bg-white/10 dark:focus-visible:ring-brand-night ${(flow.indexOf(step) > 0 || atStart) && step !== "done" ? "" : "invisible"}`}
+          className={`grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-white/[0.05] dark:text-zinc-200 dark:ring-white/10 dark:backdrop-blur-xl dark:hover:bg-white/10 dark:focus-visible:ring-brand-night ${(flow.indexOf(step) > 0 || atStart) && step !== "done" ? "" : "invisible"}`}
         >
           <ArrowLeft className="h-5 w-5" aria-hidden />
         </button>
@@ -380,7 +410,7 @@ function Wizard() {
           <>
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10" aria-hidden>
               <div
-                className="su-gradient h-full rounded-full bg-gradient-to-r from-brand to-orange-400 transition-[width] duration-500 ease-out"
+                className="su-gradient h-full rounded-full bg-brand transition-[width] duration-500 ease-out"
                 style={{ width: `${(question / questions.length) * 100}%` }}
               />
             </div>
@@ -391,17 +421,22 @@ function Wizard() {
           </>
         )}
       </header>
+      {/* <aside> : la ligne fait partie d'une zone repérable par les lecteurs d'écran (accessibilité, 28/11/2026) */}
       {canSwitchToLogin && (
-        <p className="px-5 text-right text-sm text-slate-600 dark:text-zinc-400">
-          J&apos;ai déjà un compte ·{" "}
-          <button type="button" onClick={() => openLogin(emailValid ? cleanEmail : "")}
-            className="rounded font-semibold text-brand-strong underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-brand-night">
-            Se connecter
-          </button>
-        </p>
+        <aside aria-label="Déjà inscrit">
+          <p className="px-5 text-right text-sm text-slate-600 dark:text-zinc-400">
+            J&apos;ai déjà un compte ·{" "}
+            <button type="button" onClick={() => openLogin(emailValid ? cleanEmail : "")}
+              className="rounded font-semibold text-brand-strong underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-brand-night">
+              Se connecter
+            </button>
+          </p>
+        </aside>
       )}
 
-      <main className={`flex w-full flex-1 flex-col overflow-x-hidden px-5 ${canSwitchToLogin ? "pt-3" : "pt-6"} pb-6`}>
+      {/* Clavier ouvert : la carte blanche garde toute sa hauteur (derrière le clavier, jamais de plan de la ville
+          entre les deux) ; seul son contenu remonte au-dessus du clavier (marge du bas posée par useKeyboardInset). */}
+      <main ref={mainRef} className={`flex w-full flex-1 flex-col overflow-x-hidden px-5 ${canSwitchToLogin ? "pt-3" : "pt-6"} pb-6`}>
         <div key={step} className={`su-cascade flex flex-1 flex-col ${dir === "next" ? "motion-safe:animate-step-next" : "motion-safe:animate-step-prev"}`}>
           {step === "name" && (
             <form onSubmit={submitName} noValidate className="flex flex-1 flex-col">
@@ -414,7 +449,7 @@ function Wizard() {
                   aria-describedby="err-name" className={inputClass(!!errors.name)}
                 />
               </Field>
-              <p className="mt-3 min-h-6 text-base font-medium text-brand-strong" aria-live="polite">
+              <p className="mt-3 min-h-6 text-base font-medium text-slate-700 dark:text-slate-200" aria-live="polite">
                 {firstName.length >= 2 && <><span className="su-em">Bienvenue, {firstName} !</span></>}
               </p>
               <label className={`mt-2 flex cursor-pointer items-start gap-3 rounded-2xl border-2 bg-white p-4 text-[15px] leading-relaxed text-slate-700 transition-colors dark:bg-white/[0.04] dark:text-zinc-300 ${termsError ? "border-red-500" : "border-slate-200 dark:border-white/10"}`}>
@@ -423,7 +458,7 @@ function Wizard() {
                   onChange={(e) => { setTerms(e.target.checked); if (e.target.checked) setTermsError(false); }}
                   // Entrée sur la case passe à la suite, comme dans les champs (sinon il faut traverser les deux liens)
                   onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }}
-                  className="mt-0.5 h-5 w-5 flex-none rounded accent-brand dark:accent-brand-night"
+                  className="mt-0.5 h-5 w-5 flex-none rounded accent-slate-900 dark:accent-white"
                 />
                 <span>
                   J&apos;accepte les{" "}
@@ -472,7 +507,7 @@ function Wizard() {
                 {errors.age}
               </p>
               </Body>
-              <Primary busy={busy}>{age < MIN_AGE ? "Continuer" : `J'ai ${age} ans`}</Primary>
+              <Primary busy={busy}>{busy ? (googleMode ? "Enregistrement…" : "Création du compte…") : age < MIN_AGE ? "Continuer" : googleMode ? `J'ai ${age} ans` : `J'ai ${age} ans · créer mon compte`}</Primary>
             </form>
           )}
 
@@ -509,8 +544,9 @@ function Wizard() {
                 </div>
               )}
               </Body>
-              <Primary busy={busy}>{busy ? "Vérification…" : "Continuer"}</Primary>
-              <GoogleSignup onCredential={googleSignIn} />
+              {/* Connexion Google en cours : seul le bouton Google l'annonce ; « Continuer » attend, sans tourner */}
+              <Primary busy={busy && !googleBusy} disabled={!!googleBusy}>{busy && !googleBusy ? "Vérification…" : "Continuer"}</Primary>
+              <GoogleSignup onCredential={googleSignIn} busy={googleBusy} />
             </form>
           )}
 
@@ -518,7 +554,7 @@ function Wizard() {
             <div className="flex flex-1 flex-col">
               <Body>
               <Head icon={MailCheck} id="q-confirm">Confirmez votre <Em>adresse</Em></Head>
-              <p className="mt-6 rounded-2xl bg-white px-5 py-6 text-center text-2xl font-semibold break-all shadow-sm ring-1 ring-slate-200 dark:bg-white/[0.04] dark:ring-white/10 dark:backdrop-blur-xl">
+              <p className="mt-6 rounded-2xl bg-white px-5 py-6 text-center text-2xl font-semibold break-all ring-1 ring-slate-200 dark:bg-white/[0.04] dark:ring-white/10 dark:backdrop-blur-xl">
                 {cleanEmail.slice(0, cleanEmail.lastIndexOf("@"))}
                 <span className="text-slate-400">@</span>
                 <span className="su-em text-brand">{cleanEmail.slice(cleanEmail.lastIndexOf("@") + 1)}</span>
@@ -534,7 +570,7 @@ function Wizard() {
           )}
 
           {step === "password" && (
-            <form onSubmit={createAccount} noValidate className="flex flex-1 flex-col">
+            <form onSubmit={submitPassword} noValidate className="flex flex-1 flex-col">
               <Body>
               <Head icon={LockKeyhole} id="q-password">Choisissez un <Em>mot de passe</Em></Head>
               {/* Identifiant caché : les gestionnaires de mots de passe l'associent à la bonne adresse */}
@@ -581,11 +617,11 @@ function Wizard() {
               <div className="mt-auto flex flex-col gap-3 pt-6 pb-4">
                 {homeOffer && <HomeShortcut checked={addToHome} onChange={setAddToHome} />}
                 <label className="flex items-center gap-3 text-[15px] text-slate-700 dark:text-zinc-300">
-                  <input id="su-remember" type="checkbox" checked={remember} onChange={(e) => setRememberChoice(e.target.checked)} className="h-5 w-5 rounded accent-brand dark:accent-brand-night" />
+                  <input id="su-remember" type="checkbox" checked={remember} onChange={(e) => setRememberChoice(e.target.checked)} className="h-5 w-5 rounded accent-slate-900 dark:accent-white" />
                   Rester connecté sur cet appareil
                 </label>
               </div>
-              <Primary busy={busy} disabled={score < PASSWORD_RULES.length} className="mt-0">{busy ? "Création du compte…" : "Créer mon compte"}</Primary>
+              <Primary disabled={score < PASSWORD_RULES.length} className="mt-0">Continuer</Primary>
             </form>
           )}
 
@@ -627,7 +663,7 @@ function Wizard() {
 
           {step === "done" && (
             <div className="flex flex-1 flex-col items-center justify-center text-center">
-              <h1 id="su-done" tabIndex={-1} className="text-3xl font-bold tracking-tight text-balance focus:outline-none">
+              <h1 id="su-done" tabIndex={-1} className="text-3xl font-bold text-balance focus:outline-none">
                 Bienvenue sur <Em>FlashMiam</Em>, {firstName} !
               </h1>
               <p className="mt-10 inline-flex items-center gap-2 text-sm font-medium text-slate-500 dark:text-zinc-400" aria-live="polite">
@@ -660,18 +696,18 @@ function MapBackdrop() {
 /* ---------- Petits composants de mise en page ---------- */
 
 const primaryClass =
-  "su-cta h-14 rounded-full bg-brand text-base font-semibold text-white shadow-lg shadow-brand/25 transition hover:bg-brand-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none dark:ring-offset-night dark:focus-visible:ring-brand-night";
+  "su-cta h-14 rounded-full bg-brand text-base font-semibold text-white transition hover:bg-brand-strong active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 dark:ring-offset-night dark:focus-visible:ring-brand-night";
 
 const inputClass = (invalid: boolean) =>
   `h-14 w-full rounded-2xl border-2 bg-white px-4 text-lg text-slate-900 transition placeholder:text-slate-400 focus:outline-none dark:bg-white/[0.04] dark:text-zinc-50 dark:backdrop-blur-xl dark:placeholder:text-zinc-500 ${invalid
     ? "border-red-500 focus:border-red-500"
-    : "border-slate-200 focus:border-brand dark:border-white/10 dark:focus:border-brand-night dark:focus:shadow-[0_0_0_4px_rgb(255_122_69/0.18)]"}`;
+    : "border-slate-200 focus:border-slate-900 dark:border-white/10 dark:focus:border-white/70 dark:focus:shadow-[0_0_0_4px_rgb(242_244_248/0.14)]"}`;
 
 /** « Ajouter FlashMiam à mon écran d'accueil », cochée par défaut : on peut la décocher. */
 function HomeShortcut({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-[15px] leading-snug text-slate-700 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-300">
-      <input id="su-home" type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-5 w-5 flex-none rounded accent-brand dark:accent-brand-night" />
+      <input id="su-home" type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-5 w-5 flex-none rounded accent-slate-900 dark:accent-white" />
       <span>
         <span className="font-medium text-slate-900 dark:text-zinc-50">Ajouter FlashMiam à mon écran d&apos;accueil</span>
       </span>
@@ -680,7 +716,7 @@ function HomeShortcut({ checked, onChange }: { checked: boolean; onChange: (v: b
 }
 
 function Title({ id, children }: { id: string; children: ReactNode }) {
-  return <h1 id={id} className="text-[28px] leading-tight font-bold tracking-tight text-balance">{children}</h1>;
+  return <h1 id={id} className="text-[28px] leading-tight font-bold text-balance">{children}</h1>;
 }
 /** Contenu d'une étape, centré verticalement entre l'en-tête et le bouton : l'écran paraît moins vide. */
 const Body = ({ children }: { children: ReactNode }) => <div className="flex flex-1 flex-col justify-center py-4 [@media(max-height:760px)]:py-0">{children}</div>;
@@ -688,7 +724,7 @@ const Body = ({ children }: { children: ReactNode }) => <div className="flex fle
 function Head({ icon: Icon, id, children }: { icon: LucideIcon; id: string; children: ReactNode }) {
   return (
     <div className="flex flex-col items-center text-center">
-      <span aria-hidden className="mb-4 grid h-16 w-16 place-items-center rounded-[22px] [@media(max-height:760px)]:mb-2.5 [@media(max-height:760px)]:h-11 [@media(max-height:760px)]:w-11 [@media(max-height:760px)]:rounded-2xl [@media(max-height:620px)]:hidden bg-gradient-to-br from-orange-400 to-brand text-white shadow-lg shadow-brand/25 motion-safe:animate-pop dark:shadow-brand-night/30">
+      <span aria-hidden className="mb-4 grid h-16 w-16 place-items-center rounded-[22px] [@media(max-height:760px)]:mb-2.5 [@media(max-height:760px)]:h-11 [@media(max-height:760px)]:w-11 [@media(max-height:760px)]:rounded-2xl [@media(max-height:620px)]:hidden bg-slate-100 text-slate-900 motion-safe:animate-pop dark:bg-white/10 dark:text-white">
         <Icon className="h-8 w-8 [@media(max-height:760px)]:h-6 [@media(max-height:760px)]:w-6" strokeWidth={2.2} />
       </span>
       <Title id={id}>{children}</Title>

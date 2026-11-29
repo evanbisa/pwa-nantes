@@ -41,8 +41,9 @@ const useHydrated = () => useSyncExternalStore(noSubscribe, () => true, () => fa
 export default function TeamDashboard() {
   return useHydrated() ? <App /> : <Splash />;
 }
+// <main> (et non <div>) : zone principale pour les lecteurs d'écran, même avant la connexion (accessibilité, 28/11/2026)
 const Splash = () => (
-  <div className="dash min-h-full bg-slate-50 dark:bg-night"><Centered><Loader2 className="h-7 w-7 animate-spin text-slate-500" aria-label="Chargement" /></Centered></div>
+  <main className="dash min-h-full bg-slate-50 dark:bg-night"><Centered><Loader2 className="h-7 w-7 animate-spin text-slate-500" aria-label="Chargement" /></Centered></main>
 );
 
 function App() {
@@ -60,7 +61,7 @@ function App() {
 }
 
 const Plain = ({ children }: { children: ReactNode }) => (
-  <div className="dash min-h-full bg-slate-50 px-4 text-slate-900 dark:bg-night dark:text-zinc-50">{children}</div>
+  <main className="dash min-h-full bg-slate-50 px-4 text-slate-900 dark:bg-night dark:text-zinc-50">{children}</main>
 );
 
 function Dashboard() {
@@ -184,14 +185,14 @@ function Dashboard() {
         <header className="sticky top-0 z-30 border-b border-slate-200 bg-slate-50/85 pt-[env(safe-area-inset-top)] backdrop-blur-md dark:border-white/10 dark:bg-night/85">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3 sm:px-6">
             <div className="min-w-0 flex-1">
-              <h1 className="truncate text-lg font-bold tracking-tight sm:text-xl">{route.section === "directory" && route.id ? "Fiche du restaurant" : section.label}</h1>
+              <h1 className="truncate text-lg font-bold sm:text-xl">{route.section === "directory" && route.id ? "Fiche du restaurant" : section.label}</h1>
               {d && section.usesPeriod && <p className="text-xs text-slate-600 dark:text-zinc-400">Du {dayLabel(d.since)} à aujourd&apos;hui</p>}
             </div>
             {(section.usesPeriod || route.id) && (
               <div role="radiogroup" aria-label="Période" className="flex rounded-full bg-slate-200/70 p-0.5 dark:bg-white/[0.06]">
                 {PERIODS.map(([p, label]) => (
                   <button key={p} type="button" role="radio" aria-checked={days === p} onClick={() => setDays(p)}
-                    className="rounded-full px-3 py-1 text-xs font-medium text-slate-600 transition aria-checked:bg-white aria-checked:text-slate-900 aria-checked:shadow-sm sm:text-sm dark:text-zinc-400 dark:aria-checked:bg-white/15 dark:aria-checked:text-white">
+                    className="rounded-full px-3 py-1 text-xs font-medium text-slate-600 transition aria-checked:bg-white aria-checked:text-slate-900 sm:text-sm dark:text-zinc-400 dark:aria-checked:bg-white/15 dark:aria-checked:text-white">
                     {label}
                   </button>
                 ))}
