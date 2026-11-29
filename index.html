@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <!-- Sources autorisées (CSP) : générée par scripts/csp.mjs, à relancer après toute modification d'un script de la page -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-hvnfRibrXOOIQ3VJVf8t3oBz4BrEI/GyEhHe9dAQpGA=' 'sha256-Y6GSibUZXgeceIaN+k577iZs6vKrcmW5fkplGtBw4/s=' 'sha256-zPZ7yDhmSA/BSs2WBQjvHJmzZErPOPYHC/lM1+wpsSk=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-hvnfRibrXOOIQ3VJVf8t3oBz4BrEI/GyEhHe9dAQpGA=' 'sha256-Y6GSibUZXgeceIaN+k577iZs6vKrcmW5fkplGtBw4/s=' 'sha256-c1kDQw0jNB5Q4D+ro63gUmrgVD3SATISVSzgxuSkDV0=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <!-- Mobile-first : plein écran, zoom de page désactivé (la carte gère son propre zoom) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <meta name="description" content="Food-trucks, kebabs, burgers et douceurs de La Roche-sur-Yon sur une carte interactive, avec les bons plans du moment. Gratuit pour les clients." />
@@ -2637,7 +2637,6 @@
         </div>
         <div class="ft-group" role="group" aria-labelledby="ft-l-deals"><span class="ft-label" id="ft-l-deals">Bons plans</span>
           <button class="chip glass" type="button" id="promo-only" aria-pressed="false">Promos</button>
-          <button class="chip glass" type="button" id="mv-only" aria-pressed="false">Titres-resto</button>
         </div>
       </div>
       <div class="ft-row ft-cats" role="group" aria-labelledby="ft-l2">
@@ -6199,7 +6198,7 @@
      ===================================================================== */
 
   const markers = new Map();          // id → { shop, marker, el, status }
-  const filters = { category: 'all', openOnly: false, promoOnly: false, minRating: 0, query: '', q: [], max: null, radius: null, when: '', mvOnly: false };
+  const filters = { category: 'all', openOnly: false, promoOnly: false, minRating: 0, query: '', q: [], max: null, radius: null, when: '' };
   /** Distance maximale choisie (mètres, null = partout) : sans position connue, le filtre ne retire rien. */
   const withinRadius = (m) => filters.radius === null || !here() || distance(here(), m.shop.coords) <= filters.radius;
   let selectedId = null;
@@ -6336,13 +6335,13 @@
   /** Filtres des puces (catégorie, ouverts, promos, note, moment, titres-resto) et distance : carte, liste et recherche. */
   const matchesChips = (m) =>
     (filters.category === 'all' || m.shop.category === filters.category) &&
-    matchesWhen(m.shop) && (!filters.mvOnly || !!m.shop.mealVouchers) &&
+    matchesWhen(m.shop) &&
     (!filters.openOnly || m.status.open) &&
     (!filters.promoOnly || activePromos(m.shop).length > 0) &&
     (!filters.minRating || !!(m.shop.rating && m.shop.rating.avg >= filters.minRating)) &&
     withinRadius(m);
   /** Une puce de filtre est-elle choisie (hors « Tout ») ? */
-  const chipsActive = () => filters.category !== 'all' || !!filters.when || filters.mvOnly || filters.openOnly || filters.promoOnly || filters.minRating > 0;
+  const chipsActive = () => filters.category !== 'all' || !!filters.when || filters.openOnly || filters.promoOnly || filters.minRating > 0;
   const matchesFilters = (m) => matchesChips(m) && Search.shopMatches(m.shop, filters.q, filters.max);
 
   function applyFilters() {
@@ -6446,9 +6445,6 @@
     } else if (chip.id === 'promo-only') {
       filters.promoOnly = !filters.promoOnly;
       chip.setAttribute('aria-pressed', String(filters.promoOnly));
-    } else if (chip.id === 'mv-only') {
-      filters.mvOnly = !filters.mvOnly;
-      chip.setAttribute('aria-pressed', String(filters.mvOnly));
     } else if (chip.dataset.when) {
       // Midi, Ce soir, Ce week-end : un seul moment à la fois (toucher le même le retire)
       filters.when = filters.when === chip.dataset.when ? '' : chip.dataset.when;
