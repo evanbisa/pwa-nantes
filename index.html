@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <!-- Sources autorisées (CSP) : générée par scripts/csp.mjs, à relancer après toute modification d'un script de la page -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-iB5EYR5wdnieOkfYcDfo3Rt3CUJv9/waiAh1mloskWU=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-Wo2PqXadvOKN8jx8HliePprMEj/KHoNrAtxeBPNWnQw=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <!-- Mobile-first : plein écran ; le zoom de la page reste possible (accessibilité : agrandir le texte à deux doigts) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Restaurants, food-trucks, kebabs, pizzas, burgers et douceurs de La Roche-sur-Yon sur une carte, avec les bons plans du moment. Gratuit pour les clients." />
@@ -3345,7 +3345,6 @@
         </div>
         <div class="ft-group" role="group" aria-labelledby="ft-l-deals"><span class="ft-label" id="ft-l-deals">Bons plans</span>
           <button class="chip glass" type="button" id="promo-only" aria-pressed="false">Promos</button>
-          <button class="chip glass" type="button" id="mv-only" aria-pressed="false">Titres-resto</button>
         </div>
         <div class="ft-group" role="group" aria-labelledby="ft-l-prat"><span class="ft-label" id="ft-l-prat">Pratique</span>
           <button class="chip glass" type="button" data-amenity="dine_in" aria-pressed="false">Sur place</button>
@@ -7252,7 +7251,7 @@
      ===================================================================== */
 
   const markers = new Map();          // id → { shop, marker, el, status }
-  const filters = { category: 'all', openOnly: false, promoOnly: false, minRating: 0, query: '', q: [], max: null, radius: null, when: '', mvOnly: false, amenities: new Set() };
+  const filters = { category: 'all', openOnly: false, promoOnly: false, minRating: 0, query: '', q: [], max: null, radius: null, when: '', amenities: new Set() };
   /** Distance maximale choisie (mètres, null = partout) : sans position connue, le filtre ne retire rien. */
   const withinRadius = (m) => filters.radius === null || !here() || distance(here(), m.shop.coords) <= filters.radius;
   let selectedId = null;
@@ -7389,17 +7388,17 @@
     const w = WHEN[filters.when];
     return !w || w.ok(shop, new Date()) || activePromos(shop).some((p) => p.kind === w.promo);
   };
-  /** Filtres des puces (catégorie, ouverts, promos, note, moment, titres-resto) et distance : carte, liste et recherche. */
+  /** Filtres des puces (catégorie, ouverts, promos, note, moment, services) et distance : carte, liste et recherche. */
   const matchesChips = (m) =>
     (filters.category === 'all' || m.shop.category === filters.category) &&
-    matchesWhen(m.shop) && (!filters.mvOnly || !!m.shop.mealVouchers) &&
+    matchesWhen(m.shop) &&
     [...filters.amenities].every((a) => hasAmenity(m.shop, a)) &&
     (!filters.openOnly || m.status.open) &&
     (!filters.promoOnly || activePromos(m.shop).length > 0) &&
     (!filters.minRating || !!(m.shop.rating && m.shop.rating.avg >= filters.minRating)) &&
     withinRadius(m);
   /** Une puce de filtre est-elle choisie (hors « Tout ») ? */
-  const chipsActive = () => filters.category !== 'all' || !!filters.when || filters.mvOnly || filters.amenities.size > 0 || filters.openOnly || filters.promoOnly || filters.minRating > 0;
+  const chipsActive = () => filters.category !== 'all' || !!filters.when || filters.amenities.size > 0 || filters.openOnly || filters.promoOnly || filters.minRating > 0;
   const matchesFilters = (m) => matchesChips(m) && Search.shopMatches(m.shop, filters.q, filters.max);
 
   function applyFilters() {
@@ -7515,9 +7514,6 @@
     } else if (chip.id === 'promo-only') {
       filters.promoOnly = !filters.promoOnly;
       chip.setAttribute('aria-pressed', String(filters.promoOnly));
-    } else if (chip.id === 'mv-only') {
-      filters.mvOnly = !filters.mvOnly;
-      chip.setAttribute('aria-pressed', String(filters.mvOnly));
     } else if (chip.dataset.amenity) {
       const a = chip.dataset.amenity;
       if (filters.amenities.has(a)) filters.amenities.delete(a); else filters.amenities.add(a);
@@ -7711,7 +7707,7 @@
       const near = filters.radius !== null ? ' à moins de ' + formatDistance(filters.radius) : '';
       p.querySelector('b').textContent = (res.q.length ? 'Aucun résultat pour « ' + query.trim() + ' »' : max !== null ? 'Aucun plat dans ce budget' : 'Aucun restaurant') + near;
       p.querySelector('span').textContent = chipsActive()
-        ? 'Retirez un filtre (Ouverts, Midi, Titres-resto…) pour voir plus de résultats.'
+        ? 'Retirez un filtre (Ouverts, Midi, Promos…) pour voir plus de résultats.'
         : (res.q.length ? 'Essayez un autre mot (« burger », « kebab »…)' : 'Essayez')
           + (max !== null ? ' un budget plus large' : '') + (near ? (max !== null ? ' ou' : '') + ' une distance plus grande.' : '.');
       box.appendChild(p);
