@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <!-- Sources autorisées (CSP) : générée par scripts/csp.mjs, à relancer après toute modification d'un script de la page -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-Wo2PqXadvOKN8jx8HliePprMEj/KHoNrAtxeBPNWnQw=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-bh0xKV7qK7on86nA+aLvW1AJXXvAH1eonT8pA3qcmNs=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <!-- Mobile-first : plein écran ; le zoom de la page reste possible (accessibilité : agrandir le texte à deux doigts) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Restaurants, food-trucks, kebabs, pizzas, burgers et douceurs de La Roche-sur-Yon sur une carte, avec les bons plans du moment. Gratuit pour les clients." />
@@ -15801,6 +15801,8 @@
     /** Repère montré à l'étape « chaque point est un restaurant » : l'exemple, sinon le plus proche du centre. */
     const examplePin = () => { const m = exampleShop(); return m ? m.el.querySelector('.pin-badge') : centralPin(); };
     const desktop = () => matchMedia(CONFIG.desktopQuery).matches;
+    /** Première offre de la fiche ouverte qui affiche un QR code (gros bloc orange). */
+    const offerBtn = () => document.querySelector('#shop-promos .promo-cta');
     function stepsFor(r) {
       if (r === 'pro') {
         return [
@@ -15820,7 +15822,9 @@
         { el: () => $('shop-visit'), title: 'Touchez ce bouton pour afficher votre QR code', tap: 'qr', demo: true, follow: true },
         { el: () => $('vp-stage'), title: 'Montrez ce QR code en caisse pour profiter de l\'offre', follow: true, qr: true },
         // Pour finir : la croix ferme le QR code et la fiche, puis la carte recule sur tous les restaurants de la ville
-        { el: () => $('vp-close'), title: 'Touchez la croix pour revenir à la carte', circle: true, tap: 'close' },
+        { el: () => $('vp-close'), title: 'Touchez la croix pour fermer le QR code', circle: true, tap: 'close' },
+        // Puis les offres du restaurant, plus bas dans la fiche : chacune a son propre QR code
+        { el: offerBtn, title: 'Chaque offre a aussi son QR code : touchez-la pour en profiter en caisse', follow: true, offer: true },
       ];
     }
     let cardH = 0;          // hauteur visée de la bulle (pendant qu'elle change de taille)
@@ -15873,7 +15877,9 @@
       clearTimeout(glueTimer);
       follow = null;
       if (!on) return;
-      const until = performance.now() + 2500;   // la cible se pose en moins de 2,5 s
+      // Repère : il se pose en moins de 2,5 s. Bouton de la fiche : suivi pendant toute l'étape (photos ou avis chargés
+      // après coup qui le déplacent)
+      const until = steps[i] && steps[i].follow ? Infinity : performance.now() + 2500;
       const tick = (now) => { if (!isOpen() || !steps[i] || !(steps[i].round || steps[i].follow)) return; place(); if (now < until) follow = requestAnimationFrame(tick); };
       follow = requestAnimationFrame(tick);
     }
@@ -15908,24 +15914,33 @@
      * de sa hauteur, la bulle tient dessous). Défilement image par image plutôt que scrollTo({ behavior: 'smooth' }) :
      * sur iPhone, la fiche lancée pendant qu'elle montait restait en haut (bouton hors de l'écran, vidéo du 28/11/2026).
      */
-    function revealVisit() {
-      const sheet = $('shop-sheet'), btn = $('shop-visit');
-      if (!sheet || !btn || btn.offsetParent === null) return Promise.resolve();
+    function scrollSheetTo(btn) {
+      const sheet = $('shop-sheet');
+      if (!sheet || !btn || btn.offsetParent === null) return Promise.resolve(false);
       const max = sheet.scrollHeight - sheet.clientHeight;
       const to = Math.max(0, Math.min(max, sheet.scrollTop + btn.getBoundingClientRect().top - sheet.getBoundingClientRect().top - sheet.clientHeight * 0.3));
       const from = sheet.scrollTop;
-      if (Math.abs(to - from) < 2) return Promise.resolve();
-      if (reducedMotion()) { sheet.scrollTop = to; return Promise.resolve(); }
+      if (Math.abs(to - from) < 2) return Promise.resolve(false);
+      if (reducedMotion()) { sheet.scrollTop = to; return Promise.resolve(true); }
       const t0 = performance.now(), ms = 520;
       const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
       return new Promise((res) => {
         const f = (now) => {
           const k = Math.min(1, (now - t0) / ms);
           sheet.scrollTop = from + (to - from) * ease(k);
-          if (k < 1 && isOpen()) requestAnimationFrame(f); else { if (Math.abs(sheet.scrollTop - to) > 2) sheet.scrollTop = to; res(); }
+          if (k < 1 && isOpen()) requestAnimationFrame(f); else { if (Math.abs(sheet.scrollTop - to) > 2) sheet.scrollTop = to; res(true); }
         };
         requestAnimationFrame(f);
       });
+    }
+    /** Défile jusqu'à `el`, puis recommence tant qu'il n'est pas à sa place : sur iPhone, la fiche encore en mouvement
+     *  ou du contenu chargé juste après (note, photos) laissait parfois le bouton hors de l'écran (30/11/2026). */
+    async function revealIn(el) {
+      for (let k = 0; k < 4 && isOpen(); k++) {
+        if (!await scrollSheetTo(el)) return;
+        await until(() => settled($('shop-sheet')), 400);
+        await wait(150);
+      }
     }
     /**
      * Changement d'étape qui fait bouger l'écran (fiche qui s'ouvre, QR code qui s'affiche, retour à la carte) : les
@@ -16043,8 +16058,8 @@
       moveTo(i + 1, async () => {
         openShop(m.shop.id, { fly: false });   // la carte reste où elle est
         const sheet = $('shop-sheet');
-        await until(() => sheet.classList.contains('is-open') && settled(sheet), 900);   // la fiche a fini de monter
-        await revealVisit();
+        await until(() => sheet.classList.contains('is-open') && settled(sheet), 1500);  // la fiche a fini de monter
+        await revealIn($('shop-visit'));
         await until(() => settled(sheet), 300);
       });
     }
@@ -16072,10 +16087,21 @@
       if (sheetOpen) closeShop();
       setTimeout(showAllShops, sheetOpen && !reducedMotion() ? 380 : 0);
     }
-    const act = () => (steps[i].tap === 'qr' ? openQrFromTour() : steps[i].tap === 'close' ? moveTo(i, async () => false) : openFromTour());
-    const next = () => { if (busy) return; if (steps[i].tap) act(); else if (i < steps.length - 1) show(i + 1); else end(); };
+    /** Étape « touchez la croix » : le QR code se ferme et la fiche descend jusqu'aux offres (sans offre : fin du guide). */
+    function closeQrFromTour() {
+      const offer = steps[i + 1] && steps[i + 1].offer && offerBtn();
+      if (!offer) { moveTo(i, async () => false); return; }
+      moveTo(i + 1, async () => {
+        VisitPass.close();
+        await until(() => !VisitPass.isOpen(), 600);
+        await revealIn(offer);
+        return true;
+      });
+    }
+    const act = () => (steps[i].tap === 'qr' ? openQrFromTour() : steps[i].tap === 'close' ? closeQrFromTour() : openFromTour());
+    const next = () => { if (busy) return; if (steps[i].tap) act(); else if (i < steps.length - 1) show(i + 1); else if (steps[i].offer) finish(); else end(); };
     const prev = () => {
-      if (i <= 0 || busy) return;
+      if (i <= 0 || busy || steps[i].offer) return;
       if (steps[i].qr && VisitPass.isOpen()) VisitPass.close();
       if (steps[i - 1].tap === 'shop' && $('shop-sheet').classList.contains('is-open')) closeShop();
       show(i - 1);
