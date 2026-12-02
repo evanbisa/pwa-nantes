@@ -1254,6 +1254,21 @@ set role authenticated;
 select t.ok(t.affected($$delete from merchant_addons where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005'$$) = 1, 'option de démonstration arrêtée par le restaurateur');
 select t.ok((select not loyalty_active from merchants where id = 'aaaaaaaa-0000-0000-0000-000000000005'), 'fidélité : carte arrêtée avec l''option');
 reset role;
+-- Carte arrêtée : plus de points, mais la récompense déjà gagnée reste à remettre en caisse
+insert into loyalty_rewards (merchant_id, user_id, reward, expires_at) values
+  ('aaaaaaaa-0000-0000-0000-000000000005', '33333333-3333-3333-3333-333333333333', 'Un dessert', now() + interval '30 days');
+update visits set visited_at = visited_at - interval '1 hour' where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005';
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false);
+set role authenticated;
+select set_config('test.lt4', (select token from public.issue_visit_pass('aaaaaaaa-0000-0000-0000-000000000005')), false);
+reset role;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select (x ->> 'paused')::boolean and (x ->> 'gained')::int = 0 and x -> 'available' -> 0 ->> 'label' = 'Un dessert'
+  from (select public.redeem_visit_pass(current_setting('test.lt4')) -> 'loyalty' x) q), 'carte arrêtée : la récompense déjà gagnée s''affiche au scanner');
+select t.ok((public.use_loyalty_reward(current_setting('test.lt4')) ->> 'status') = 'ok', 'carte arrêtée : la récompense déjà gagnée est remise');
+reset role;
+select t.ok((select balance = 51 from loyalty_members where user_id = '33333333-3333-3333-3333-333333333333'), 'carte arrêtée : aucun point ajouté');
 select set_config('request.jwt.claims', '', false);
 
 \set QUIET off

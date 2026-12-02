@@ -64,7 +64,7 @@ Pour toucher aussi les jeunes actifs et les trentenaires, pas seulement les étu
 - **Pages publiques des restaurants** (`scripts/restaurant-pages.mjs`, `/restaurants/<nom>-<id>/`) : Google et
   aperçus des liens partagés. Republication quotidienne si le secret `VERCEL_DEPLOY_HOOK` est enregistré
   (`.github/workflows/pages-restaurants.yml`).
-- **Carte de fidélité** (`loyalty_goal`, `loyalty_reward`, table `loyalty_rewards`), **équipiers** qui scannent
+- **Carte de fidélité** (première version, remplacée en décembre 2026 : voir plus bas), **équipiers** qui scannent
   (`merchant_staff`, 5 au plus), **plats** avec étiquettes, photo et « épuisé aujourd'hui » (`menu_json`).
 
 ## Visiteurs sans compte
@@ -111,6 +111,34 @@ disparaissent d'eux-mêmes dès le 3ᵉ vrai restaurant. Réglage : `CONFIG.demo
 Le restaurateur gère ensuite tout depuis son **espace** (Accueil, Statistiques, Publier, Avis, Ma fiche) et scanne le
 QR code de visite de ses clients. Une fiche ne peut être publiée qu'avec un SIRET vérifié, un abonnement actif et une
 fiche complète : c'est la base qui le refuse, pas seulement l'interface.
+
+## Carte de fidélité (décembre 2026)
+
+Option payante, en abonnement mensuel à part (**45 € HT/mois, prix provisoire** : `billing_plans`, tarif `fidelite`,
+et `CONFIG.loyaltyPrice` dans `index.html`, à garder identiques), réservée aux restaurateurs abonnés.
+
+- **Où l'ajouter** : étape facultative de l'inscription (« Carte de fidélité », après l'abonnement, « Plus tard »
+  possible), ou à tout moment depuis « Ma fiche ». Le **studio** (plein écran) montre la carte en direct pendant les
+  réglages ; elle est enregistrée avant le paiement, puis mise en service dès que l'option est payée.
+- **Réglages libres** (modifiables à tout moment) : nom, couleur (9 teintes), icône, **tampons** (1 par visite) ou
+  **points** (par visite et/ou par euro dépensé, montant saisi au scanner), jusqu'à 4 **paliers** de récompense,
+  points de bienvenue, « une fois par jour au plus », durée de validité des récompenses, conditions.
+  Modèles prêts à l'emploi : « 10 visites = 1 menu », « 5 cafés = 1 offert », « 3 paliers », « Points : 1 € = 1 point »,
+  « 10 points par visite ».
+- **E-mails réglables** par le restaurateur : « plus que 1, 2 ou 3 visites », « récompense gagnée » (avec un délai
+  possible), « vous nous manquez » après N jours sans visite. Les clients reçoivent aussi la notification dans l'appli ;
+  ils peuvent refuser les e-mails d'un restaurant, ou tous (profil), et chaque e-mail a un lien de désinscription en un
+  clic (`?emails=stop&t=…`).
+- **Pause** : le restaurateur peut suspendre sa carte (plus de points), sans perdre les cartes de ses clients.
+  Les récompenses déjà gagnées restent à remettre, même carte en pause ou option arrêtée (le scanner les affiche).
+- **Côté client** : onglet « Fidélité » de la fiche (carte, ce qu'il manque avant la prochaine récompense, paliers,
+  règles, historique, réglage des e-mails) et « Mes cartes de fidélité » dans le profil.
+- **Au scanner** : tampons ou points ajoutés par la base au scan du QR code de visite, boutons « Remettre » pour les
+  récompenses, saisie du montant pour les cartes à points.
+- **Sécurité** : la base vérifie chaque carte (`is_valid_loyalty_card`), tient les compteurs (le client ne peut rien
+  s'ajouter), et ne donne au restaurateur que des totaux (`my_loyalty_stats`), jamais la carte d'un client.
+- **Mise en service** (voir `web/README.md`) : tarif Whop `fidelite`, fonction `loyalty-mail`, secrets du service
+  d'e-mails (Brevo ou Resend) et tâche planifiée `web/supabase/manual/loyalty_mail_schedule.sql`.
 
 ## Style de la carte
 

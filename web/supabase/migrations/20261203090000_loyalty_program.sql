@@ -463,6 +463,7 @@ declare
   v_visit uuid;
   v_loyal jsonb;
   v_points integer;
+  v_avail jsonb;
 begin
   if me is null or not exists (select 1 from public.merchants mm where mm.user_id = me)
      and not exists (select 1 from public.merchant_staff s where s.user_id = me) then
@@ -518,6 +519,17 @@ begin
     v_loyal := private.loyalty_credit(v_merchant, p.user_id, v_points, true);
     if v_loyal is not null and (v_loyal ->> 'gained')::integer > 0 then
       update public.visits set loyalty_points = (v_loyal ->> 'gained')::integer where id = v_visit;
+    end if;
+  elsif m.loyalty_card is not null then
+    -- Carte en pause ou arrêtée : rien n'est crédité, mais les récompenses déjà gagnées restent à remettre
+    select coalesce(jsonb_agg(jsonb_build_object('id', rw.id, 'label', rw.reward, 'expires_at', rw.expires_at) order by rw.earned_at), '[]'::jsonb)
+      into v_avail
+      from public.loyalty_rewards rw
+     where rw.merchant_id = v_merchant and rw.user_id = p.user_id and rw.used_at is null
+       and (rw.expires_at is null or rw.expires_at > now());
+    if jsonb_array_length(v_avail) > 0 then
+      v_loyal := jsonb_build_object('name', m.loyalty_card ->> 'name', 'unit', m.loyalty_card ->> 'unit', 'icon', m.loyalty_card ->> 'icon',
+        'color', m.loyalty_card ->> 'color', 'paused', true, 'gained', 0, 'earned', '[]'::jsonb, 'needs_amount', false, 'available', v_avail);
     end if;
   end if;
 
@@ -789,6 +801,10 @@ declare
   body text;
 begin
   delete from public.loyalty_mails where created_at < now() - interval '180 days';
+  -- Récompenses utilisées ou expirées : gardées 13 mois (comme les visites) ; celles à utiliser restent
+  delete from public.loyalty_rewards
+   where (used_at is not null and used_at < now() - interval '13 months')
+      or (used_at is null and expires_at < now() - interval '13 months');
   delete from public.loyalty_members mem where coalesce(mem.last_at, mem.joined_at) < now() - interval '2 years'
      and not exists (select 1 from public.loyalty_rewards lr where lr.merchant_id = mem.merchant_id and lr.user_id = mem.user_id and lr.used_at is null);
   update public.loyalty_mails set status = 'skipped', note = 'Trop ancienne' where status = 'pending' and send_after < now() - interval '7 days';

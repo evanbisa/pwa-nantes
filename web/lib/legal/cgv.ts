@@ -51,6 +51,7 @@ export const cgv: LegalDoc = {
             "les données analytiques de la fiche, en totaux anonymes (visites, heures de pointe, provenance, interactions, public).",
           ],
         },
+        "L'option **Carte de fidélité**, facultative, s'ajoute à une formule en cours : carte de fidélité numérique aux couleurs de l'établissement (tampons ou points, jusqu'à 4 récompenses), remplie au scan du QR code de visite des clients, e-mails automatiques aux clients qui les acceptent, et totaux de fréquentation de la carte. Les réglages de la carte (récompenses, conditions) sont choisis par le Client, qui s'engage à honorer les récompenses gagnées par ses clients dans les conditions affichées. L'option prend fin avec l'abonnement principal.",
         `Le contenu détaillé de chaque formule est celui affiché sur la page de souscription au moment de l'achat. La formule **sur devis** (plusieurs établissements, besoins particuliers) fait l'objet d'un devis accepté par le Client, dont les conditions particulières (contenu, prix, durée) prévalent sur les présentes CGV en cas de contradiction.`,
         "Le service est accessible en ligne, sur ordinateur et sur téléphone. L'Éditeur peut le faire évoluer pour l'améliorer, sans réduire ses fonctions essentielles pendant la période payée.",
       ],
@@ -64,6 +65,7 @@ export const cgv: LegalDoc = {
           facts: [
             [`${essentiel.name} et ${premium.name}`, "Prix hors taxes indiqué sur la page de souscription, au mois ou à l'année, avant toute validation du paiement"],
             ["Sur devis", "Prix fixé par le devis accepté"],
+            ["Option Carte de fidélité", "Prix hors taxes par mois indiqué avant l'activation, payé à part, sans période d'essai"],
             ...(LEGAL.vatMention ? [["TVA", LEGAL.vatMention] as [string, string]] : []),
             ["Premier mois offert", "À la première souscription : aucun prélèvement pendant 30 jours ; résiliation sans frais avant la fin de cette période"],
             ["Engagement", "Aucun : abonnement au mois ou à l'année, résiliable à tout moment (effet à la fin de la période payée)"],
@@ -90,6 +92,7 @@ export const cgv: LegalDoc = {
       blocks: [
         "**Premier mois offert** : pour la première souscription d'un établissement, l'abonnement commence par une période d'essai gratuite de **30 jours**. Aucun montant n'est prélevé pendant cette période. Si le Client résilie avant sa fin, il ne paie rien ; sinon, la première période payante (mois ou année) commence à la fin de l'essai et est prélevée à cette date. L'essai n'est accordé qu'une fois par établissement.",
         "L'abonnement est conclu pour une durée d'**un mois** ou d'**un an**, selon la périodicité choisie, à compter de la souscription (ou de la fin de l'essai gratuit). Il est ensuite **reconduit tacitement** pour une nouvelle durée identique, sauf résiliation.",
+        "L'option **Carte de fidélité** est conclue pour **un mois**, reconduit tacitement ; elle se résilie à part, en un clic depuis l'espace restaurateur (« Ma fiche »), avec effet à la fin du mois payé. Les soldes des clients sont conservés si le Client la reprend.",
         "Pour changer de formule ou de périodicité, le Client résilie l'abonnement en cours puis souscrit la nouvelle formule à son échéance, ou contacte l'Éditeur pour un changement immédiat.",
       ],
     },

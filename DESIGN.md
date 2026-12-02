@@ -207,6 +207,22 @@ Mesures en 4G lente (1,6 Mbit/s, 150 ms) sur téléphone moyen (processeur 4× p
 - **Écarté** : `<meta name="text-scale">` (taille de texte du téléphone) : Chrome 146 seulement, et le site est en
   pixels fixes ; l'adopter changerait l'apparence.
 
+## Carte de fidélité (02/12/2026)
+
+- **La carte** (`.lc-pass`, rendue par `LC.pass` dans `index.html`) : une carte à plat de 16 px de rayon, à la manière
+  d'une carte de Cartes Apple : icône et nom du restaurant en haut, nom de la carte, tampons (cases rondes) ou jauge de
+  points, puis deux champs « Prochaine récompense » et « Encore ». Chiffres en `tabular-nums`. Version compacte
+  (`.is-compact`) dans « Mes cartes de fidélité » ; carte grisée (`.is-paused`) quand elle est en pause.
+- **9 couleurs au choix du restaurateur** (`data-color`) : encre, orange, tomate, framboise, prune, océan, forêt,
+  expresso, or. Texte blanc sur les teintes sombres, texte encre sur l'orange et l'or ; contraste d'au moins 4,5:1
+  vérifié pour chacune. C'est la seule surface où une couleur vive couvre un grand bloc : elle appartient au restaurant.
+- **Réglages en listes groupées** (`.lg`, comme les Réglages d'iOS) : intitulé à gauche, valeur à droite, filet entre
+  les lignes, note grise sous le groupe ; compteurs `− / +` (`.stepper`) ; choix en pastilles (`.lg-chip`, cochées à
+  l'encre). Le studio (`#loyalty-studio`) est plein écran : la carte en direct en haut (à gauche sur ordinateur, à
+  partir de 860 px), avec un simulateur de visites, et une barre d'enregistrement en bas.
+- **Au scanner**, les récompenses à remettre sont des boutons à l'encre (vert une fois remises) : l'orange reste pour
+  l'action principale.
+
 ## Ce qui ne change pas
 
 - Le logo (épingle orange avec couverts), l'orange comme couleur de marque, les emojis des catégories sur la carte

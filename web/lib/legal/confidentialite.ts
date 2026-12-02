@@ -85,6 +85,16 @@ export const confidentialite: LegalDoc = {
               basis: "Exécution du contrat (vous choisissez d'afficher le QR code)",
             },
             {
+              title: "Cartes de fidélité : tampons ou points, visites, récompenses",
+              detail: "Remplir votre carte chez un restaurant qui en propose une, à chaque visite validée avec votre QR code (et, pour une carte à points selon l'addition, le montant saisi par le restaurateur juste après le scan). Le restaurateur ne voit ni votre nom ni votre adresse e-mail : seulement votre solde au moment du scan, les récompenses à vous remettre, et des totaux.",
+              basis: "Exécution du contrat (vous validez votre visite)",
+            },
+            {
+              title: "E-mails de fidélité : adresse e-mail, prénom, solde de la carte",
+              detail: "Vous prévenir, selon les réglages du restaurant, qu'une récompense approche ou vous attend, ou qu'il ne vous a pas vu depuis un moment. Un lien dans chaque e-mail arrête ces envois en un clic ; vous pouvez aussi les couper pour tous les restaurants (« Mes cartes de fidélité ») ou pour un seul (onglet « Fidélité » de sa fiche). Le restaurateur ne reçoit jamais votre adresse.",
+              basis: "Intérêt légitime (informations sur votre propre carte), opposition en un clic",
+            },
+            {
               title: "Statistiques de fréquentation des fiches",
               detail: "Vues, provenance (carte, recherche, story…), menu et photos consultés, itinéraires, appels, partages, clics sur une offre ou une story. Elles fournissent aux restaurateurs des totaux ; votre compte sert seulement à ne vous compter qu'une fois.",
               basis: "Consentement (choix des cookies)",
@@ -139,6 +149,7 @@ export const confidentialite: LegalDoc = {
             "**Service d'alertes de votre navigateur** (Google, Mozilla, Apple ou Microsoft) : acheminement des alertes, chiffrées de bout en bout.",
             "**INSEE** (vérification du SIRET), pour les restaurateurs, et **IGN** (recherche d'adresse et de lieux) : seule l'adresse tapée lui est transmise, par un restaurateur pour placer sa fiche ou par un client qui préfère taper une adresse plutôt qu'activer la localisation.",
             "**API Recherche d'entreprises** (État, DINUM) et **IGN** : dans « Mes lieux », le nom tapé pour retrouver votre école ou votre entreprise leur est transmis pour la recherche. Le lieu choisi reste sur votre appareil : FlashMiam ne le reçoit pas.",
+            "**Service d'envoi d'e-mails** ([À_COMPLÉTER] : Brevo, en France, ou Resend, aux États-Unis) : envoi des e-mails de fidélité ; seuls votre adresse, votre prénom et le contenu de l'e-mail lui sont transmis.",
             "**Whop** : paiement de l'abonnement des restaurateurs (page de paiement, moyen de paiement, reçus), dès l'ouverture des abonnements payants. Les données de carte ne transitent que par Whop et ses prestataires de paiement ; FlashMiam ne reçoit que l'état de l'abonnement (formule, échéance, résiliation).",
             "**OpenFreeMap / OpenStreetMap** : fond de carte, chargé sans cookie.",
             "**Anthropic** (Claude) : lecture des photos de carte envoyées par un restaurateur qui choisit de remplir sa carte ainsi ; les photos ne servent qu'à cette lecture et ne sont pas utilisées pour entraîner ses modèles.",
@@ -176,6 +187,7 @@ export const confidentialite: LegalDoc = {
             { title: "Paiements des abonnements (montant, date, formule)", detail: "10 ans (obligation comptable), même après la suppression du compte." },
             { title: "QR codes de visite", detail: "Valables 75 secondes, effacés au bout d'un jour." },
             { title: "Visites validées au restaurant (QR code)", detail: "13 mois." },
+            { title: "Cartes de fidélité", detail: "Récompenses utilisées ou expirées : 13 mois. Carte sans visite depuis 2 ans (et sans récompense à utiliser) : supprimée. Journal des e-mails de fidélité : 180 jours." },
             { title: "Tentatives d'inscription (empreinte IP)", detail: "2 jours." },
             { title: "Sessions de connexion (adresse IP, navigateur)", detail: "30 jours sans utilisation, 180 jours au plus : la session est alors fermée." },
             { title: "Compte dont l'adresse n'a jamais été confirmée (code jamais saisi)", detail: "Supprimé 7 jours après l'inscription." },

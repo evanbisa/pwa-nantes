@@ -315,6 +315,26 @@ publications. Corrigé :
 - Tests : 18 scénarios de la base, 24 des fonctions (dont une signature produite par la bibliothèque officielle), 54 de
   bout en bout (faux Whop : page de paiement, notifications signées, résiliation, paiement refusé, fin, suppression).
 
+### Carte de fidélité, version 2 (2 décembre 2026, migration `20261203090000_loyalty_program.sql`, fonction `loyalty-mail`) — **pas encore appliquée en ligne**
+- Option payante (`merchant_addons`, tarif Whop `fidelite`) : écrite par le serveur d'après Whop ; le restaurateur ne
+  peut l'activer lui-même qu'en mode démonstration, et seulement sur sa fiche. `merchants.loyalty_active` est calculé
+  par la base (option active, carte valide, pas en pause) : impossible de le forcer.
+- Réglages de la carte (`merchants.loyalty_card`) vérifiés par la base (`is_valid_loyalty_card` : réglages connus
+  seulement, 1 à 4 paliers croissants, plafonds de points, icônes et couleurs dans une liste, textes bornés).
+- Compteurs tenus par la base seulement, au scan du QR code de visite (`redeem_visit_pass`, `loyalty_add_purchase`
+  une fois par passage et 1 000 € au plus, `use_loyalty_reward` une fois par récompense), par un restaurateur ou un
+  équipier de cette fiche, dans les 30 minutes. Le client ne peut rien s'ajouter.
+- Le restaurateur ne voit que des **totaux** (`my_loyalty_stats`), jamais la carte d'un client.
+- Relances : file `loyalty_mails` illisible (serveur uniquement), prise par `claim_loyalty_mails` (rôle serveur),
+  fonction `loyalty-mail` appelée par `pg_cron` avec le jeton `x-cron-token`. E-mail seulement si le client l'accepte
+  (réglage par restaurant et réglage général) ; lien de désinscription en un clic sans connexion (jeton aléatoire
+  `profiles.email_token`, en-tête `List-Unsubscribe`). Journal effacé après 180 jours, récompenses utilisées ou
+  expirées après 13 mois.
+- Tests : 480 scénarios de la base (dont 52 pour la fidélité), 94 des fonctions.
+- **À faire avant de l'activer en ligne** : appliquer la migration, déployer `loyalty-mail`, choisir le service
+  d'e-mails (Brevo ou Resend) et le nommer dans la politique de confidentialité, faire valider la base légale des
+  e-mails (intérêt légitime, avec opposition en un clic).
+
 ### Case « 15 ans et conditions » obligatoire (29 octobre 2026, migration `20261101090000_terms_acceptance.sql`, fonction `client-signup` version 2)
 - Sur les trois inscriptions (client par e-mail, Google, restaurateur) ; sans elle, `client-signup` refuse le compte
   (vérifié aussi côté serveur, pas seulement dans la page) et le bouton Google reste verrouillé.

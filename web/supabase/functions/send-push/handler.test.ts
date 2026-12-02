@@ -142,10 +142,11 @@ Deno.test("requêtes invalides refusées ; CORS limité au site", async () => {
   assertEquals(other.headers.get("Access-Control-Allow-Origin"), null);
 });
 
-Deno.test("lien de l'alerte : fiche, story ou avis", () => {
+Deno.test("lien de l'alerte : fiche, story, avis ou fidélité", () => {
   const n = (kind: string, merchant_id: string | null = M) => ({ id: "x", user_id: "u", merchant_id, kind, title: "t", body: null });
   assertEquals(linkFor(n("promo")), "./?r=" + M);
   assertEquals(linkFor(n("review")), "./?r=" + M + "&t=reviews");
   assertEquals(linkFor(n("reply")), "./?r=" + M + "&t=reviews");
+  assertEquals(linkFor(n("loyalty")), "./?r=" + M + "&t=loyalty");
   assertEquals(linkFor(n("promo", null)), "./");
 });

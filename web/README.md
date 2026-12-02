@@ -103,17 +103,22 @@ Trois formules pour les restaurateurs : **Essentiel** (29 € HT/mois ou 290 €
 790 € HT/an) et **Sur devis** (contact par e-mail). Prix dans la table `billing_plans` (affichés par le site),
 avantages de chaque formule dans `CONFIG.plans` (`index.html`), textes des CGV dans `lib/legal/site.ts` : les trois à
 garder identiques.
-- `whop-billing` (fonction serveur) : ouvre la page de paiement Whop de la formule choisie, résilie à l'échéance
-  (jamais de coupure immédiate) ou annule une résiliation programmée.
+Option **Carte de fidélité** : abonnement mensuel à part (45 € HT/mois, prix provisoire ; tarif `fidelite` de
+`billing_plans` et `CONFIG.loyaltyPrice`), sans période d'essai, réservée aux restaurateurs abonnés. Enregistrée dans
+`merchant_addons` ; la carte est en service (`merchants.loyalty_active`) tant que l'option est active.
+- `whop-billing` (fonction serveur) : ouvre la page de paiement Whop de la formule choisie (ou de l'option, avec
+  `plan: "fidelite"`), résilie à l'échéance (jamais de coupure immédiate) ou annule une résiliation programmée
+  (`addon: "loyalty"` pour l'option).
 - `whop-webhook` : reçoit les notifications de Whop (signature vérifiée, rejeu ignoré), relit l'abonnement chez Whop et
   l'enregistre. Abonnement terminé → fiche retirée de la carte ; paiement refusé → fiche maintenue, restaurateur prévenu.
 - `delete-account` arrête le renouvellement Whop avant de supprimer un compte.
 - Tant que `billing_settings.whop_live` est faux, le site reste en **mode démonstration** (aucun paiement).
 
 Mise en service (une fois) :
-1. Whop › créer l'entreprise, puis un produit « FlashMiam Pro » avec **4 tarifs** récurrents en euros : Essentiel mensuel
-   (29 €), Essentiel annuel (290 €), Premium mensuel (79 €), Premium annuel (790 €). Noter leurs identifiants `plan_…`
-   et celui de l'entreprise `biz_…` (publics, à me transmettre).
+1. Whop › créer l'entreprise, puis un produit « FlashMiam Pro » avec **5 tarifs** récurrents en euros : Essentiel mensuel
+   (29 €), Essentiel annuel (290 €), Premium mensuel (79 €), Premium annuel (790 €), et **Carte de fidélité** mensuelle
+   (45 €, sans essai ; un produit à part est possible). Whop crée une page de paiement par tarif : la fonction ouvre
+   celle du tarif choisi. Noter leurs identifiants `plan_…` et celui de l'entreprise `biz_…` (publics, à me transmettre).
 2. Whop › *Developer* › **clé d'API** de l'entreprise (droits : paiements/abonnements en lecture, gestion des membres,
    création de paiements). Supabase › *Edge Functions › Secrets* : `WHOP_API_KEY` = cette clé (à coller seulement là).
 3. Whop › *Developer › Webhooks* : adresse `https://fnypgfyxbyaqrnklhjxc.supabase.co/functions/v1/whop-webhook`,
@@ -154,6 +159,17 @@ au premier appel et gardées dans `push_config` (serveur uniquement). Seuls les 
 (Google, Mozilla, Apple, Microsoft) sont appelés. Le site l'appelle après chaque promo, story, avis ou réponse.
 Le service worker `../sw.js` affiche les alertes et ouvre la bonne fiche au clic.
 
+`supabase/functions/loyalty-mail/` : relances des cartes de fidélité (« plus que N visites », « récompense gagnée »,
+« vous nous manquez »). La base décide de chaque relance et la met en file (`loyalty_mails`) ; la fonction, appelée
+toutes les 15 minutes par `pg_cron`, crée la notification dans l'appli et envoie l'e-mail aux clients qui l'acceptent,
+avec un lien de désinscription en un clic (en-tête `List-Unsubscribe`). Mise en service :
+1. Service d'e-mails : **Brevo** (France) ou **Resend**. Domaine d'envoi vérifié chez ce service (SPF, DKIM).
+2. Supabase › *Edge Functions › Secrets* : `BREVO_API_KEY` **ou** `RESEND_API_KEY`, `MAIL_FROM`
+   (par exemple `FlashMiam <fidelite@domaine>`) et `SITE_URL` (adresse du site, pour les liens).
+   Sans clé, seules les notifications dans l'appli partent.
+3. Déployer la fonction, puis lancer une fois `supabase/manual/loyalty_mail_schedule.sql` (*SQL Editor*).
+4. Indiquer le service choisi dans `lib/legal/confidentialite.ts` (sous-traitant marqué `[À_COMPLÉTER]`).
+
 ### 8. Vérifications automatiques en ligne
 `.github/workflows/verifications.yml` (à chaque modification de `supabase/`, et chaque lundi) : depuis Internet,
 comme un visiteur, contrôle que SIRET / profils / e-mails restent inaccessibles, que la fonction refuse les appels
@@ -171,6 +187,10 @@ aussi le projet Supabase actif (l'offre gratuite le met en pause après 7 jours 
 | Fiche : nom, catégorie, menu, horaires, statut… | `merchants` | **tout le monde**, si publiée et ouverte | son propriétaire |
 | SIRET, raison sociale | `merchant_private` | son propriétaire | le serveur uniquement (clé secrète) |
 | Abonnement du restaurateur (formule, période, échéance) | `merchant_subscriptions` | le restaurateur | le serveur (fonctions `whop-billing` et `whop-webhook`, d'après Whop) ; le restaurateur seulement en mode « démonstration », tant que le paiement Whop est fermé |
+| Option Carte de fidélité | `merchant_addons` | le restaurateur | le serveur (Whop) ; le restaurateur seulement en mode « démonstration » |
+| Réglages de la carte de fidélité | `merchants.loyalty_card`, `loyalty_paused` | **tout le monde** (règles affichées sur la fiche) | le restaurateur (carte vérifiée par la base) ; `loyalty_active` : la base seulement, d'après l'option |
+| Carte d'un client (solde, visites, récompenses) | `loyalty_members`, `loyalty_rewards` | le client (`my_loyalty`, `my_loyalty_cards`) ; le restaurateur : **totaux** seulement (`my_loyalty_stats`) | la base seulement, au scan (`redeem_visit_pass`, `loyalty_add_purchase`, `use_loyalty_reward`) |
+| Relances de fidélité | `loyalty_mails` | personne (serveur uniquement) | la base (déclencheurs) et la fonction `loyalty-mail` ; effacées après 180 jours |
 | Formules et prix | `billing_plans`, `billing_settings` | **tout le monde** (prix, paiement ouvert ou non) ; identifiants Whop : le serveur seulement | le serveur / l'équipe (tableau de bord) |
 | Photos de la fiche | stockage `photos` (public) | **tout le monde** | le restaurateur, dans le dossier de sa fiche |
 | Justificatifs (Kbis, hygiène…) | stockage `documents` (privé) | le restaurateur seulement | le restaurateur, dans le dossier de sa fiche |
@@ -196,7 +216,7 @@ aussi le projet Supabase actif (l'offre gratuite le met en pause après 7 jours 
   des statistiques après 90 jours, totaux après 180 jours, stories 30 jours après leur fin (avec leur photo).
 - **Politique de sécurité du contenu (CSP)** dans les pages : scripts autorisés par empreinte (`scripts/csp.mjs`,
   recalculée à chaque publication), connexions limitées à Supabase, aux tuiles et à Google (connexion).
-- Tests : `npm run db:test` (243 scénarios sur un PostgreSQL local : `PGHOST=… PGPORT=… PGUSER=postgres`) ;
+- Tests : `npm run db:test` (480 scénarios sur un PostgreSQL local : `PGHOST=… PGPORT=… PGUSER=postgres`) ;
   `deno test supabase/functions/` (fonctions serveur) ; `node scripts/check-supabase.mjs` et
   `node scripts/check-live.mjs` (projet et sites en ligne, aussi chaque lundi par `verifications.yml`).
 

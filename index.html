@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <!-- Sources autorisées (CSP) : générée par scripts/csp.mjs, à relancer après toute modification d'un script de la page -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-bh0xKV7qK7on86nA+aLvW1AJXXvAH1eonT8pA3qcmNs=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-01VnMR8FnE6EU5G5WucT6e8J+WLlYygfaM/i0SCw1ZQ=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <!-- Mobile-first : plein écran ; le zoom de la page reste possible (accessibilité : agrandir le texte à deux doigts) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Restaurants, food-trucks, kebabs, pizzas, burgers et douceurs de La Roche-sur-Yon sur une carte, avec les bons plans du moment. Gratuit pour les clients." />
@@ -454,14 +454,6 @@
     .pill-link { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 14px; font-weight: 500; color: var(--accent-strong); background: var(--accent-soft); border: 1px solid var(--accent-line); text-decoration: none; }
     .pill-link:hover { background: var(--accent-line); }
     #shop-hours { white-space: pre-line; }
-    .loyal-box { margin: 0 0 12px; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); border: 1px solid var(--accent-line); }
-    .loyal-head { margin: 0; font-size: 14.5px; }
-    .loyal-head b { font-weight: 600; }
-    .loyal-dots { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
-    .loyal-dots[hidden] { display: none; }
-    .loyal-dots i { width: 20px; height: 20px; border-radius: 50%; border: 2px dashed var(--accent-line); }
-    .loyal-dots i.is-on { border: 0; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4L18 8.5'/%3E%3C/svg%3E") center / 13px no-repeat; }
-    .loyal-sub { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
     .acc-back { font-size: 26px; line-height: 1; }
     .acc-body form { display: grid; gap: 4px; margin-top: 8px; }
     .acc-body .btn { margin-top: 8px; }
@@ -475,8 +467,6 @@
     .acc-list .link-btn { margin-top: 6px; font-size: 13.5px; }
     .acc-empty { margin: 16px 0; text-align: center; color: var(--muted); font-size: 14px; }
     .ps-close-today { margin: 4px 0 10px; }
-    .ps-loyal-form { margin-top: 12px; }
-    .ps-loyal-form select { width: 100%; height: 46px; padding: 0 12px; border-radius: 8px; font: inherit; color: var(--text); background: var(--input-bg); border: 1px solid var(--line-strong); }
     .ps-staff { margin: 8px 0 4px; padding: 0; list-style: none; }
     .ps-staff li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
     .ps-staff li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -2311,8 +2301,6 @@
     .scan-result p { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
     .sr-offer { padding: 12px 14px; border-radius: 14px; font-size: 17px !important; font-weight: 600; color: var(--green) !important; background: rgba(24, 128, 56, .1); }
     .sr-warn { padding: 10px 12px; border-radius: 12px; font-size: 14px !important; font-weight: 500; color: var(--amber) !important; background: rgba(227, 116, 0, .1); }
-    .sr-loyal { padding: 10px 12px; border-radius: 12px; font-size: 14.5px !important; font-weight: 600; color: var(--accent-strong) !important; background: var(--accent-soft); }
-    .sr-reward { display: block; margin: 10px auto 0; }
     .sr-offer[hidden], .sr-warn[hidden] { display: none; }
     .sr-next { position: relative; overflow: hidden; width: 100%; margin-top: 16px; }
     .sr-next i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255, 255, 255, .55); transform-origin: left; transform: scaleX(0); }
@@ -3216,6 +3204,243 @@
     @media (max-height: 740px) {
       #jn-title { font-size: clamp(20px, calc((min(100vw, 472px) - 76px) / 9.8), 28px); font-size: clamp(20px, calc(100cqi / 9.8), 28px); }
     }
+
+    /* =====================================================================
+       CARTE DE FIDÉLITÉ v2 (option payante du restaurateur)
+       - Carte « pass » à la manière du Cartes d'Apple : couleur choisie par le restaurateur, champs en petites
+         capitales, chiffres alignés. Texte blanc sur les couleurs sombres, encre (--on-brand) sur l'orange et l'or ;
+         textes secondaires à 88 % (contraste d'au moins 4,5:1 sur chaque couleur).
+       - Pas d'ombre ni de verre dépoli : aplats et filets seulement.
+       ===================================================================== */
+    .lc-pass { --lc-bg: #1d2235; --lc-fg: #fff; position: relative; display: block; width: 100%; max-width: 400px; margin: 0 auto; padding: 16px 18px 14px;
+      border-radius: 16px; color: var(--lc-fg); background: var(--lc-bg); text-align: left; font-variant-numeric: tabular-nums; isolation: isolate; overflow: hidden; }
+    .lc-pass[data-color="orange"] { --lc-bg: #ff5a36; --lc-fg: #16213a; }
+    .lc-pass[data-color="tomato"] { --lc-bg: #b5321c; }
+    .lc-pass[data-color="berry"] { --lc-bg: #a8215f; }
+    .lc-pass[data-color="plum"] { --lc-bg: #5b3aa8; }
+    .lc-pass[data-color="ocean"] { --lc-bg: #0b5e8a; }
+    .lc-pass[data-color="forest"] { --lc-bg: #1d6a46; }
+    .lc-pass[data-color="espresso"] { --lc-bg: #4a2e22; }
+    .lc-pass[data-color="gold"] { --lc-bg: #f0bf45; --lc-fg: #16213a; }
+    [data-theme="dark"] .lc-pass { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+    .lc-pass .lc-soft { color: color-mix(in srgb, var(--lc-fg) 88%, var(--lc-bg)); }
+    .lc-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .lc-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 19px; line-height: 1;
+      background: color-mix(in srgb, var(--lc-fg) 16%, transparent); }
+    .lc-shop { flex: 1; min-width: 0; overflow: hidden; font-size: 13px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+    .lc-kind { flex: none; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+    .lc-name { margin: 14px 0 0; font-size: 22px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; overflow-wrap: anywhere; }
+    .lc-stamps { display: grid; grid-template-columns: repeat(var(--lc-cols, 5), minmax(0, 1fr)); gap: 7px; margin: 14px 0 2px; max-width: 360px; }
+    .lc-stamps i { position: relative; display: grid; place-items: center; aspect-ratio: 1; max-width: 40px; border-radius: 50%; font-style: normal; font-size: 15px; line-height: 1;
+      border: 1.5px dashed color-mix(in srgb, var(--lc-fg) 50%, transparent); }
+    .lc-stamps i.is-on { border: 0; background: color-mix(in srgb, var(--lc-fg) 22%, transparent); }
+    .lc-stamps i.is-gift { border-style: solid; }
+    .lc-stamps i.is-gift::after { content: "🎁"; font-size: 13px; opacity: .9; }
+    .lc-stamps i.is-on::after { content: none; }
+    .lc-stamps i.is-new { animation: lc-stamp .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+    @keyframes lc-stamp { from { scale: 1.6; opacity: 0; } }
+    .lc-meter { position: relative; height: 8px; margin: 18px 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--lc-fg) 22%, transparent); }
+    .lc-meter > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: 4px; background: var(--lc-fg); transition: width .6s var(--ease-out, ease); }
+    .lc-meter > b { position: absolute; top: -4px; width: 3px; height: 16px; margin-left: -1.5px; border-radius: 2px; left: calc(var(--at) * 100%); background: var(--lc-fg); }
+    .lc-meter > b.is-end { display: none; }
+    .lc-fields { display: flex; gap: 14px; margin-top: 14px; }
+    .lc-fields > div { min-width: 0; }
+    .lc-fields > div:last-child { flex: 1; text-align: right; }
+    .lc-fields small { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+    .lc-fields b { display: block; margin-top: 2px; overflow: hidden; font-size: 16px; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; }
+    .lc-pass.is-compact { padding: 12px 14px; border-radius: 14px; }
+    .lc-pass.is-compact .lc-name { margin-top: 10px; font-size: 17px; }
+    .lc-pass.is-compact .lc-stamps { gap: 5px; margin-top: 10px; }
+    .lc-pass.is-compact .lc-stamps i { font-size: 12px; }
+    .lc-pass.is-compact .lc-fields { margin-top: 10px; }
+    .lc-pass.is-compact .lc-fields b { font-size: 14px; }
+    .lc-pass.is-paused::before { content: "En pause"; position: absolute; top: 14px; right: 16px; padding: 2px 8px; border-radius: 8px; font-size: 11px; font-weight: 600;
+      color: var(--lc-bg); background: var(--lc-fg); }
+    .lc-pass.is-paused .lc-kind { visibility: hidden; }
+    @media (prefers-reduced-motion: reduce) { .lc-stamps i.is-new { animation: none; } .lc-meter > i { transition: none; } }
+
+    /* Liste de réglages groupés (studio, onglet de la fiche) : à la manière des Réglages d'iOS */
+    .lg-head { margin: 26px 16px 7px; font-size: 13px; font-weight: 400; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); }
+    .lg-foot { margin: 7px 16px 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+    .lg { margin: 0; padding: 0; list-style: none; border-radius: 12px; background: var(--panel-solid); overflow: hidden; }
+    .lg > li, .lg > .lg-row { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 16px; font-size: 16px; }
+    .lg > li + li::before, .lg > .lg-row + .lg-row::before { content: ""; position: absolute; top: 0; left: 16px; right: 0; height: 1px; background: var(--line); }
+    .lg-k { flex: 1; min-width: 0; }
+    .lg-k small { display: block; margin-top: 1px; font-size: 13px; color: var(--muted); }
+    .lg-k.is-fixed { flex: none; width: 72px; }
+    .lg-row > input[type="text"] { flex: 1; min-width: 0; }
+    .lg-v { flex: none; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .lg-col { flex-direction: column; align-items: stretch !important; gap: 10px !important; }
+    .lg input[type="text"], .lg textarea { width: 100%; padding: 0; border: 0; font: inherit; font-size: 16px; color: var(--text); background: transparent; outline: none; resize: none; }
+    .lg textarea { min-height: 66px; line-height: 1.4; }
+    .lg input::placeholder, .lg textarea::placeholder { color: var(--muted); opacity: .75; }
+    .lg-row:has(> input:focus-visible), .lg-row:has(> textarea:focus-visible), li:has(> .lg-in:focus-visible) { box-shadow: inset 3px 0 0 var(--accent); }
+    .lg-count { flex: none; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    /* Compteur − 12 + (pas de flèches de navigateur) */
+    .stepper { flex: none; display: inline-flex; align-items: center; border-radius: 9px; background: var(--hover); }
+    .stepper button { width: 40px; height: 34px; border-radius: 9px; font-size: 20px; font-weight: 500; line-height: 1; color: var(--text); transition: scale .12s ease, background-color .15s; }
+    .stepper button:active { scale: .9; background: var(--line); }
+    .stepper button[disabled] { opacity: .35; pointer-events: none; }
+    .stepper input { width: 58px; height: 34px; padding: 0; border: 0; font: inherit; font-size: 16px; font-weight: 600; text-align: center; color: var(--text); background: transparent;
+      font-variant-numeric: tabular-nums; appearance: textfield; -moz-appearance: textfield; }
+    .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+    /* Pastilles à cocher (relances « plus que N », modèles) : cochées à l'encre, comme les filtres de la carte */
+    .lg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lg-chip { flex: none; min-height: 36px; padding: 0 14px; border-radius: 18px; font-size: 14.5px; font-weight: 500; color: var(--text); background: var(--hover);
+      white-space: nowrap; transition: scale .12s ease, background-color .15s, color .15s; font-variant-numeric: tabular-nums; }
+    .lg-chip:active { scale: .95; }
+    .lg-chip[aria-pressed="true"] { color: var(--panel-solid); background: var(--text); font-weight: 600; }
+    .lg-chip[disabled] { opacity: .4; pointer-events: none; }
+    .lg .stepper input { width: 58px; padding: 0; background: transparent; }
+
+    /* ---------- Studio de la carte (restaurateur) ---------- */
+    .lst { position: fixed; inset: 0; z-index: 110; display: flex; flex-direction: column; background: var(--bg); color: var(--text); outline: none;
+      animation: ps-open .44s cubic-bezier(.32, .72, 0, 1) both; }
+    .lst[hidden] { display: none; }
+    .lst.is-closing { animation: ps-close .24s cubic-bezier(.4, 0, 1, 1) both; pointer-events: none; }
+    .lst-nav { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; padding: calc(var(--safe-top) + 8px) max(8px, calc((100% - 980px) / 2)) 8px;
+      background: var(--bg); border-bottom: 1px solid transparent; transition: border-color .2s, background-color .2s; }
+    .lst.is-scrolled .lst-nav { background: var(--panel-solid); border-bottom-color: var(--line); }
+    .lst-nav h2 { margin: 0; font-size: 17px; font-weight: 600; text-align: center; }
+    .lst-nav button { justify-self: start; min-height: 44px; padding: 0 10px; border-radius: 10px; font-size: 17px; color: var(--accent); }
+    .lst-nav button:active { opacity: .5; }
+    .lst-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .lst-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 32px; width: min(980px, 100%); margin: 0 auto; padding: 8px 16px calc(var(--safe-bottom) + 120px); }
+    .lst-preview { padding: 10px 0 4px; }
+    .lst-preview .lc-pass { max-width: 380px; }
+    .lst-sim { display: flex; align-items: center; gap: 12px; max-width: 380px; margin: 14px auto 0; font-size: 13px; color: var(--muted); }
+    .lst-sim input { flex: 1; accent-color: var(--text); }
+    .lst-sim output { min-width: 74px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); font-weight: 500; }
+    .lst-tpl { display: flex; gap: 8px; margin: 18px -16px 0; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; }
+    @media (min-width: 860px) { .lst-tpl { flex-wrap: wrap; margin: 18px 0 0; padding: 0; } }
+    .lst-tpl::-webkit-scrollbar { display: none; }
+    .lst-tpl .lg-chip { background: var(--panel-solid); }
+    .lst-colors { display: flex; flex-wrap: wrap; gap: 12px; }
+    .lst-colors button { position: relative; width: 34px; height: 34px; border-radius: 50%; background: var(--sw); transition: scale .12s ease; }
+    .lst-colors button:active { scale: .9; }
+    .lst-colors button[aria-checked="true"]::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2.5px solid var(--text); }
+    .lst-icons { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+    .lst-icons button { display: grid; place-items: center; aspect-ratio: 1; max-height: 44px; border-radius: 10px; font-size: 21px; transition: scale .12s ease, background-color .15s; }
+    .lst-icons button:active { scale: .9; }
+    .lst-icons button[aria-checked="true"] { background: var(--hover); box-shadow: inset 0 0 0 2px var(--text); }
+    .lst-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; padding: 2px; border-radius: 9px; background: var(--hover); }
+    .lst-seg button { min-height: 32px; padding: 0 8px; border-radius: 7px; font-size: 13.5px; font-weight: 500; color: var(--text); transition: background-color .2s; }
+    .lst-seg button[aria-pressed="true"] { font-weight: 600; background: var(--panel-solid); box-shadow: 0 0 0 .5px var(--line-strong); }
+    .lst-tier { gap: 10px !important; }
+    .lst-tier .lst-tier-n { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 700; color: var(--panel-solid); background: var(--text); }
+    .lst-tier .lst-tier-main { flex: 1; min-width: 0; display: grid; gap: 8px; }
+    .lst-tier .lst-tier-line { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+    .lg .lst-tier .lst-tier-label { padding: 9px 12px; border-radius: 9px; background: var(--hover); }
+    .lst-tier-del { flex: none; align-self: flex-start; width: 32px; height: 32px; border-radius: 50%; font-size: 18px; color: var(--muted); background: var(--hover); }
+    .lg > li.lst-add-li { padding: 0; }
+    .lst-add { flex: 1; display: flex; align-items: center; min-height: 48px; padding: 10px 16px; font-size: 16px; color: var(--accent); font-weight: 500; text-align: left; }
+    .lst-add:active { background: var(--hover); }
+    .lst-add[disabled] { color: var(--muted); }
+    .lst-err { margin: 8px 16px 0; font-size: 13px; color: var(--danger); }
+    .lst-err:empty { display: none; }
+    .lst-bar { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 16px calc(var(--safe-bottom) + 12px); background: var(--panel-solid); border-top: 1px solid var(--line); }
+    .lst-bar-in { display: flex; align-items: center; gap: 14px; width: min(980px, 100%); margin: 0 auto; }
+    .lst-bar p { flex: 1; min-width: 0; margin: 0; font-size: 13px; line-height: 1.35; color: var(--muted); }
+    .lst-bar p b { display: block; font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
+    .lst-bar .btn { flex: none; width: auto; min-width: 150px; margin: 0; padding: 0 22px; }
+    .lst-bar .btn:active { scale: .97; }
+    @media (min-width: 860px) {
+      .lst-body { grid-template-columns: minmax(0, 380px) minmax(0, 1fr); align-items: start; padding-top: 24px; }
+      .lst-preview { position: sticky; top: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .lst, .lst.is-closing { animation: ps-fade .2s ease both; } }
+
+    /* ---------- Bloc « Carte de fidélité » de « Ma fiche » ---------- */
+    .lpro-offer h5 { margin: 12px 0 0; font-size: 17px; font-weight: 600; }
+    .lpro-list { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .lpro-list li { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.4; }
+    .lpro-list li span { flex: none; width: 22px; text-align: center; }
+    .lpro-price { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+    .lpro-price b { font-size: 22px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+    .lpro-pass { margin-top: 14px; }
+    .lpro-pass .lc-pass { max-width: none; }
+    .lpro-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+    .lpro-stats div { padding: 10px 12px; border-radius: 12px; background: var(--ps-fill, var(--hover)); }
+    .lpro-stats b { display: block; font-family: ui-rounded, var(--font-ui); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .lpro-stats small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+    .lpro-stats .lpro-mails { grid-column: 1 / -1; margin: 2px 2px 0; }
+    .lpro-actions { display: grid; gap: 8px; margin-top: 14px; }
+    .lpro-actions .btn { margin: 0; }
+    .lpro-sub { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .lpro-sub p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .lpro-sub p b { display: block; font-size: 15px; font-weight: 500; color: var(--text); }
+    .lpro-sub p.is-warn { color: var(--amber); }
+    .lpro-sub-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+
+    /* ---------- Inscription : étape facultative « Carte de fidélité » ---------- */
+    .plo-hero { margin: 18px 0 6px; }
+    .plo-hero .lc-pass { max-width: 360px; }
+    .plo-price { margin: 16px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
+    .plo-price b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .plo-later { text-align: center; }
+
+    /* ---------- Fiche du restaurant (client) : ligne d'accès et onglet « Fidélité » ---------- */
+    .loyal-row { display: flex; align-items: center; gap: 12px; width: 100%; margin: 8px 0 12px; padding: 12px 14px; border-radius: 14px; text-align: left; color: var(--text);
+      background: var(--hover); transition: scale .15s ease, background-color .15s; }
+    .loyal-row:active { scale: .98; }
+    .loyal-row .lr-ico { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; font-size: 20px; color: var(--lc-fg); background: var(--lc-bg); }
+    .loyal-row .lr-txt { flex: 1; min-width: 0; }
+    .loyal-row b { display: block; font-size: 15px; font-weight: 600; }
+    .loyal-row small { display: block; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .loyal-row .lr-chev { flex: none; color: var(--muted); font-size: 20px; }
+    .loyal-row.has-reward small { color: var(--green); font-weight: 600; }
+    #panel-loyalty { padding-bottom: 8px; }
+    .lcl-status { margin: 14px 4px 0; font-size: 15px; line-height: 1.4; text-align: center; }
+    .lcl-status b { font-weight: 600; }
+    .lcl-cta { margin-top: 14px; }
+    .lcl-gifts { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .lcl-gifts li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(14, 124, 69, .1); }
+    [data-theme="dark"] .lcl-gifts li { background: rgba(95, 211, 154, .12); }
+    .lcl-gifts li > span { flex: none; font-size: 22px; }
+    .lcl-gifts b { display: block; font-size: 15px; font-weight: 600; }
+    .lcl-gifts small { display: block; font-size: 13px; color: var(--muted); }
+    .lcl-tiers { margin: 0; padding: 0; list-style: none; }
+    .lcl-tiers li.is-done .lg-v { color: var(--green); font-weight: 600; }
+    .lcl-visit { color: var(--panel-solid); background: var(--text); }
+    .lcl-hist li { font-size: 14.5px !important; }
+    .lcl-hist .lg-v { font-size: 13.5px; }
+    .lcl-sec .lg { background: var(--hover); }
+    .lcl-sec .lg > li + li::before { background: var(--line); }
+    .lcl-terms { margin: 14px 4px 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+
+    /* ---------- Profil : « Mes cartes de fidélité » ---------- */
+    .mycards { display: grid; gap: 12px; margin-top: 6px; }
+    .mycards > button { display: block; width: 100%; padding: 0; border-radius: 14px; text-align: left; transition: scale .15s ease; }
+    .mycards > button:active { scale: .98; }
+    .mycards .lc-badge { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--lc-bg); background: var(--lc-fg); }
+    .mycards-mails { margin-top: 18px; }
+
+    /* ---------- Scanner : carte de fidélité du client ---------- */
+    .sr-loyal { margin: 10px 0 0; padding: 12px; border-radius: 14px; text-align: left; background: var(--hover); }
+    .sr-loyal[hidden] { display: none; }
+    .sr-loyal-line { margin: 0 !important; font-size: 15px !important; font-weight: 600; color: var(--text) !important; font-variant-numeric: tabular-nums; }
+    .sr-loyal-sub { margin: 2px 0 0 !important; font-size: 13.5px !important; }
+    .sr-gifts { display: grid; gap: 8px; margin-top: 10px; }
+    .sr-gifts:empty { display: none; }
+    .sr-gifts button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 12px; text-align: left; font-size: 15px; font-weight: 600;
+      color: var(--panel-solid); background: var(--text); transition: scale .12s ease; }
+    .sr-gifts button:active { scale: .97; }
+    .sr-gifts button b { display: block; font-weight: 600; }
+    .sr-gifts button small { display: block; font-size: 12.5px; font-weight: 400; opacity: .85; }
+    .sr-gifts button > span:first-child { flex: none; font-size: 20px; }
+    .sr-gifts button > span:last-child { flex: 1; min-width: 0; }
+    .sr-gifts button.is-done { color: var(--green); background: rgba(14, 124, 69, .1); pointer-events: none; }
+    [data-theme="dark"] .sr-gifts button.is-done { background: rgba(95, 211, 154, .12); }
+    .sr-amount { display: flex; gap: 8px; margin-top: 10px; }
+    .sr-amount[hidden] { display: none; }
+    .sr-amount label { position: relative; flex: 1; min-width: 0; }
+    .sr-amount input { width: 100%; height: 48px; padding: 0 34px 0 14px; border-radius: 12px; border: 1px solid var(--line-strong); font: inherit; font-size: 18px; font-weight: 600;
+      color: var(--text); background: var(--input-bg); font-variant-numeric: tabular-nums; }
+    .sr-amount label::after { content: "€"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-weight: 600; color: var(--muted); }
+    .sr-amount button { flex: none; height: 48px; padding: 0 16px; border-radius: 12px; font-size: 15px; font-weight: 600; color: var(--panel-solid); background: var(--text); }
+    .sr-amount button[disabled] { opacity: .5; }
   </style>
 </head>
 
@@ -3452,6 +3677,7 @@
       <button type="button" role="tab" id="tab-infos" aria-controls="panel-infos" aria-selected="true" data-tab="infos">Infos</button>
       <button type="button" role="tab" id="tab-menu" aria-controls="panel-menu" aria-selected="false" tabindex="-1" data-tab="menu">Menu</button>
       <button type="button" role="tab" id="tab-photos" aria-controls="panel-photos" aria-selected="false" tabindex="-1" data-tab="photos">Photos</button>
+      <button type="button" role="tab" id="tab-loyalty" aria-controls="panel-loyalty" aria-selected="false" tabindex="-1" data-tab="loyalty" hidden>Fidélité</button>
       <button type="button" role="tab" id="tab-reviews" aria-controls="panel-reviews" aria-selected="false" tabindex="-1" data-tab="reviews" hidden>Avis</button>
     </div>
     <div class="tab-panel" id="panel-infos" role="tabpanel" aria-labelledby="tab-infos">
@@ -3469,12 +3695,12 @@
     <div class="gallery" id="shop-gallery" tabindex="0" role="group" aria-label="Photos du restaurant (faire défiler)" hidden></div>
     <p class="shop-desc" id="shop-desc" hidden></p>
     <div class="promos" id="shop-promos" hidden></div>
-    <!-- Carte de fidélité du restaurant : N visites validées en caisse = une récompense -->
-    <div class="loyal-box" id="shop-loyalty" hidden>
-      <p class="loyal-head"><span aria-hidden="true">🎟️</span> <b>Carte de fidélité</b><span id="shop-loyal-rule"></span></p>
-      <div class="loyal-dots" id="shop-loyal-dots" role="img"></div>
-      <p class="loyal-sub" id="shop-loyal-sub"></p>
-    </div>
+    <!-- Carte de fidélité du restaurant : raccourci vers l'onglet « Fidélité » (solde du client connecté) -->
+    <button class="loyal-row" type="button" id="shop-loyalty" hidden>
+      <span class="lr-ico" id="shop-loyal-ico" aria-hidden="true"></span>
+      <span class="lr-txt"><b id="shop-loyal-name"></b><small id="shop-loyal-sub"></small></span>
+      <span class="lr-chev" aria-hidden="true">›</span>
+    </button>
     <ul class="meta">
       <li>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 1114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
@@ -3505,6 +3731,32 @@
     <div class="tab-panel" id="panel-photos" role="tabpanel" aria-labelledby="tab-photos" hidden>
       <div class="photo-grid-view" id="shop-photo-grid"></div>
       <p class="photos-empty" id="shop-photos-empty" hidden>Pas encore de photo.</p>
+    </div>
+    <!-- Onglet « Fidélité » : la carte du client (solde, prochaine récompense, récompenses à demander, historique) -->
+    <div class="tab-panel" id="panel-loyalty" role="tabpanel" aria-labelledby="tab-loyalty" hidden>
+      <div id="lcl-pass"></div>
+      <p class="lcl-status" id="lcl-status" aria-live="polite"></p>
+      <ul class="lcl-gifts" id="lcl-gifts" aria-label="Récompenses à demander en caisse" hidden></ul>
+      <div class="lcl-cta" id="lcl-cta" hidden></div>
+      <div class="lcl-sec" id="lcl-how">
+        <p class="lg-head">Récompenses</p>
+        <ul class="lg lcl-tiers" id="lcl-tiers"></ul>
+        <p class="lg-foot" id="lcl-rules"></p>
+      </div>
+      <div class="lcl-sec" id="lcl-hist-box" hidden>
+        <p class="lg-head">Historique</p>
+        <ul class="lg lcl-hist" id="lcl-hist"></ul>
+      </div>
+      <div class="lcl-sec" id="lcl-mail-box" hidden>
+        <p class="lg-head">E-mails</p>
+        <div class="lg">
+          <div class="lg-row">
+            <span class="lg-k" id="lcl-mail-k">Me prévenir par e-mail<small>Quand une récompense approche ou vous attend</small></span>
+            <button class="switch" type="button" role="switch" id="lcl-mail" aria-checked="true" aria-labelledby="lcl-mail-k"><i></i></button>
+          </div>
+        </div>
+      </div>
+      <p class="lcl-terms" id="lcl-terms" hidden></p>
     </div>
     <div class="tab-panel" id="panel-reviews" role="tabpanel" aria-labelledby="tab-reviews" hidden>
       <div class="rv-summary" id="rv-summary"></div>
@@ -3827,6 +4079,7 @@
       <div class="pf-row" id="profile-pw-row"><span class="pf-ico" aria-hidden="true">🔑</span><span class="pf-k">Mot de passe<small>••••••••</small></span><button class="pf-link" type="button" id="profile-pw-edit" aria-label="Changer de mot de passe">Modifier</button></div>
       <button class="pf-row" type="button" id="profile-staff" hidden><span class="pf-ico" aria-hidden="true">📷</span><span class="pf-k">Scanner les QR codes des clients<small id="profile-staff-sub"></small></span><span class="pf-chev" aria-hidden="true">›</span></button>
       <button class="pf-row" type="button" id="profile-my-reviews"><span class="pf-ico" aria-hidden="true">⭐</span><span class="pf-k">Mes avis<small>Les avis que vous avez donnés</small></span><span class="pf-chev" aria-hidden="true">›</span></button>
+      <button class="pf-row" type="button" id="profile-my-cards"><span class="pf-ico" aria-hidden="true">🎟️</span><span class="pf-k">Mes cartes de fidélité<small id="profile-my-cards-sub">Vos tampons et vos points chez chaque restaurant</small></span><span class="pf-chev" aria-hidden="true">›</span></button>
       <button class="pf-row" type="button" id="profile-my-visits"><span class="pf-ico" aria-hidden="true">🧾</span><span class="pf-k">Mes visites et offres utilisées<small>QR codes validés en caisse</small></span><span class="pf-chev" aria-hidden="true">›</span></button>
       <div class="pf-row" id="profile-about-row" hidden><span class="pf-ico" aria-hidden="true">👤</span><span class="pf-k">Vous<small id="profile-about"></small></span><button class="pf-link" type="button" id="profile-about-edit" aria-label="Modifier votre sexe et votre âge">Modifier</button></div>
       <button class="pf-row" type="button" id="profile-places"><span class="pf-ico" aria-hidden="true">🏢</span><span class="pf-k">Mes lieux (travail, école)<small id="profile-places-sub">Pour voir ce qui est proche du bureau ou de l'école</small></span><span class="pf-chev" aria-hidden="true">›</span></button>
@@ -3940,8 +4193,16 @@
       <p id="sr-text"></p>
       <p class="sr-offer" id="sr-offer" hidden></p>
       <p class="sr-warn" id="sr-warn" hidden></p>
-      <p class="sr-loyal" id="sr-loyal" hidden></p>
-      <button class="pill-btn sr-reward" type="button" id="sr-reward" hidden>Récompense remise au client</button>
+      <!-- Carte de fidélité du client : solde, récompenses à remettre, montant de l'addition (carte à points) -->
+      <div class="sr-loyal" id="sr-loyal" hidden>
+        <p class="sr-loyal-line" id="sr-loyal-line"></p>
+        <p class="sr-loyal-sub" id="sr-loyal-sub" hidden></p>
+        <div class="sr-gifts" id="sr-gifts" aria-label="Récompenses à remettre"></div>
+        <form class="sr-amount" id="sr-amount" novalidate hidden>
+          <label><span class="visually-hidden">Montant de l'addition en euros</span><input id="sr-amount-in" type="text" inputmode="decimal" autocomplete="off" placeholder="Montant de l'addition" /></label>
+          <button type="submit" id="sr-amount-go">Ajouter</button>
+        </form>
+      </div>
       <button class="btn btn-primary sr-next" type="button" id="sr-next"><i id="sr-bar"></i><span>Client suivant</span></button>
     </div>
     <!-- Mode service (téléphone) : le tableau de bord à portée de pouce, sous la caméra -->
@@ -3949,6 +4210,80 @@
       <button class="dock-main" type="button" id="dock-dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg><span><strong>Mon tableau de bord</strong><small>Stats, carte, horaires, stories, avis</small></span><b aria-hidden="true">›</b></button>
       <button class="dock-sec" type="button" id="dock-preview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12zM12 15a3 3 0 100-6 3 3 0 000 6z"/></svg>Voir ma fiche comme un client</button>
     </nav>
+  </div>
+
+  <!-- Studio de la carte de fidélité (restaurateur) : réglages libres, aperçu en direct, enregistrement et option -->
+  <div class="lst" id="loyalty-studio" role="dialog" aria-modal="true" aria-labelledby="lst-title" tabindex="-1" hidden>
+    <header class="lst-nav">
+      <button type="button" id="lst-cancel">Annuler</button>
+      <h2 id="lst-title">Ma carte de fidélité</h2>
+      <span></span>
+    </header>
+    <div class="lst-scroll" id="lst-scroll">
+      <div class="lst-body">
+        <div class="lst-preview">
+          <div id="lst-pass"></div>
+          <label class="lst-sim"><span>Aperçu d'un client à</span><input type="range" id="lst-sim" min="0" max="9" value="3" /><output id="lst-sim-out" for="lst-sim"></output></label>
+          <div class="lst-tpl" id="lst-tpl" role="group" aria-label="Modèles prêts à l'emploi"></div>
+        </div>
+        <div class="lst-form">
+          <p class="lg-head" id="lst-h-look">Apparence</p>
+          <div class="lg" role="group" aria-labelledby="lst-h-look">
+            <label class="lg-row"><span class="lg-k is-fixed">Nom</span><input type="text" id="lst-name" maxlength="40" placeholder="Ma carte fidélité" autocomplete="off" /><span class="lg-count" id="lst-name-count"></span></label>
+            <div class="lg-row lg-col"><span class="lg-k" id="lst-color-k">Couleur</span><div class="lst-colors" id="lst-colors" role="radiogroup" aria-labelledby="lst-color-k"></div></div>
+            <div class="lg-row lg-col"><span class="lg-k" id="lst-icon-k">Symbole</span><div class="lst-icons" id="lst-icons" role="radiogroup" aria-labelledby="lst-icon-k"></div></div>
+          </div>
+
+          <p class="lg-head" id="lst-h-how">Fonctionnement</p>
+          <div class="lg" role="group" aria-labelledby="lst-h-how">
+            <div class="lg-row lg-col"><div class="lst-seg" id="lst-unit" role="group" aria-label="Type de carte">
+              <button type="button" data-v="visit" aria-pressed="true">Tampons</button><button type="button" data-v="point" aria-pressed="false">Points</button>
+            </div></div>
+            <div class="lg-row" id="lst-pv-row" hidden><span class="lg-k" id="lst-pv-k">Points par visite<small>Ajoutés au scan du QR code</small></span><span class="stepper" data-for="lst-pv"></span></div>
+            <div class="lg-row" id="lst-pe-row" hidden><span class="lg-k" id="lst-pe-k">Points par euro dépensé<small>Montant saisi en caisse après le scan</small></span><span class="stepper" data-for="lst-pe"></span></div>
+            <div class="lg-row"><span class="lg-k" id="lst-welcome-k">Cadeau de bienvenue<small id="lst-welcome-sub">Offerts à la première visite</small></span><span class="stepper" data-for="lst-welcome"></span></div>
+            <div class="lg-row"><span class="lg-k" id="lst-daily-k"><span id="lst-daily-t">Une seule visite comptée par jour</span><small>Évite deux passages le même jour</small></span><button class="switch" type="button" role="switch" id="lst-daily" aria-checked="true" aria-labelledby="lst-daily-k"><i></i></button></div>
+          </div>
+          <p class="lg-foot" id="lst-unit-foot"></p>
+
+          <p class="lg-head" id="lst-h-tiers">Récompenses</p>
+          <ul class="lg" id="lst-tiers" aria-labelledby="lst-h-tiers"></ul>
+          <p class="lg-foot" id="lst-tiers-foot">Jusqu'à 4 récompenses. Après la dernière, la carte repart de zéro.</p>
+
+          <p class="lg-head" id="lst-h-days">Validité des récompenses</p>
+          <div class="lg"><div class="lg-row lg-col"><div class="lst-seg" id="lst-days" role="group" aria-labelledby="lst-h-days">
+            <button type="button" data-v="">Illimitée</button><button type="button" data-v="30">1 mois</button><button type="button" data-v="90">3 mois</button><button type="button" data-v="180">6 mois</button><button type="button" data-v="365">1 an</button>
+          </div></div></div>
+          <p class="lg-foot">Délai pour venir chercher une récompense gagnée. Le client voit la date sur sa carte.</p>
+
+          <p class="lg-head" id="lst-h-mail">E-mails à vos clients</p>
+          <div class="lg" role="group" aria-labelledby="lst-h-mail">
+            <div class="lg-row"><span class="lg-k" id="lst-m-reward-k">Récompense gagnée<small>« Votre récompense vous attend »</small></span><button class="switch" type="button" role="switch" id="lst-m-reward" aria-checked="true" aria-labelledby="lst-m-reward-k"><i></i></button></div>
+            <div class="lg-row lg-col"><span class="lg-k" id="lst-near-k">Rappel quand il ne reste plus que…<small>Jusqu'à 3 rappels avant chaque récompense</small></span><div class="lg-chips" id="lst-near" role="group" aria-labelledby="lst-near-k"></div></div>
+            <div class="lg-row lg-col" id="lst-delay-row"><span class="lg-k" id="lst-delay-k">Envoi du rappel</span><div class="lst-seg" id="lst-delay" role="group" aria-labelledby="lst-delay-k">
+              <button type="button" data-v="0">Le jour même</button><button type="button" data-v="1">1 jour après</button><button type="button" data-v="3">3 jours</button><button type="button" data-v="7">7 jours</button>
+            </div></div>
+            <div class="lg-row"><span class="lg-k" id="lst-m-back-k">« Vous nous manquez »<small>Quand un client ne revient plus</small></span><button class="switch" type="button" role="switch" id="lst-m-back" aria-checked="false" aria-labelledby="lst-m-back-k"><i></i></button></div>
+            <div class="lg-row lg-col" id="lst-back-row" hidden><span class="lg-k" id="lst-back-k">Après</span><div class="lst-seg" id="lst-back" role="group" aria-labelledby="lst-back-k">
+              <button type="button" data-v="30">30 jours</button><button type="button" data-v="60">60 jours</button><button type="button" data-v="90">90 jours</button>
+            </div></div>
+            <label class="lg-row lg-col"><span class="lg-k">Votre mot dans les e-mails <span class="lg-count" id="lst-note-count"></span></span><textarea id="lst-note" maxlength="280" rows="3" placeholder="Ex. : Merci de votre fidélité ! Toute l'équipe vous attend."></textarea></label>
+          </div>
+          <p class="lg-foot">Envoyés par FlashMiam aux clients qui les acceptent, avec un lien de désinscription en un clic. Vous ne voyez jamais leurs adresses.</p>
+
+          <p class="lg-head" id="lst-h-terms">Conditions</p>
+          <div class="lg"><label class="lg-row lg-col"><span class="visually-hidden">Conditions de la carte</span><textarea id="lst-terms" maxlength="200" rows="2" placeholder="Ex. : Récompense non cumulable avec les offres du jour." aria-labelledby="lst-h-terms"></textarea><span class="lg-count" id="lst-terms-count"></span></label></div>
+          <p class="lg-foot">Affichées sous la carte, dans la fiche de votre restaurant (facultatif).</p>
+          <p class="lst-err" id="lst-err" role="alert"></p>
+        </div>
+      </div>
+    </div>
+    <div class="lst-bar">
+      <div class="lst-bar-in">
+        <p id="lst-bar-text"></p>
+        <button class="btn btn-primary" type="button" id="lst-save">Enregistrer</button>
+      </div>
+    </div>
   </div>
 
   <!-- Aperçu client (restaurateur) -->
@@ -4247,21 +4582,42 @@
               <button class="btn btn-ghost" type="button" id="ps-close-cancel" hidden>Annuler la fermeture</button>
             </div>
           </section>
-          <!-- Carte de fidélité : N visites validées en caisse = une récompense -->
+          <!-- Carte de fidélité (option payante) : offre, ou aperçu, chiffres, réglages et abonnement de l'option -->
           <section class="ps-card ps-block" id="ps-loyal-card" aria-labelledby="ps-loyal-title" hidden>
             <h4 id="ps-loyal-title">Carte de fidélité</h4>
-            <p class="hint">Vos clients gagnent un tampon à chaque visite validée (QR code scanné en caisse). Au dernier tampon, le scanner vous affiche la récompense à remettre.</p>
-            <div class="ps-switch-row">
-              <div><b id="ps-loyal-label">Carte de fidélité active</b><small id="ps-loyal-state"></small></div>
-              <button class="switch" type="button" role="switch" id="ps-loyal-on" aria-checked="false" aria-labelledby="ps-loyal-label"><i></i></button>
+            <!-- Sans l'option : l'offre -->
+            <div class="lpro-offer" id="ps-loyal-offer" hidden>
+              <div class="lpro-pass" id="ps-loyal-sample"></div>
+              <h5>Faites revenir vos clients</h5>
+              <ul class="lpro-list">
+                <li><span aria-hidden="true">🎨</span>Votre carte, à vos couleurs : tampons ou points, jusqu'à 4 récompenses.</li>
+                <li><span aria-hidden="true">📲</span>Rien à imprimer : elle se remplit toute seule quand vous scannez le QR code du client.</li>
+                <li><span aria-hidden="true">✉️</span>Des e-mails automatiques : « plus qu'une visite », « votre récompense vous attend ».</li>
+                <li><span aria-hidden="true">✏️</span>Tout se modifie à tout moment. Sans engagement.</li>
+              </ul>
+              <p class="lpro-price"><b id="ps-loyal-price"></b> HT / mois · option de votre abonnement</p>
+              <div class="lpro-actions"><button class="btn btn-primary" type="button" id="ps-loyal-create">Créer ma carte</button></div>
             </div>
-            <div class="ps-loyal-form" id="ps-loyal-form" hidden>
-              <label class="field" id="field-ps-loyal-goal"><span>Nombre de visites</span>
-                <select id="ps-loyal-goal"></select></label>
-              <label class="field" id="field-ps-loyal-reward"><span>Récompense <small class="counter" id="ps-loyal-count">0 / 60</small></span>
-                <input id="ps-loyal-reward" type="text" maxlength="60" placeholder="Ex. : un menu offert" /><small class="field-error" id="err-ps-loyal-reward" aria-live="polite"></small></label>
-              <p class="hint">Changer le nombre de visites remet les tampons de vos clients à zéro.</p>
-              <button class="btn btn-primary" type="button" id="ps-loyal-save">Enregistrer</button>
+            <!-- Avec une carte : aperçu, chiffres, réglages -->
+            <div id="ps-loyal-main" hidden>
+              <p class="ps-sub-state" id="ps-loyal-state"></p>
+              <div class="lpro-pass" id="ps-loyal-pass"></div>
+              <div class="lpro-stats" id="ps-loyal-stats" aria-live="polite"></div>
+              <div class="ps-switch-row" id="ps-loyal-pause-row">
+                <div><b id="ps-loyal-pause-k">Carte proposée aux clients</b><small id="ps-loyal-pause-sub"></small></div>
+                <button class="switch" type="button" role="switch" id="ps-loyal-on" aria-checked="true" aria-labelledby="ps-loyal-pause-k"><i></i></button>
+              </div>
+              <div class="lpro-actions">
+                <button class="btn btn-primary" type="button" id="ps-loyal-activate" hidden></button>
+                <button class="btn btn-ghost" type="button" id="ps-loyal-edit">Modifier ma carte</button>
+              </div>
+              <div class="lpro-sub" id="ps-loyal-sub">
+                <p id="ps-loyal-sub-state"></p>
+                <div class="lpro-sub-actions">
+                  <button class="pill-btn" type="button" id="ps-loyal-manage" hidden>Moyen de paiement et factures</button>
+                  <button class="link-btn" type="button" id="ps-loyal-cancel" hidden>Arrêter l'option</button>
+                </div>
+              </div>
             </div>
           </section>
           <!-- Équipiers : peuvent scanner les QR codes des clients, rien d'autre -->
@@ -4595,6 +4951,23 @@
         <button class="link-btn later-btn" type="button" data-pro-later>Continuer plus tard</button>
       </section>
 
+      <!-- Restaurateur — après l'abonnement : option « Carte de fidélité » (facultative, aussi dans « Ma fiche ») -->
+      <section id="pro-loyalty" class="ob-step" data-step="pro-loyalty" hidden aria-labelledby="plo-title">
+        <h2 id="plo-title">Une carte de <em>fidélité</em> ?</h2>
+        <p class="lead">Facultatif. Vos clients cumulent des tampons ou des points à chaque visite validée, et reviennent chercher leur récompense.</p>
+        <div class="plo-hero" id="plo-sample"></div>
+        <ul class="lpro-list">
+          <li><span aria-hidden="true">🎨</span>À vos couleurs, avec le fonctionnement de votre choix : toutes les 10 visites, toutes les 3, ou des points.</li>
+          <li><span aria-hidden="true">✉️</span>Des e-mails automatiques quand un client approche de sa récompense.</li>
+          <li><span aria-hidden="true">✏️</span>Modifiable à tout moment, depuis votre espace.</li>
+        </ul>
+        <p class="plo-price"><b id="plo-price"></b> HT / mois, sans engagement · <span id="plo-mode"></span></p>
+        <p class="form-error" id="err-pro-loyalty" role="alert"></p>
+        <button class="btn btn-primary" type="button" id="plo-create">Créer ma carte</button>
+        <button class="btn btn-ghost" type="button" id="plo-skip">Pas maintenant</button>
+        <p class="hint plo-later">Vous pourrez l'ajouter plus tard depuis «&nbsp;Ma fiche&nbsp;».</p>
+      </section>
+
       <!-- Restaurateur — étape 4 : fiche du restaurant -->
       <form id="form-pro-listing" class="ob-step" novalidate data-step="pro-listing" hidden aria-labelledby="pl-title">
         <h2 id="pl-title"><span data-mode="create">Votre <em>restaurant</em> sur la carte</span><span data-mode="edit">Modifier ma <em>fiche</em></span></h2>
@@ -4915,8 +5288,10 @@
      * billing_settings.whop_live de la base ; fermé = mode démonstration (aucun paiement réel).
      * pitch : phrase sous le nom ; features : avantages affichés (Premium : stories, bannière promo, analyses).
      * trialDays : premier mois offert à la première souscription (essai gratuit réglé sur chaque tarif Whop).
+     * loyaltyPrice : option « Carte de fidélité », HT par mois (tarif « fidelite » de billing_plans, prix provisoire).
      */
     trialDays: 30,
+    loyaltyPrice: 45,
     plans: [
       { key: 'essentiel', name: 'Essentiel', pitch: 'Pour être trouvé sur la carte', month: 29, year: 290, features: [
         'Votre restaurant sur la carte, badge «\u00a0Établissement vérifié\u00a0»',
@@ -5440,7 +5815,7 @@
       photos: m.photos_urls || [], menu: m.menu_json || [], address: m.address || '', coords: m.lat != null ? [m.lng, m.lat] : null,
       hours: hours.services || [], closedOn: hours.closed_on || [], days: daysFromRow(hours.days), phone: m.phone || '',
       reviewsVerifiedOnly: !!m.reviews_verified_only,
-      loyalty: m.loyalty_goal && m.loyalty_reward ? { goal: Number(m.loyalty_goal), reward: m.loyalty_reward } : null,
+      loyalty: m.loyalty_active ? LC.normalize(m.loyalty_card) : null, loyaltyCard: LC.normalize(m.loyalty_card), loyaltyPaused: !!m.loyalty_paused,
       amenities: Array.isArray(m.amenities) ? m.amenities.filter((a) => AMENITIES[a]) : [],
       links: m.links && typeof m.links === 'object' ? Object.fromEntries(Object.entries(m.links).filter(([k, v]) => LINKS[k] && /^https:\/\//.test(v))) : {},
       closure: m.closed_from && m.closed_until ? { from: m.closed_from, until: m.closed_until, note: m.closure_note || '' } : null,
@@ -5588,7 +5963,8 @@
 
   /**
    * Dernières fiches vues, gardées sur l'appareil (données publiques uniquement) : la carte s'affiche tout de suite,
-   * même si le serveur est lent ou injoignable, puis se met à jour.
+   * même si le serveur est lent ou injoignable, puis se met à jour. Version 2 : nouvelle carte de fidélité (les fiches
+   * gardées avec l'ancienne forme sont ignorées).
    */
   const Cache = (() => {
     const KEY = 'flashmiam:restaurants', MAX_AGE = 3 * 864e5, MAX_SIZE = 1.5e6;
@@ -5598,14 +5974,14 @@
       savedAt = Date.now();
       try {
         const restaurants = Object.values(cloud.restaurants).filter((r) => r.published);
-        const json = JSON.stringify({ v: 1, at: Date.now(), restaurants });
+        const json = JSON.stringify({ v: 2, at: Date.now(), restaurants });
         if (json.length < MAX_SIZE) localStorage.setItem(KEY, json); else localStorage.removeItem(KEY);
       } catch (e) { /* stockage plein ou indisponible : sans importance */ }
     }
     function load() {
       try {
         const c = JSON.parse(localStorage.getItem(KEY));
-        if (!c || c.v !== 1 || Date.now() - c.at > MAX_AGE || !Array.isArray(c.restaurants)) return false;
+        if (!c || c.v !== 2 || Date.now() - c.at > MAX_AGE || !Array.isArray(c.restaurants)) return false;
         cloud.restaurants = Object.fromEntries(c.restaurants.map((r) => [r.id, r]));
         cloud.fromCache = true;
         return true;
@@ -5643,10 +6019,11 @@
   async function loadPro(user) {
     const { data: m } = await sb.from('merchants').select('*').eq('user_id', user.id).maybeSingle();
     if (!m) return { status: 'verification', docs: {} };
-    const [{ data: priv }, { data: sub }, docs] = await Promise.all([
+    const [{ data: priv }, { data: sub }, docs, { data: addon }] = await Promise.all([
       sb.from('merchant_private').select('siret, siret_verified_at, legal_name, naf_code').eq('merchant_id', m.id).maybeSingle(),
       sb.from('merchant_subscriptions').select('*').eq('merchant_id', m.id).maybeSingle(),
       listDocs(m.id),
+      sb.from('merchant_addons').select('*').eq('merchant_id', m.id).eq('addon', 'loyalty').maybeSingle(),
     ]);
     const verified = !!(priv && priv.siret_verified_at);
     const siret = m.is_test ? CONFIG.testSiret : (priv ? priv.siret : '');
@@ -5668,6 +6045,14 @@
         mode: sub.mode, status: sub.status, plan: sub.plan, period: sub.period, startedAt: sub.started_at, updatedAt: sub.updated_at,
         periodEnd: sub.current_period_end, cancelAtEnd: !!sub.cancel_at_period_end, manageUrl: /^https:\/\//.test(sub.manage_url || '') ? sub.manage_url : null,
       } : null,
+      // Carte de fidélité (option payante à part) : réglages, pause, en service ou non, et abonnement de l'option
+      loyalty: {
+        card: LC.normalize(m.loyalty_card), paused: !!m.loyalty_paused, active: !!m.loyalty_active,
+        addon: addon ? {
+          mode: addon.mode, status: addon.status, periodEnd: addon.current_period_end, cancelAtEnd: !!addon.cancel_at_period_end,
+          manageUrl: /^https:\/\//.test(addon.manage_url || '') ? addon.manage_url : null, startedAt: addon.started_at,
+        } : null,
+      },
     };
   }
 
@@ -5688,6 +6073,7 @@
       follows: Object.fromEntries((follows || []).map((f) => [f.merchant_id, f.created_at])),
       prefs: { promos: profile.notify_promos !== false, stories: profile.notify_stories !== false, reviews: profile.notify_reviews !== false },
       gender: profile.gender || null, birthYear: profile.birth_year || null,
+      loyaltyEmails: profile.loyalty_emails !== false,   // e-mails des cartes de fidélité (réglage général)
       avatarPath: profile.avatar_path || null,
       // FlashMiam déjà ouverte depuis l'icône de l'écran d'accueil (noté sur le compte : sur iPhone, Safari ne le sait pas)
       appInstalledAt: (authUser.user_metadata && authUser.user_metadata.app_installed_at) || null,
@@ -8778,19 +9164,25 @@
       if (link.tab === 'story' && liveStories(m.shop).length) { StoryViewer.open(m.shop.id, { only: true }); return; }
       openShop(m.shop.id, { source: link.source || 'link' });
       if (link.tab === 'reviews' || link.tab === 'menu') setShopTab(link.tab);
+      // Carte de fidélité (e-mail ou notification de fidélité) : onglet ouvert dès que le solde est relu
+      if (link.tab === 'loyalty') {
+        const id = m.shop.id;
+        if (Loyalty.visible(m.shop)) setShopTab('loyalty');
+        Loyalty.refresh(id).then(() => { if (selectedId === id && Loyalty.visible(m.shop)) setShopTab('loyalty'); });
+      }
       if (link.tab === 'reviews') Reviews.refresh(m.shop.id);   // avis ou réponse tout juste publiés
     }));
   }
 
   /* ---------- Notifications : promos et stories des restaurants suivis, avis, réponses ---------- */
   const Notifs = (() => {
-    const ICONS = { promo: '🎁', story: '📸', review: '⭐', reply: '💬' };
+    const ICONS = { promo: '🎁', story: '📸', review: '⭐', reply: '💬', loyalty: '🎟️' };
     const DEVICE_KEY = 'flashmiam:device-alerts';
     let items = [], loaded = false, inflight = null, started = false, shownUnread = new Set();
     const known = new Set();
     const isOpen = () => $('notif-sheet').classList.contains('is-open');
     const unread = () => items.filter((n) => !n.read_at).length;
-    const tabFor = (n) => (n.kind === 'review' || n.kind === 'reply' ? 'reviews' : n.kind === 'story' ? 'story' : null);
+    const tabFor = (n) => (n.kind === 'review' || n.kind === 'reply' ? 'reviews' : n.kind === 'story' ? 'story' : n.kind === 'loyalty' ? 'loyalty' : null);
 
     function paintBadge() {
       const n = unread();
@@ -8819,7 +9211,7 @@
     function announce(fresh) {
       // nouvelle promo, story ou avis : seuls les restaurants concernés sont relus (étalé dans le temps, voir Live)
       fresh.forEach((n) => Live.touch(n.merchant_id, { ratings: n.kind === 'review' }));
-      fresh.forEach((n) => { if (n.kind === 'review' || n.kind === 'reply') Reviews.cache.delete(n.merchant_id); });
+      fresh.forEach((n) => { if (n.kind === 'review' || n.kind === 'reply') Reviews.cache.delete(n.merchant_id); if (n.kind === 'loyalty') Loyalty.forget(n.merchant_id); });
       const btn = $('notif-btn');
       btn.classList.remove('ring'); void btn.offsetWidth; btn.classList.add('ring');
       const n = fresh[0];
@@ -9410,8 +9802,10 @@
   function syncShopTabs(shop) {
     const hasMenu = !!(shop.menu && shop.menu.length);
     const hasPhotos = !!(shop.photos && shop.photos.length);
-    $('shop-tabs').hidden = !hasMenu && !hasPhotos && !shop.isPro;
+    const hasLoyalty = Loyalty.visible(shop);
+    $('shop-tabs').hidden = !hasMenu && !hasPhotos && !shop.isPro && !hasLoyalty;
     $('tab-menu').hidden = !hasMenu;
+    $('tab-loyalty').hidden = !hasLoyalty;
     $('tab-photos').hidden = !hasPhotos;
     $('tab-reviews').hidden = !shop.isPro;      // avis : restaurants inscrits uniquement
   }
@@ -9702,44 +10096,323 @@
     return { median, level: median < 10 ? '€' : median <= 20 ? '€€' : '€€€' };
   }
   /**
-   * Carte de fidélité sur la fiche : la règle pour tous ; pour un client connecté, ses tampons (my_loyalty) et ses
-   * récompenses à demander en caisse ; pour un visiteur, l'invitation à créer un compte.
+   * Carte de fidélité v2 : réglages (merchants.loyalty_card, choisis par le restaurateur) et dessin de la carte, communs
+   * à la fiche du restaurant, au profil (« Mes cartes »), à l'espace restaurateur et à l'inscription.
+   * Les règles de validité sont celles de la base (public.is_valid_loyalty_card) : la base refuse toute autre carte.
+   */
+  const LC = (() => {
+    const COLORS = {
+      ink: { bg: '#1d2235', fg: '#fff', name: 'Encre' }, orange: { bg: '#ff5a36', fg: '#16213a', name: 'Orange' },
+      tomato: { bg: '#b5321c', fg: '#fff', name: 'Tomate' }, berry: { bg: '#a8215f', fg: '#fff', name: 'Framboise' },
+      plum: { bg: '#5b3aa8', fg: '#fff', name: 'Prune' }, ocean: { bg: '#0b5e8a', fg: '#fff', name: 'Océan' },
+      forest: { bg: '#1d6a46', fg: '#fff', name: 'Forêt' }, espresso: { bg: '#4a2e22', fg: '#fff', name: 'Café' },
+      gold: { bg: '#f0bf45', fg: '#16213a', name: 'Or' },
+    };
+    const ICONS = ['⭐', '☕', '🍔', '🍕', '🌮', '🥙', '🍜', '🍣', '🧁', '🍩', '🥐', '🍦', '🍟', '🥗', '🔥', '🎁'];
+    const ICON_NAMES = ['Étoile', 'Café', 'Burger', 'Pizza', 'Taco', 'Kebab', 'Bol de nouilles', 'Sushi', 'Cupcake', 'Beignet', 'Croissant', 'Glace', 'Frites', 'Salade', 'Flamme', 'Cadeau'];
+    const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+    const DEFAULT = () => ({
+      name: 'Carte fidélité', unit: 'visit', per_visit: 1, per_euro: 0, rewards: [{ at: 10, label: 'Un menu offert' }], welcome: 0, daily_limit: true,
+      reward_days: 90, color: 'ink', icon: '⭐', terms: '', mail: { near: [1], delay: 0, reward: true, back_days: null, note: '' },
+    });
+    /** Carte reçue de la base → objet complet (valeurs par défaut pour les clés absentes) ; null si inutilisable. */
+    function normalize(c) {
+      if (!c || typeof c !== 'object' || !Array.isArray(c.rewards) || !c.rewards.length) return null;
+      const d = DEFAULT();
+      const mail = c.mail && typeof c.mail === 'object' ? c.mail : {};
+      return {
+        name: String(c.name || d.name), unit: c.unit === 'point' ? 'point' : 'visit',
+        per_visit: Number.isInteger(c.per_visit) ? c.per_visit : (c.unit === 'point' ? 0 : 1), per_euro: Number.isInteger(c.per_euro) ? c.per_euro : 0,
+        rewards: c.rewards.map((r) => ({ at: Number(r.at), label: String(r.label || '') })), welcome: Number(c.welcome) || 0, daily_limit: !!c.daily_limit,
+        reward_days: Number.isInteger(c.reward_days) ? c.reward_days : null, color: COLORS[c.color] ? c.color : 'ink', icon: ICONS.includes(c.icon) ? c.icon : '⭐',
+        terms: String(c.terms || ''),
+        mail: { near: Array.isArray(mail.near) ? mail.near.map(Number) : [], delay: Number(mail.delay) || 0, reward: mail.reward !== false,
+          back_days: Number.isInteger(mail.back_days) ? mail.back_days : null, note: String(mail.note || '') },
+      };
+    }
+    /** Mêmes règles que la base. Renvoie un message d'erreur, ou '' si la carte est valable. */
+    function check(c) {
+      const name = c.name.trim();
+      if (name.length < 2) return 'Donnez un nom à votre carte (2 caractères au moins).';
+      if (!c.rewards.length || c.rewards.length > 4) return 'Choisissez entre 1 et 4 récompenses.';
+      const max = c.unit === 'visit' ? 50 : 10000;
+      let prev = 0;
+      for (let i = 0; i < c.rewards.length; i++) {
+        const r = c.rewards[i];
+        if (!int(r.at, prev + 1, max)) return 'Récompense ' + (i + 1) + ' : ' + (r.at > max ? 'au plus ' + max + (c.unit === 'visit' ? ' visites.' : ' points.') : 'chaque récompense demande plus que la précédente.');
+        if (r.label.trim().length < 3) return 'Récompense ' + (i + 1) + ' : décrivez-la (ex. : un café offert).';
+        prev = r.at;
+      }
+      if (prev < 2) return 'La dernière récompense demande au moins 2 ' + (c.unit === 'visit' ? 'visites.' : 'points.');
+      if (c.unit === 'point' && c.per_visit + c.per_euro < 1) return 'Donnez des points par visite, par euro dépensé, ou les deux.';
+      if (!int(c.welcome, 0, prev - 1)) return 'Le cadeau de bienvenue doit rester sous la dernière récompense.';
+      return '';
+    }
+    /** Carte prête à enregistrer (clés connues seulement, textes nettoyés). */
+    function clean(c) {
+      const t = (v) => v.trim().replace(/\s+/g, ' ');
+      const goal = c.rewards[c.rewards.length - 1].at;
+      return {
+        name: t(c.name), unit: c.unit, per_visit: c.unit === 'visit' ? 1 : c.per_visit, per_euro: c.unit === 'visit' ? 0 : c.per_euro,
+        rewards: c.rewards.map((r) => ({ at: r.at, label: t(r.label) })), welcome: c.welcome, daily_limit: c.daily_limit, reward_days: c.reward_days,
+        color: c.color, icon: c.icon, terms: c.terms.trim(),
+        mail: { near: [...new Set(c.mail.near)].filter((n) => n >= 1 && n < goal).sort((a, b) => a - b).slice(0, 3), delay: c.mail.delay, reward: c.mail.reward,
+          back_days: c.mail.back_days, note: c.mail.note.trim() },
+      };
+    }
+    const goalOf = (c) => c.rewards[c.rewards.length - 1].at;
+    /** Prochain palier pour un solde (le solde reste sous le dernier palier : la carte repart de zéro). */
+    function nextOf(c, balance) {
+      const i = c.rewards.findIndex((r) => r.at > balance);
+      return i < 0 ? null : { ...c.rewards[i], level: i + 1, remaining: c.rewards[i].at - balance };
+    }
+    const units = (c, n) => (c.unit === 'point' ? plural(n, 'point', 'points') : plural(n, 'tampon', 'tampons'));
+    /** « 3 visites » (tampons) ou « 30 points ». */
+    const toGo = (c, n) => (c.unit === 'point' ? plural(n, 'point', 'points') : plural(n, 'visite', 'visites'));
+    /** Règle en une ligne : « 10 visites = Un menu offert », « 3 récompenses, dès 5 visites ». */
+    function summary(c) {
+      const first = c.rewards[0];
+      if (c.rewards.length === 1) return toGo(c, first.at) + ' = ' + first.label;
+      return c.rewards.length + ' récompenses, dès ' + toGo(c, first.at);
+    }
+    /** Façon de gagner : « 1 tampon par visite validée en caisse · une visite par jour · 2 offerts à la 1re visite ». */
+    function rules(c) {
+      const parts = [];
+      if (c.unit === 'visit') parts.push('1 tampon par visite validée en caisse (QR code)');
+      else {
+        if (c.per_visit) parts.push(plural(c.per_visit, 'point', 'points') + ' par visite validée en caisse');
+        if (c.per_euro) parts.push(plural(c.per_euro, 'point', 'points') + ' par euro dépensé');
+      }
+      if (c.daily_limit) parts.push('une visite comptée par jour');
+      if (c.welcome) parts.push(units(c, c.welcome) + ' offert' + (c.welcome > 1 ? 's' : '') + ' à la première visite');
+      if (c.reward_days) parts.push('récompense à utiliser dans les ' + (c.reward_days % 30 === 0 && c.reward_days < 365 ? plural(c.reward_days / 30, 'mois', 'mois') : c.reward_days === 365 ? '12 mois' : plural(c.reward_days, 'jour', 'jours')));
+      return parts.join(' · ') + '.';
+    }
+
+    /**
+     * Dessin de la carte. balance : solde du client (0 pour un aperçu) ; fresh : tampons tout juste gagnés (animés) ;
+     * compact : version des listes. Rôle « img » et description complète pour les lecteurs d'écran.
+     */
+    function pass(c, { balance = 0, shop = '', compact = false, paused = false, fresh = 0, label = '' } = {}) {
+      const goal = goalOf(c);
+      const bal = Math.max(0, Math.min(balance, goal - 1));
+      const next = nextOf(c, bal);
+      const el = document.createElement('div');
+      el.className = 'lc-pass' + (compact ? ' is-compact' : '') + (paused ? ' is-paused' : '');
+      el.dataset.color = c.color;
+      el.setAttribute('role', 'img');
+      el.innerHTML = '<div class="lc-top"><span class="lc-icon"></span><span class="lc-shop"></span><span class="lc-kind lc-soft">Fidélité</span></div><p class="lc-name"></p>';
+      el.querySelector('.lc-icon').textContent = c.icon;
+      el.querySelector('.lc-shop').textContent = shop;
+      el.querySelector('.lc-name').textContent = c.name;
+      const levels = new Set(c.rewards.slice(0, -1).map((r) => r.at));
+      if (c.unit === 'visit' && goal <= 20) {
+        const grid = document.createElement('div');
+        grid.className = 'lc-stamps';
+        grid.style.setProperty('--lc-cols', String(goal <= 6 ? goal : goal <= 12 ? Math.ceil(goal / 2) : 10));
+        for (let i = 1; i <= goal; i++) {
+          const dot = document.createElement('i');
+          if (i <= bal) { dot.className = 'is-on' + (i > bal - fresh ? ' is-new' : ''); dot.textContent = c.icon; }
+          else if (levels.has(i) || i === goal) dot.className = 'is-gift';
+          grid.appendChild(dot);
+        }
+        el.appendChild(grid);
+      } else {
+        const meter = document.createElement('div');
+        meter.className = 'lc-meter';
+        meter.innerHTML = '<i></i>';
+        meter.firstChild.style.setProperty('--p', String(bal / goal));
+        c.rewards.forEach((r) => {
+          const tick = document.createElement('b');
+          tick.style.setProperty('--at', String(r.at / goal));
+          if (r.at === goal) tick.className = 'is-end';
+          meter.appendChild(tick);
+        });
+        el.appendChild(meter);
+      }
+      const fields = document.createElement('div');
+      fields.className = 'lc-fields';
+      const field = (k, v) => { const d = document.createElement('div'); d.innerHTML = '<small class="lc-soft"></small><b></b>'; d.firstChild.textContent = k; d.lastChild.textContent = v; fields.appendChild(d); };
+      field(c.unit === 'point' ? 'Points' : 'Tampons', c.unit === 'point' ? String(bal) : bal + ' / ' + goal);
+      if (next) field(label || (c.rewards.length > 1 ? 'Prochaine récompense' : 'Récompense'), next.label);
+      el.appendChild(fields);
+      el.setAttribute('aria-label', 'Carte de fidélité ' + c.name + (shop ? ' de ' + shop : '') + ' : ' + units(c, bal) + (c.unit === 'visit' ? ' sur ' + goal : '')
+        + (next ? '. Encore ' + toGo(c, next.remaining) + ' pour : ' + next.label + '.' : '.') + (paused ? ' Carte en pause.' : ''));
+      return el;
+    }
+    return { COLORS, ICONS, ICON_NAMES, DEFAULT, normalize, check, clean, goalOf, nextOf, units, toGo, summary, rules, pass };
+  })();
+
+  /**
+   * Onglet « Fidélité » de la fiche (et sa ligne dans l'onglet Infos) : la carte du restaurant pour tous ; pour un client
+   * connecté, son solde (my_loyalty), ses récompenses à demander en caisse, son historique et ses e-mails.
    */
   const Loyalty = (() => {
     const cache = new Map();   // id de la fiche → { at, data }
     let shown = null;
-    function paint(shop, data) {
-      const L = shop.loyalty;
-      const goal = data ? data.goal : L.goal;
-      const stamps = data ? Math.min(Number(data.stamps) || 0, goal) : 0;
-      const dots = $('shop-loyal-dots');
-      dots.textContent = '';
-      dots.hidden = !data;
-      for (let i = 0; i < goal; i++) { const d = document.createElement('i'); if (i < stamps) d.className = 'is-on'; dots.appendChild(d); }
-      dots.setAttribute('aria-label', stamps + ' tampon' + (stamps > 1 ? 's' : '') + ' sur ' + goal);
-      const sub = $('shop-loyal-sub');
-      const me = currentUser();
-      if (data && Number(data.available) > 0) sub.textContent = '🎉 ' + plural(Number(data.available), 'récompense', 'récompenses') + ' à demander en caisse : montrez votre QR code de visite.';
-      else if (data) sub.textContent = 'Encore ' + plural(goal - stamps, 'visite validée', 'visites validées') + ' pour : ' + L.reward + '.';
-      else if (!me) sub.textContent = 'Créez votre compte gratuit : chaque visite validée en caisse (QR code) vous donne un tampon.';
-      else sub.textContent = me.role === 'pro' ? 'Vos clients cumulent un tampon à chaque visite validée en caisse.' : 'Chaque visite validée en caisse (QR code) vous donne un tampon.';
+    const fmtDay = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    const fmtDate = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+    /** Carte à montrer : celle en service, ou (client) celle d'une carte arrêtée dont une récompense reste à utiliser. */
+    function cardOf(shop) {
+      if (shop.loyalty) return shop.loyalty;
+      const c = cache.get(shop.id);
+      return c && c.data && c.data.available && c.data.available.length ? LC.normalize(c.data) : null;
     }
-    async function render(shop) {
-      const L = shop.loyalty;
-      $('shop-loyalty').hidden = !L;
-      if (!L) return;
-      shown = shop.id;
-      $('shop-loyal-rule').textContent = ' · ' + L.goal + ' visites = ' + L.reward;
+    const visible = (shop) => !!cardOf(shop);
+
+    function paintRow(shop, card, data) {
+      const row = $('shop-loyalty');
+      row.hidden = !card;
+      if (!card) return;
+      const ico = $('shop-loyal-ico');
+      ico.textContent = card.icon;
+      ico.style.setProperty('--lc-bg', LC.COLORS[card.color].bg);
+      ico.style.setProperty('--lc-fg', LC.COLORS[card.color].fg);
+      $('shop-loyal-name').textContent = card.name;
+      const gifts = data && data.available ? data.available.length : 0;
+      row.classList.toggle('has-reward', gifts > 0);
+      let sub = LC.summary(card);
+      if (gifts) sub = '🎁 ' + (gifts > 1 ? gifts + ' récompenses vous attendent' : 'Une récompense vous attend');
+      else if (data && data.member && data.next) sub = (card.unit === 'visit' ? data.balance + ' / ' + LC.goalOf(card) + ' tampons' : plural(data.balance, 'point', 'points'))
+        + ' · encore ' + LC.toGo(card, data.next.remaining);
+      $('shop-loyal-sub').textContent = sub;
+      row.setAttribute('aria-label', 'Carte de fidélité ' + card.name + ' : ' + sub + '. Ouvrir l\'onglet Fidélité');
+    }
+
+    function paint(shop, data, { fresh = 0 } = {}) {
+      const card = cardOf(shop);
+      paintRow(shop, card, data);
+      syncShopTabs(shop);
+      if (!card) { if ($('tab-loyalty').getAttribute('aria-selected') === 'true') setShopTab('infos'); return; }
       const me = currentUser();
+      const member = !!(data && data.member);
+      const balance = data ? Number(data.balance) || 0 : 0;
+      const box = $('lcl-pass');
+      box.textContent = '';
+      box.appendChild(LC.pass(card, { balance, shop: shop.name, paused: !!(data && data.active === false) || !shop.loyalty, fresh }));
+
+      // Où en est le client
+      const status = $('lcl-status');
+      const cta = $('lcl-cta');
+      cta.textContent = '';
+      cta.hidden = true;
+      const gifts = data && data.available ? data.available : [];
+      const next = data && data.next ? data.next : LC.nextOf(card, 0);
+      status.textContent = '';
+      const strong = (t) => { const b = document.createElement('b'); b.textContent = t; return b; };
+      if (!me) {
+        status.textContent = 'Créez votre compte gratuit : chaque visite validée en caisse remplit votre carte.';
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn btn-primary'; b.textContent = 'Créer mon compte';
+        b.addEventListener('click', () => Guest.ask('Créez votre compte gratuit pour remplir la carte de fidélité de ce restaurant.'));
+        cta.appendChild(b); cta.hidden = !Guest.on();
+      } else if (me.role === 'pro') {
+        status.textContent = 'Vos clients remplissent cette carte à chaque visite validée en caisse.';
+      } else if (!shop.loyalty) {
+        status.textContent = 'Ce restaurant a arrêté sa carte de fidélité. Vos récompenses déjà gagnées restent valables.';
+      } else if (gifts.length) {
+        status.append('🎉 ', strong(gifts.length > 1 ? gifts.length + ' récompenses' : 'Une récompense'), ' à demander en caisse : montrez votre QR code de visite.');
+      } else if (!member) {
+        status.append('Validez votre première visite pour commencer', card.welcome ? ' : ' + LC.units(card, card.welcome) + ' offert' + (card.welcome > 1 ? 's' : '') + ' !' : '.');
+      } else if (next) {
+        status.append('Encore ', strong(LC.toGo(card, next.remaining)), ' pour : ', strong(next.label), '.');
+      }
+      if (me && me.role !== 'pro' && shop.loyalty && !$('shop-visit-box').hidden) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn lcl-visit'; b.textContent = 'Valider ma visite';
+        b.addEventListener('click', () => $('shop-visit').click());
+        cta.appendChild(b); cta.hidden = false;
+      }
+
+      // Récompenses à demander
+      const ul = $('lcl-gifts');
+      ul.textContent = '';
+      ul.hidden = !gifts.length;
+      gifts.forEach((g) => {
+        const li = document.createElement('li');
+        li.innerHTML = '<span aria-hidden="true">🎁</span><div><b></b><small></small></div>';
+        li.querySelector('b').textContent = g.label;
+        li.querySelector('small').textContent = g.expires_at ? 'À utiliser avant le ' + fmtDate(g.expires_at) : 'Sans date limite';
+        ul.appendChild(li);
+      });
+
+      // Paliers et façon de gagner
+      const tiers = $('lcl-tiers');
+      tiers.textContent = '';
+      card.rewards.forEach((r) => {
+        const li = document.createElement('li');
+        if (member && balance >= r.at) li.className = 'is-done';
+        li.innerHTML = '<span class="lg-k"></span><span class="lg-v"></span>';
+        li.firstChild.textContent = r.label;
+        li.lastChild.textContent = (li.className ? '✓ ' : '') + (card.unit === 'visit' ? plural(r.at, 'visite', 'visites') : plural(r.at, 'point', 'points'));
+        tiers.appendChild(li);
+      });
+      $('lcl-rules').textContent = LC.rules(card) + (card.rewards.length > 1 ? ' Après la dernière récompense, la carte repart de zéro.' : '');
+
+      // Historique
+      const hist = (data && data.history) || [];
+      $('lcl-hist-box').hidden = !hist.length;
+      const hl = $('lcl-hist');
+      hl.textContent = '';
+      hist.slice(0, 10).forEach((h) => {
+        const li = document.createElement('li');
+        li.innerHTML = '<span class="lg-k"></span><span class="lg-v"></span>';
+        let what;
+        if (h.kind === 'reward') what = '🎁 Gagné : ' + h.label;
+        else if (h.kind === 'used') what = '✓ Utilisé : ' + h.label;
+        else {
+          const pts = Number(h.points) || 0;
+          what = 'Visite' + (pts ? ' · +' + LC.units(card, pts) : '') + (h.amount_cents ? ' · ' + formatEuro(h.amount_cents / 100) : '');
+        }
+        li.firstChild.textContent = what;
+        li.lastChild.textContent = fmtDay(h.at);
+        hl.appendChild(li);
+      });
+
+      // E-mails de ce restaurant (le réglage général est dans le profil)
+      $('lcl-mail-box').hidden = !(me && me.role !== 'pro' && member);
+      $('lcl-mail').setAttribute('aria-checked', String(!(data && data.mails === false)));
+      $('lcl-terms').hidden = !card.terms;
+      $('lcl-terms').textContent = card.terms ? 'Conditions : ' + card.terms : '';
+    }
+
+    async function load(shop, { force = false, fresh = 0 } = {}) {
+      const me = currentUser();
+      if (!me || me.role === 'pro' || !shop.isPro) return;
+      const c = cache.get(shop.id);
+      if (!force && c && Date.now() - c.at < 30e3) return;
+      const { data, error } = await sb.rpc('my_loyalty', { p_merchant_id: shop.id });
+      if (error) return;
+      cache.set(shop.id, { at: Date.now(), data: data || null });
+      if (shown === shop.id && selectedId === shop.id) paint(shop, data, { fresh });
+    }
+    function render(shop) {
+      shown = shop.id;
       const c = cache.get(shop.id);
       paint(shop, c ? c.data : null);
-      if (!me || me.role === 'pro' || (c && Date.now() - c.at < 30e3)) return;
-      const { data, error } = await sb.rpc('my_loyalty', { p_merchant_id: shop.id });
-      if (error || !data) return;
-      cache.set(shop.id, { at: Date.now(), data });
-      if (shown === shop.id && selectedId === shop.id) paint(shop, data);
+      load(shop);
     }
-    return { render, forget: (id) => cache.delete(id) };
+    $('shop-loyalty').addEventListener('click', () => { setShopTab('loyalty'); revealShopTabs(); });
+    $('lcl-mail').addEventListener('click', async () => {
+      const sw = $('lcl-mail');
+      const on = sw.getAttribute('aria-checked') !== 'true';
+      if (!selectedId) return;
+      sw.setAttribute('aria-checked', String(on));
+      const { error } = await sb.rpc('set_loyalty_mails', { p_merchant_id: selectedId, p_on: on });
+      if (error) { sw.setAttribute('aria-checked', String(!on)); toast(cloudError(error)); return; }
+      const c = cache.get(selectedId);
+      if (c && c.data) c.data.mails = on;
+      toast(on ? 'E-mails de ce restaurant activés.' : 'Vous ne recevrez plus d\'e-mails de ce restaurant.');
+    });
+    /** Visite tout juste validée : solde relu, nouveaux tampons animés. */
+    async function refresh(id, { fresh = 0 } = {}) {
+      cache.delete(id);
+      const shop = restaurants()[id];
+      if (shop) await load(shop, { force: true, fresh });
+      const c = cache.get(id);
+      return c ? c.data : null;
+    }
+    return { render, visible, refresh, forget: (id) => cache.delete(id), clear: () => cache.clear() };
   })();
   /** Infos pratiques (icônes) et liens du restaurant (Instagram, site, commande en ligne) dans la fiche. */
   function renderPractical(shop) {
@@ -11199,8 +11872,8 @@
     }
   });
 
-  const PRO_STEP_INDEX = { 'pro-verify': 2, 'pro-payment': 3, 'pro-listing': 4 };
-  const STEP_TITLES = { signup: 'auth-title', about: 'jq-gender', login: 'login-title', 'verify-email': 'ec-title', 'reset-password': 'rs-title', location: 'ob-loc-title', 'pro-verify': 'pv-title', 'pro-payment': 'pay-title', 'pro-listing': 'pl-title' };
+  const PRO_STEP_INDEX = { 'pro-verify': 2, 'pro-payment': 3, 'pro-loyalty': 3, 'pro-listing': 4 };
+  const STEP_TITLES = { signup: 'auth-title', about: 'jq-gender', login: 'login-title', 'verify-email': 'ec-title', 'reset-password': 'rs-title', location: 'ob-loc-title', 'pro-verify': 'pv-title', 'pro-payment': 'pay-title', 'pro-loyalty': 'plo-title', 'pro-listing': 'pl-title' };
 
   /** Progression : 2 points (client) ou frise en 4 étapes (restaurateur). */
   function updateProgress(step, mode) {
@@ -11247,8 +11920,9 @@
     if (step === 'login' || step === 'signup' || step === 'reset-password') Captcha.prefetch();
     if (step === 'pro-verify') enterVerifyStep();
     if (step === 'pro-payment') enterPaymentStep();
+    if (step === 'pro-loyalty') enterLoyaltyStep();
     if (step === 'pro-listing') enterListingStep(mode);
-    const focus = join ? Join.focusId() : { signup: 'su-name', login: $('li-email').value ? 'li-password' : 'li-email', 'verify-email': 'ec-code', 'reset-password': 'rs-code', location: 'ob-allow', 'pro-verify': 'pv-siret', 'pro-payment': 'pay-btn', 'pro-listing': 'pl-name' }[step];
+    const focus = join ? Join.focusId() : { signup: 'su-name', login: $('li-email').value ? 'li-password' : 'li-email', 'verify-email': 'ec-code', 'reset-password': 'rs-code', location: 'ob-allow', 'pro-verify': 'pv-siret', 'pro-payment': 'pay-btn', 'pro-loyalty': 'plo-create', 'pro-listing': 'pl-name' }[step];
     setTimeout(() => $(focus).focus({ preventScroll: true }), 350);
   }
 
@@ -11261,6 +11935,7 @@
 
   /** Compte ouvert : mémorise l'adresse (préremplie à la prochaine connexion) et met à jour l'interface. */
   function applySession(user) {
+    if (!cloud.user || cloud.user.id !== user.id) Loyalty.clear();   // cartes d'un autre compte : oubliées
     cloud.user = user;
     store.write({ lastEmail: user.email, lastRole: user.role });
     applyAccount(user);
@@ -12547,6 +13222,8 @@
       if (settings.error || prices.error) throw settings.error || prices.error;
       Billing.live = !!(settings.data && settings.data.whop_live);
       (prices.data || []).forEach((row) => { const def = planDef(row.tier); if (def && PERIOD_LABEL[row.period]) def[row.period] = row.price_cents / 100; });
+      const loyal = (prices.data || []).find((row) => row.tier === 'fidelite' && row.period === 'month');
+      if (loyal) CONFIG.loyaltyPrice = loyal.price_cents / 100;
     })().catch((e) => { console.warn('Abonnements', e); Billing.loaded = null; });
     return Billing.loaded || Promise.resolve();
   }
@@ -12686,7 +13363,7 @@
       if (error) { $('err-pro-payment').textContent = cloudError(error); return; }
     }
     me.pro = await loadPro(me);
-    showAuthStep('pro-listing');
+    showAuthStep('pro-loyalty');   // option facultative, avant la fiche
     toast('Abonnement activé (démonstration).');
   }
 
@@ -12708,7 +13385,8 @@
       try { me.pro = await loadPro(me); } catch (e) { continue; }
       if (me.pro.payment) {
         Billing.waiting = false;
-        routeAfterLogin(me);
+        if (proStepFor(me) === 'pro-listing') showAuthStep('pro-loyalty');   // option facultative, avant la fiche
+        else routeAfterLogin(me);
         toast('Paiement confirmé, merci ! Votre abonnement est actif.');
         return;
       }
@@ -12718,6 +13396,403 @@
     renderPlan();
     $('err-pro-payment').textContent = 'Nous n\'avons pas encore reçu la confirmation du paiement. Si vous avez payé, elle arrive d\'ici quelques minutes (Whop vous envoie aussi un reçu par e-mail) : rechargez la page un peu plus tard. Sinon, choisissez une formule pour recommencer.';
   }
+
+  /* ---------- Option « Carte de fidélité » : activation (démonstration ou Whop), retour de paiement ---------- */
+  const LoyaltyAddon = (() => {
+    /** Option en service ou en cours (paiement refusé, résiliation programmée) : pas terminée. */
+    const on = (pro) => !!(pro && pro.loyalty && pro.loyalty.addon && pro.loyalty.addon.status !== 'canceled');
+    const price = () => formatEuro(CONFIG.loyaltyPrice);
+    /**
+     * Démonstration (paiement Whop fermé) : option enregistrée tout de suite, sans paiement. Whop : page de paiement de
+     * l'option (son propre tarif), retour sur ?paiement=fidelite. Renvoie 'ok', 'redirect' ou 'error'.
+     */
+    async function start(me) {
+      await loadBilling();
+      if (!Billing.live) {
+        const { error } = await Loader.run(sb.from('merchant_addons').insert({ merchant_id: me.pro.merchantId, addon: 'loyalty' }), 'Activation de l\'option…');
+        if (error && error.code !== '23505') { toast(cloudError(error)); return 'error'; }
+        me.pro = await loadPro(me);
+        return 'ok';
+      }
+      const res = await Loader.run(billingCall({ action: 'checkout', plan: 'fidelite', period: 'month', return_url: location.origin + location.pathname + '?paiement=fidelite' }), 'Ouverture du paiement sécurisé…');
+      if (res.ok) { location.assign(res.data.url); return 'redirect'; }
+      if (res.code === 'already') { me.pro = await loadPro(me); return 'ok'; }
+      if (res.code === 'demo') { Billing.live = false; return start(me); }
+      toast(res.message || 'Le paiement n\'a pas pu s\'ouvrir. Réessayez.');
+      return 'error';
+    }
+    /** Retour de la page de paiement : l'option est enregistrée quand Whop prévient le serveur (quelques secondes). */
+    async function awaitReturn(me) {
+      const until = Date.now() + 2 * 60 * 1000;
+      while (Date.now() < until) {
+        try { me.pro = await loadPro(me); } catch (e) { /* nouvel essai */ }
+        if (on(me.pro)) {
+          await refreshCloud().catch(() => {});
+          ProSpace.redraw();
+          toast(me.pro.loyalty.card ? 'Paiement confirmé : votre carte de fidélité est en service.' : 'Paiement confirmé : créez votre carte de fidélité.',
+            me.pro.loyalty.card ? null : { label: 'Créer', run: () => LoyaltyStudio.open() });
+          return;
+        }
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+      toast('Nous attendons encore la confirmation du paiement de Whop. Elle arrive d\'ici quelques minutes.');
+    }
+    return { on, price, start, awaitReturn };
+  })();
+
+  /**
+   * Studio de la carte de fidélité (restaurateur) : apparence, fonctionnement (tampons ou points), 1 à 4 récompenses,
+   * validité, e-mails et conditions, avec l'aperçu de la carte en direct. Enregistre la carte, puis active l'option si
+   * elle ne l'est pas encore. Ouvert depuis « Ma fiche » et depuis l'inscription.
+   */
+  const LoyaltyStudio = (() => {
+    const root = $('loyalty-studio');
+    let st = null, initial = '', onDone = null, lastFocus = null, sim = 3;
+    const TEMPLATES = [
+      { label: '10 visites = 1 menu', card: { unit: 'visit', icon: '🍔', rewards: [{ at: 10, label: 'Un menu offert' }] } },
+      { label: '5 cafés = 1 offert', card: { unit: 'visit', icon: '☕', rewards: [{ at: 5, label: 'Un café offert' }] } },
+      { label: '3 paliers', card: { unit: 'visit', icon: '🎁', rewards: [{ at: 3, label: 'Une boisson offerte' }, { at: 6, label: 'Un dessert offert' }, { at: 10, label: 'Un menu offert' }] } },
+      { label: 'Points : 1 € = 1 point', card: { unit: 'point', icon: '⭐', per_visit: 0, per_euro: 1, rewards: [{ at: 50, label: '5 € de réduction' }, { at: 100, label: 'Un menu offert' }] } },
+      { label: '10 points par visite', card: { unit: 'point', icon: '🔥', per_visit: 10, per_euro: 0, rewards: [{ at: 50, label: 'Une boisson offerte' }, { at: 100, label: 'Un plat offert' }] } },
+    ];
+    const snapshot = () => JSON.stringify(st);
+    const isPoint = () => st.unit === 'point';
+    const goal = () => st.rewards[st.rewards.length - 1].at;
+    const shopName = () => { const me = currentUser(); const r = myRestaurant(me); return (r && r.name) || (me && me.pro && me.pro.company && me.pro.company.tradeName) || 'Votre restaurant'; };
+
+    /** Compteur « − valeur + » (saisie au clavier possible). */
+    function stepper(host, { id, label, get, set, min, max, step = 1 }) {
+      host.textContent = '';
+      host.innerHTML = '<button type="button">−</button><input type="text" inputmode="numeric" autocomplete="off" /><button type="button">+</button>';
+      const [minus, input, plus] = host.children;
+      if (id) input.id = id;
+      minus.setAttribute('aria-label', 'Moins : ' + label);
+      plus.setAttribute('aria-label', 'Plus : ' + label);
+      input.setAttribute('aria-label', label);
+      const sync = () => { const v = get(); input.value = String(v); minus.disabled = v <= min(); plus.disabled = v >= max(); };
+      const put = (v) => { set(Math.max(min(), Math.min(max(), v))); sync(); update(); };
+      minus.addEventListener('click', () => put(get() - step));
+      plus.addEventListener('click', () => put(get() + step));
+      input.addEventListener('input', () => {
+        const v = Number(input.value.replace(/\D/g, ''));
+        if (input.value !== '' && Number.isFinite(v)) { set(v); update(); }
+      });
+      input.addEventListener('change', () => put(Number(input.value.replace(/\D/g, '')) || 0));
+      sync();
+      return sync;
+    }
+
+    function fill() {
+      // Apparence
+      $('lst-name').value = st.name;
+      const colors = $('lst-colors');
+      colors.textContent = '';
+      Object.entries(LC.COLORS).forEach(([k, c]) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = k;
+        b.style.setProperty('--sw', c.bg);
+        b.setAttribute('aria-label', c.name);
+        colors.appendChild(b);
+      });
+      const icons = $('lst-icons');
+      icons.textContent = '';
+      LC.ICONS.forEach((ic, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = ic; b.textContent = ic;
+        b.setAttribute('aria-label', LC.ICON_NAMES[i]);
+        icons.appendChild(b);
+      });
+      $('lst-tpl').textContent = '';
+      TEMPLATES.forEach((t, i) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'lg-chip'; b.textContent = t.label; b.dataset.i = String(i);
+        $('lst-tpl').appendChild(b);
+      });
+      // Fonctionnement
+      stepper(document.querySelector('#lst-pv-row .stepper'), { id: 'lst-pv', label: 'Points par visite', get: () => st.per_visit, set: (v) => { st.per_visit = v; }, min: () => 0, max: () => 1000, step: 5 });
+      stepper(document.querySelector('#lst-pe-row .stepper'), { id: 'lst-pe', label: 'Points par euro dépensé', get: () => st.per_euro, set: (v) => { st.per_euro = v; }, min: () => 0, max: () => 100 });
+      $('lst-terms').value = st.terms;
+      $('lst-note').value = st.mail.note;
+      structure();
+    }
+
+    /** Parties qui changent de forme (tampons ou points, nombre de récompenses) : reconstruites. */
+    let syncWelcome = null;
+    function structure() {
+      const pt = isPoint();
+      $('lst-unit').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === st.unit)));
+      $('lst-pv-row').hidden = $('lst-pe-row').hidden = !pt;
+      $('lst-daily-t').textContent = pt ? 'Points de visite une fois par jour' : 'Un seul tampon par jour';
+      $('lst-welcome-sub').textContent = (pt ? 'Points' : 'Tampons') + ' offerts à la première visite';
+      syncWelcome = stepper(document.querySelector('#lst-welcome-k + .stepper'), { id: 'lst-welcome', label: 'Cadeau de bienvenue', get: () => st.welcome, set: (v) => { st.welcome = v; },
+        min: () => 0, max: () => Math.max(0, goal() - 1), step: pt ? 5 : 1 });
+      $('lst-unit-foot').textContent = pt
+        ? 'Points : au scan du QR code (points par visite) et, si vous le souhaitez, selon le montant de l\'addition, saisi en caisse juste après le scan.'
+        : 'Tampons : un par visite validée en caisse (QR code du client). Rien à imprimer, rien à tamponner.';
+      // Récompenses
+      const ul = $('lst-tiers');
+      ul.textContent = '';
+      st.rewards.forEach((r, i) => {
+        const li = document.createElement('li');
+        li.className = 'lst-tier';
+        li.innerHTML = '<span class="lst-tier-n" aria-hidden="true"></span><div class="lst-tier-main"><div class="lst-tier-line"><span>À</span><span class="stepper"></span><span class="lst-tier-u"></span></div>'
+          + '<input class="lst-tier-label" type="text" maxlength="60" autocomplete="off" /></div><button class="lst-tier-del" type="button">×</button>';
+        li.querySelector('.lst-tier-n').textContent = String(i + 1);
+        const input = li.querySelector('.lst-tier-label');
+        input.value = r.label;
+        input.placeholder = i === st.rewards.length - 1 ? 'Ex. : un menu offert' : 'Ex. : une boisson offerte';
+        input.setAttribute('aria-label', 'Récompense ' + (i + 1) + ' : description');
+        input.addEventListener('input', () => { r.label = input.value; update(); });
+        const unit = li.querySelector('.lst-tier-u');
+        const syncAt = stepper(li.querySelector('.stepper'), { label: 'Récompense ' + (i + 1) + ' : ' + (pt ? 'points' : 'visites') + ' nécessaires', get: () => r.at,
+          set: (v) => { r.at = v; unit.textContent = pt ? (v > 1 ? 'points' : 'point') : (v > 1 ? 'visites' : 'visite'); },
+          min: () => (i ? st.rewards[i - 1].at + 1 : (st.rewards.length === 1 ? 2 : 1)), max: () => (i < st.rewards.length - 1 ? st.rewards[i + 1].at - 1 : (pt ? 10000 : 50)), step: pt ? 10 : 1 });
+        unit.textContent = pt ? (r.at > 1 ? 'points' : 'point') : (r.at > 1 ? 'visites' : 'visite');
+        li.dataset.i = String(i);
+        li._sync = syncAt;
+        const del = li.querySelector('.lst-tier-del');
+        del.setAttribute('aria-label', 'Retirer la récompense ' + (i + 1));
+        del.hidden = st.rewards.length === 1;
+        del.addEventListener('click', () => { st.rewards.splice(i, 1); structure(); update(); });
+        ul.appendChild(li);
+      });
+      const add = document.createElement('li');
+      add.className = 'lst-add-li';
+      add.innerHTML = '<button class="lst-add" type="button">+ Ajouter une récompense</button>';
+      const addBtn = add.firstChild;
+      addBtn.disabled = st.rewards.length >= 4;
+      if (st.rewards.length >= 4) addBtn.textContent = '4 récompenses au maximum';
+      addBtn.addEventListener('click', () => {
+        const last = st.rewards[st.rewards.length - 1];
+        const max = pt ? 10000 : 50;
+        if (last.at >= max) { $('lst-err').textContent = 'La dernière récompense est déjà au maximum : baissez-la d\'abord.'; return; }
+        st.rewards.push({ at: Math.min(max, last.at + (pt ? 50 : Math.max(2, Math.round(last.at / 2)))), label: '' });
+        structure(); update();
+        const inputs = ul.querySelectorAll('.lst-tier-label');
+        inputs[inputs.length - 1].focus();
+      });
+      ul.appendChild(add);
+      update();
+    }
+
+    /** Aperçu, pastilles, compteurs et barre du bas, à chaque modification. */
+    function update() {
+      $('lst-err').textContent = '';
+      const g = goal();
+      if (st.welcome > g - 1) st.welcome = Math.max(0, g - 1);
+      if (syncWelcome) syncWelcome();
+      document.querySelectorAll('#lst-tiers .lst-tier').forEach((li) => li._sync && li._sync());
+      $('lst-colors').querySelectorAll('button').forEach((b) => { const on = b.dataset.v === st.color; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+      $('lst-icons').querySelectorAll('button').forEach((b) => { const on = b.dataset.v === st.icon; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+      $('lst-daily').setAttribute('aria-checked', String(st.daily_limit));
+      $('lst-days').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === (st.reward_days ? String(st.reward_days) : ''))));
+      $('lst-m-reward').setAttribute('aria-checked', String(st.mail.reward));
+      $('lst-m-back').setAttribute('aria-checked', String(!!st.mail.back_days));
+      $('lst-back-row').hidden = !st.mail.back_days;
+      $('lst-back').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === st.mail.back_days)));
+      $('lst-delay').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === st.mail.delay)));
+      // Rappels « plus que N » : valeurs utiles pour cette carte (au plus 3 cochées)
+      st.mail.near = st.mail.near.filter((n) => n >= 1 && n < g);
+      const opts = [...new Set((isPoint() ? [5, 10, 20, 50, 100, 200] : [1, 2, 3, 5]).filter((n) => n < g).concat(st.mail.near))].sort((a, b) => a - b);
+      const near = $('lst-near');
+      near.textContent = '';
+      opts.forEach((n) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'lg-chip'; b.dataset.v = String(n);
+        const onv = st.mail.near.includes(n);
+        b.setAttribute('aria-pressed', String(onv));
+        b.disabled = !onv && st.mail.near.length >= 3;
+        b.textContent = isPoint() ? plural(n, 'point', 'points') : plural(n, 'visite', 'visites');
+        near.appendChild(b);
+      });
+      $('lst-delay-row').hidden = !st.mail.near.length;
+      $('lst-name-count').textContent = st.name.length + ' / 40';
+      $('lst-note-count').textContent = st.mail.note.length + ' / 280';
+      $('lst-terms-count').textContent = st.terms.length + ' / 200';
+      // Aperçu
+      const range = $('lst-sim');
+      range.max = String(Math.max(0, g - 1));
+      range.step = isPoint() && g > 100 ? '5' : '1';
+      sim = Math.min(sim, g - 1);
+      range.value = String(sim);
+      $('lst-sim-out').textContent = LC.units(st, sim);
+      const box = $('lst-pass');
+      box.textContent = '';
+      const ok = st.rewards.every((r) => r.label.trim().length >= 3);
+      const shown = { ...st, rewards: st.rewards.map((r, i) => ({ at: r.at, label: r.label.trim() || 'Récompense ' + (i + 1) })), name: st.name.trim() || 'Carte fidélité' };
+      box.appendChild(LC.pass(shown, { balance: sim, shop: shopName() }));
+      box.dataset.ok = String(ok);
+      // Barre du bas : prix de l'option si elle n'est pas encore active
+      const me = currentUser();
+      const active = LoyaltyAddon.on(me && me.pro);
+      const bar = $('lst-bar-text');
+      bar.textContent = '';
+      const b = document.createElement('b');
+      if (active) { b.textContent = 'Modifiable à tout moment'; bar.append(b, 'Vos clients voient la nouvelle carte tout de suite.'); }
+      else { b.textContent = LoyaltyAddon.price() + ' HT / mois'; bar.append(b, Billing.live ? 'Sans engagement · paiement sécurisé sur Whop' : 'Démonstration : aucun paiement réel'); }
+      $('lst-save').textContent = active ? 'Enregistrer' : Billing.live ? 'Enregistrer et payer' : 'Enregistrer et activer';
+    }
+
+    // Saisies
+    $('lst-name').addEventListener('input', () => { st.name = $('lst-name').value; update(); });
+    $('lst-note').addEventListener('input', () => { st.mail.note = $('lst-note').value; update(); });
+    $('lst-terms').addEventListener('input', () => { st.terms = $('lst-terms').value; update(); });
+    $('lst-sim').addEventListener('input', () => { sim = Number($('lst-sim').value); update(); });
+    /** Groupe de boutons radio : flèches du clavier (comme un groupe radio natif). */
+    function radios(id, key) {
+      $(id).addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (!b) return; st[key] = b.dataset.v; update(); });
+      $(id).addEventListener('keydown', (ev) => {
+        const keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+        if (!keys[ev.key]) return;
+        ev.preventDefault();
+        const list = [...$(id).querySelectorAll('button')];
+        const i = list.findIndex((b) => b.dataset.v === st[key]);
+        const next = list[(i + keys[ev.key] + list.length) % list.length];
+        st[key] = next.dataset.v; update(); next.focus();
+      });
+    }
+    radios('lst-colors', 'color');
+    radios('lst-icons', 'icon');
+    $('lst-unit').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-v]');
+      if (!b || b.dataset.v === st.unit) return;
+      st.unit = b.dataset.v;
+      // Changement de type : récompenses ramenées à des valeurs plausibles pour le nouveau type
+      if (st.unit === 'point') {
+        st.per_visit = 10; st.per_euro = 0;   // 10 points par visite : les récompenses ×10 gardent le même rythme
+        st.rewards = st.rewards.map((r) => ({ ...r, at: r.at * 10 }));
+        st.welcome *= 10;
+        st.mail.near = st.mail.near.map((n) => n * 10);
+      } else {
+        let prev = 0;
+        st.rewards = st.rewards.map((r) => { const at = Math.min(50, Math.max(prev + 1, Math.round(r.at / 10))); prev = at; return { ...r, at }; });
+        st.welcome = Math.round(st.welcome / 10);
+        st.mail.near = st.mail.near.map((n) => Math.round(n / 10)).filter((n) => n >= 1);
+      }
+      sim = Math.round(goal() * 0.4);
+      structure();
+    });
+    $('lst-tpl').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-i]');
+      if (!b) return;
+      const t = TEMPLATES[Number(b.dataset.i)].card;
+      st = { ...st, per_visit: t.unit === 'visit' ? 1 : 0, per_euro: 0, ...JSON.parse(JSON.stringify(t)), welcome: 0, mail: { ...st.mail, near: t.unit === 'visit' ? [1] : [10] } };
+      sim = Math.round(goal() * 0.4);
+      $('lst-pe') && ($('lst-pe').value = String(st.per_euro));
+      fill();
+      toast('Modèle appliqué : personnalisez-le à votre goût.');
+    });
+    $('lst-daily').addEventListener('click', () => { st.daily_limit = !st.daily_limit; update(); });
+    $('lst-days').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (!b) return; st.reward_days = b.dataset.v ? Number(b.dataset.v) : null; update(); });
+    $('lst-m-reward').addEventListener('click', () => { st.mail.reward = !st.mail.reward; update(); });
+    $('lst-m-back').addEventListener('click', () => { st.mail.back_days = st.mail.back_days ? null : 60; update(); });
+    $('lst-back').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (!b) return; st.mail.back_days = Number(b.dataset.v); update(); });
+    $('lst-delay').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (!b) return; st.mail.delay = Number(b.dataset.v); update(); });
+    $('lst-near').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-v]');
+      if (!b) return;
+      const n = Number(b.dataset.v);
+      st.mail.near = st.mail.near.includes(n) ? st.mail.near.filter((x) => x !== n) : st.mail.near.concat(n).slice(0, 3);
+      update();
+      const again = $('lst-near').querySelector('[data-v="' + n + '"]');
+      if (again) again.focus();
+    });
+    // En-tête : un filet quand le contenu défile dessous
+    $('lst-scroll').addEventListener('scroll', () => root.classList.toggle('is-scrolled', $('lst-scroll').scrollTop > 4), { passive: true });
+
+    function open({ done = null } = {}) {
+      const me = currentUser();
+      if (!me || !me.pro || !me.pro.merchantId) return;
+      onDone = done;
+      const saved = me.pro.loyalty && me.pro.loyalty.card;
+      st = saved ? JSON.parse(JSON.stringify(saved)) : LC.DEFAULT();
+      if (!saved) st.name = 'Carte fidélité';
+      sim = Math.round(goal() * 0.4);
+      lastFocus = document.activeElement;
+      $('lst-title').textContent = saved ? 'Ma carte de fidélité' : 'Créer ma carte';
+      $('lst-tpl').hidden = !!saved;
+      fill();
+      initial = snapshot();
+      root.hidden = false;
+      root.classList.remove('is-closing', 'is-scrolled');
+      $('lst-scroll').scrollTop = 0;
+      document.body.classList.add('lst-open');
+      root.focus({ preventScroll: true });
+      loadBilling().then(() => { if (!root.hidden) update(); });
+    }
+    function close() {
+      if (root.hidden) return;
+      root.classList.add('is-closing');
+      document.body.classList.remove('lst-open');
+      setTimeout(() => { root.hidden = true; root.classList.remove('is-closing'); }, reduceMotion ? 0 : 240);
+      if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    }
+    function cancel() {
+      if (snapshot() !== initial && !window.confirm('Abandonner vos modifications ?')) return;
+      close();
+    }
+    $('lst-cancel').addEventListener('click', cancel);
+    root.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') { ev.preventDefault(); cancel(); return; }
+      // Le focus reste dans le studio (fenêtre modale)
+      if (ev.key !== 'Tab') return;
+      const items = [...root.querySelectorAll('button, input, textarea, [tabindex="0"]')].filter((el) => !el.disabled && el.offsetParent !== null && el.tabIndex >= 0);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || document.activeElement === root)) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    });
+
+    $('lst-save').addEventListener('click', async () => {
+      const err = LC.check(st);
+      if (err) { $('lst-err').textContent = err; $('lst-err').scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+      const me = currentUser();
+      const pro = me.pro;
+      const before = pro.loyalty && pro.loyalty.card;
+      const card = LC.clean(st);
+      if (before && before.unit !== card.unit && LoyaltyAddon.on(pro)
+        && !window.confirm('Passer ' + (card.unit === 'point' ? 'des tampons aux points' : 'des points aux tampons') + ' remet à zéro les cartes de vos clients. Leurs récompenses déjà gagnées sont gardées.\n\nContinuer ?')) return;
+      const changed = JSON.stringify(before ? LC.clean(before) : null) !== JSON.stringify(card);
+      if (changed) {
+        const { error } = await Loader.run(sb.from('merchants').update({ loyalty_card: card }).eq('id', pro.merchantId), 'Enregistrement de la carte…');
+        if (error) { $('lst-err').textContent = cloudError(error); return; }
+      }
+      try { me.pro = await loadPro(me); } catch (e) { /* relu au prochain chargement */ }
+      let activated = false;
+      if (!LoyaltyAddon.on(me.pro)) {
+        const res = await LoyaltyAddon.start(me);
+        if (res === 'redirect') return;
+        if (res === 'error') { initial = snapshot(); return; }
+        activated = true;
+      }
+      initial = snapshot();
+      close();
+      refreshCloud().catch(() => {});
+      toast(activated ? (Billing.live ? 'Carte de fidélité activée.' : 'Carte de fidélité activée (démonstration).') : changed ? 'Carte de fidélité enregistrée.' : 'Aucune modification.');
+      if (onDone) onDone();
+      else ProSpace.redraw();
+    });
+    return { open, close, isOpen: () => !root.hidden };
+  })();
+
+  /* ---------- Après l'abonnement : étape facultative « Carte de fidélité » ---------- */
+  function enterLoyaltyStep() {
+    $('err-pro-loyalty').textContent = '';
+    const sample = LC.DEFAULT();
+    sample.color = 'tomato'; sample.icon = '🍔'; sample.rewards = [{ at: 5, label: 'Une boisson offerte' }, { at: 10, label: 'Un menu offert' }];
+    const me = currentUser();
+    const name = (me && me.pro && me.pro.company && me.pro.company.tradeName) || 'Votre restaurant';
+    $('plo-sample').textContent = '';
+    $('plo-sample').appendChild(LC.pass(sample, { balance: 7, shop: name }));
+    const paint = () => {
+      $('plo-price').textContent = LoyaltyAddon.price();
+      $('plo-mode').textContent = Billing.live ? 'paiement sécurisé sur Whop' : 'démonstration : aucun paiement';
+    };
+    paint();
+    loadBilling().then(paint);
+  }
+  $('plo-skip').addEventListener('click', () => showAuthStep('pro-listing'));
+  $('plo-create').addEventListener('click', () => LoyaltyStudio.open({ done: () => showAuthStep('pro-listing') }));
 
   /* ---------- Étape 4 : fiche du restaurant ---------- */
 
@@ -14822,46 +15897,164 @@
       };
     })();
 
-    /** Carte de fidélité du restaurant (réglage). */
+    /**
+     * Carte de fidélité (option payante) dans « Ma fiche » : l'offre sans l'option ; sinon l'aperçu, les chiffres
+     * (my_loyalty_stats : des totaux, jamais la liste des clients), la pause, la modification et l'abonnement de l'option.
+     */
     const LoyaltyCard = (() => {
-      for (let n = 3; n <= 20; n++) { const o = document.createElement('option'); o.value = String(n); o.textContent = n + ' visites'; $('ps-loyal-goal').appendChild(o); }
-      $('ps-loyal-goal').value = '10';
-      $('ps-loyal-reward').addEventListener('input', () => { setFieldError('ps-loyal-reward', ''); $('ps-loyal-count').textContent = $('ps-loyal-reward').value.length + ' / 60'; });
-      async function save(fields, message) {
-        const { r } = stateOf();
-        if (!r) return false;
-        const { error } = await Loader.run(sb.from('merchants').update(fields).eq('id', r.id), 'Enregistrement…');
-        if (error) { toast(cloudError(error)); return false; }
-        await refreshCloud();
-        render();
-        toast(message);
-        return true;
+      let stats = null, statsAt = 0, loading = false;
+      const fmt = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+      async function loadStats() {
+        if (loading || Date.now() - statsAt < 60e3) { drawStats(); return; }
+        loading = true;
+        const { data, error } = await sb.rpc('my_loyalty_stats');
+        loading = false;
+        if (error || !data) return;
+        stats = data; statsAt = Date.now();
+        drawStats();
       }
-      $('ps-loyal-on').addEventListener('click', () => {
-        const on = $('ps-loyal-on').getAttribute('aria-checked') !== 'true';
-        if (on) { $('ps-loyal-on').setAttribute('aria-checked', 'true'); $('ps-loyal-form').hidden = false; $('ps-loyal-reward').focus(); return; }
-        const { r } = stateOf();
-        if (r && r.loyalty) save({ loyalty_goal: null, loyalty_reward: null }, 'Carte de fidélité désactivée.');
-        else { $('ps-loyal-on').setAttribute('aria-checked', 'false'); $('ps-loyal-form').hidden = true; }
+      function drawStats() {
+        const box = $('ps-loyal-stats');
+        box.textContent = '';
+        const me = currentUser();
+        const card = me && me.pro && me.pro.loyalty && me.pro.loyalty.card;
+        if (!stats || !card) return;
+        const n = (v) => Number(v) || 0;
+        const tiles = [
+          [n(stats.members), n(stats.members) > 1 ? 'clients ont la carte' : 'client a la carte'],
+          [n(stats.active_30), 'venus ces 30 derniers jours'],
+          [n(stats.near), 'à ' + LC.toGo(card, n(stats.near_max)) + ' ou moins d\'une récompense'],
+          [n(stats.rewards_used) + ' / ' + n(stats.rewards_earned), 'récompenses utilisées / gagnées'],
+        ];
+        tiles.forEach(([v, k]) => { const d = document.createElement('div'); d.innerHTML = '<b></b><small></small>'; d.firstChild.textContent = String(v); d.lastChild.textContent = k; box.appendChild(d); });
+        if (n(stats.mails_sent_30) || n(stats.mails_pending)) {
+          const p = document.createElement('p');
+          p.className = 'ps-sub-state lpro-mails';
+          p.textContent = '✉️ ' + plural(n(stats.mails_sent_30), 'e-mail envoyé', 'e-mails envoyés') + ' ces 30 derniers jours' + (n(stats.mails_pending) ? ' · ' + n(stats.mails_pending) + ' en attente' : '') + '.';
+          box.appendChild(p);
+        }
+      }
+      async function reload() {
+        const me = currentUser();
+        try { me.pro = await loadPro(me); } catch (e) { /* affichage mis à jour au prochain chargement */ }
+        statsAt = 0;
+        await refreshCloud().catch(() => {});
+        ProSpace.redraw();
+      }
+      // Activer (ou réactiver) l'option ; sans carte, le studio s'ouvre ensuite
+      $('ps-loyal-activate').addEventListener('click', async () => {
+        const me = currentUser();
+        if (!me.pro.loyalty.card) { LoyaltyStudio.open(); return; }
+        const res = await LoyaltyAddon.start(me);
+        if (res !== 'ok') return;
+        await reload();
+        toast('Carte de fidélité réactivée.');
       });
-      $('ps-loyal-save').addEventListener('click', () => {
-        const reward = $('ps-loyal-reward').value.trim().replace(/\s+/g, ' ');
-        if (reward.length < 3) { setFieldError('ps-loyal-reward', 'Décrivez la récompense (ex. : un menu offert).'); $('ps-loyal-reward').focus(); return; }
-        const goal = Number($('ps-loyal-goal').value);
-        save({ loyalty_goal: goal, loyalty_reward: reward }, 'Carte de fidélité enregistrée : ' + goal + ' visites = ' + reward + '.');
+      $('ps-loyal-create').addEventListener('click', () => LoyaltyStudio.open());
+      $('ps-loyal-edit').addEventListener('click', () => LoyaltyStudio.open());
+      // Pause : carte masquée, visites qui ne la remplissent plus (soldes et récompenses gardés)
+      $('ps-loyal-on').addEventListener('click', async () => {
+        const me = currentUser();
+        const L = me.pro.loyalty;
+        const pause = !L.paused;
+        if (pause && !window.confirm('Mettre la carte en pause ?\n\nVos clients ne la voient plus et leurs visites ne la remplissent plus. Leurs soldes et leurs récompenses sont gardés.')) return;
+        const { error } = await Loader.run(sb.from('merchants').update({ loyalty_paused: pause }).eq('id', me.pro.merchantId), pause ? 'Mise en pause…' : 'Remise en service…');
+        if (error) { toast(cloudError(error)); return; }
+        await reload();
+        toast(pause ? 'Carte de fidélité en pause.' : 'Carte de fidélité de nouveau en service.');
       });
+      // Abonnement de l'option : arrêt (fin de la période payée), reprise, moyen de paiement
+      $('ps-loyal-cancel').addEventListener('click', async () => {
+        const me = currentUser();
+        const a = me.pro.loyalty.addon;
+        if (!a) return;
+        if (a.mode === 'demo') {
+          if (!window.confirm('Arrêter l\'option « Carte de fidélité » ?\n\nVos clients ne verront plus la carte. Leurs soldes sont gardés si vous la reprenez.')) return;
+          const { error } = await Loader.run(sb.from('merchant_addons').delete().eq('merchant_id', me.pro.merchantId).eq('addon', 'loyalty'), 'Arrêt de l\'option…');
+          if (error) { toast(cloudError(error)); return; }
+          await reload();
+          toast('Option arrêtée.');
+          return;
+        }
+        const resume = a.cancelAtEnd;
+        const end = a.periodEnd ? fmt(a.periodEnd) : null;
+        if (!resume && !window.confirm('Arrêter l\'option « Carte de fidélité » ?\n\nElle reste en service ' + (end ? 'jusqu\'au ' + end : 'jusqu\'à la fin du mois déjà payé') + ', sans nouveau prélèvement. Les soldes de vos clients sont gardés.')) return;
+        const res = await Loader.run(billingCall({ action: resume ? 'resume' : 'cancel', addon: 'loyalty' }), resume ? 'Reprise de l\'option…' : 'Arrêt de l\'option…');
+        if (!res.ok) { toast(res.message || 'Opération impossible pour le moment. Réessayez.'); return; }
+        await reload();
+        toast(resume ? 'Option reprise : elle se renouvellera normalement.' : 'Arrêt enregistré : la carte reste en service ' + (end ? 'jusqu\'au ' + end : 'jusqu\'à la fin du mois payé') + '.');
+      });
+      $('ps-loyal-manage').addEventListener('click', () => {
+        const a = (currentUser().pro.loyalty || {}).addon;
+        if (a && a.manageUrl) window.open(a.manageUrl, '_blank', 'noopener');
+      });
+
       return {
         render(s) {
-          const r = s.r;
-          $('ps-loyal-card').hidden = !(r && s.listed);
-          if (!r || !s.listed) return;
-          const L = r.loyalty;
-          if (document.activeElement && document.activeElement.closest && document.activeElement.closest('#ps-loyal-card')) return;
-          $('ps-loyal-on').setAttribute('aria-checked', String(!!L));
-          $('ps-loyal-form').hidden = !L;
-          $('ps-loyal-state').textContent = L ? L.goal + ' visites = ' + L.reward : 'Désactivée';
-          if (L) { $('ps-loyal-goal').value = String(L.goal); $('ps-loyal-reward').value = L.reward; }
-          $('ps-loyal-count').textContent = $('ps-loyal-reward').value.length + ' / 60';
+          const pro = s.pro || {};
+          const sub = pro.subscription;
+          const L = pro.loyalty || { card: null, addon: null };
+          // Option réservée aux restaurateurs abonnés (elle s'ajoute à l'abonnement)
+          $('ps-loyal-card').hidden = !pro.merchantId || !sub || sub.status === 'canceled';
+          if ($('ps-loyal-card').hidden) return;
+          const on = LoyaltyAddon.on(pro);
+          const card = L.card;
+          const name = (s.r && s.r.name) || (pro.company && pro.company.tradeName) || '';
+          $('ps-loyal-offer').hidden = !!(on || card);
+          $('ps-loyal-main').hidden = !(on || card);
+          if (!on && !card) {
+            const sample = LC.DEFAULT();
+            sample.color = 'ocean'; sample.icon = '☕'; sample.rewards = [{ at: 5, label: 'Un café offert' }, { at: 10, label: 'Un menu offert' }];
+            $('ps-loyal-sample').textContent = '';
+            $('ps-loyal-sample').appendChild(LC.pass(sample, { balance: 7, shop: name }));
+            $('ps-loyal-price').textContent = LoyaltyAddon.price();
+            loadBilling().then(() => { $('ps-loyal-price').textContent = LoyaltyAddon.price(); });
+            return;
+          }
+          const a = L.addon;
+          const state = $('ps-loyal-state');
+          state.classList.remove('is-warn');
+          const act = $('ps-loyal-activate');
+          act.hidden = true;
+          if (!card) { state.textContent = 'Option active : créez votre carte pour la proposer à vos clients.'; act.hidden = false; act.textContent = 'Créer ma carte'; }
+          else if (!on) {
+            state.textContent = 'Option arrêtée : vos clients ne voient plus la carte. Leurs soldes et leurs récompenses sont gardés.';
+            state.classList.add('is-warn');
+            act.hidden = false; act.textContent = 'Reprendre l\'option · ' + LoyaltyAddon.price() + ' HT / mois';
+          } else if (L.paused) { state.textContent = 'En pause : vos clients ne voient plus la carte. Leurs soldes sont gardés.'; state.classList.add('is-warn'); }
+          else if (L.active) state.textContent = 'En service : ' + LC.summary(card) + '.';
+          else { state.textContent = 'Pas en service pour le moment : vérifiez votre abonnement.'; state.classList.add('is-warn'); }
+          $('ps-loyal-pass').textContent = '';
+          if (card) $('ps-loyal-pass').appendChild(LC.pass(card, { balance: Math.round(LC.goalOf(card) * 0.4), shop: name, paused: L.paused || !on }));
+          $('ps-loyal-edit').hidden = !card;
+          $('ps-loyal-pause-row').hidden = !(card && on);
+          $('ps-loyal-on').setAttribute('aria-checked', String(!L.paused));
+          $('ps-loyal-pause-sub').textContent = L.paused ? 'En pause' : 'Visible sur votre fiche, remplie à chaque visite validée';
+          $('ps-loyal-stats').hidden = !(card && on);
+          if (card && on) loadStats();
+          // Abonnement de l'option
+          const box = $('ps-loyal-sub');
+          box.hidden = !on;
+          if (!on) return;
+          const p = $('ps-loyal-sub-state');
+          p.classList.remove('is-warn');
+          p.textContent = '';
+          const title = document.createElement('b');
+          title.textContent = 'Option Carte de fidélité · ' + LoyaltyAddon.price() + ' HT / mois';
+          let line = '';
+          let manage = false, cancel = false;
+          if (a.mode === 'demo') { line = 'Démonstration : aucun paiement.'; cancel = true; }
+          else if (a.mode === 'manual') line = 'Gérée avec notre équipe : ' + CONFIG.contactEmail + '.';
+          else if (a.status === 'past_due') { line = 'Le dernier paiement a été refusé : mettez à jour votre carte bancaire pour garder la carte de fidélité.'; p.classList.add('is-warn'); manage = true; }
+          else {
+            line = a.cancelAtEnd ? 'Arrêt programmé : en service ' + (a.periodEnd ? 'jusqu\'au ' + fmt(a.periodEnd) : 'jusqu\'à la fin du mois payé') + '.'
+              : 'Active' + (a.periodEnd ? ' · prochain renouvellement le ' + fmt(a.periodEnd) : '') + '. Sans engagement.';
+            manage = true; cancel = true;
+          }
+          p.append(title, line);
+          $('ps-loyal-manage').hidden = !(manage && a.manageUrl);
+          $('ps-loyal-cancel').hidden = !cancel;
+          $('ps-loyal-cancel').textContent = a.cancelAtEnd ? 'Reprendre l\'option' : 'Arrêter l\'option';
         },
       };
     })();
@@ -14984,7 +16177,9 @@
     $('ps-share').addEventListener('click', shareListing);
     $('ps-account').addEventListener('click', () => { close(); openProfileSheet(); });
 
-    return { open, close, isOpen, render, renderVisits, refresh: load, storyStats, promoStats, tab: () => tab };
+    return { open, close, isOpen, render, renderVisits, refresh: load, storyStats, promoStats, tab: () => tab,
+      /** Compte relu (option de fidélité payée, carte enregistrée) : « Ma fiche » et l'accueil redessinés. */
+      redraw: () => { if (isOpen()) { renderFiche(); render(); } } };
   })();
 
   /* ---------- QR code de visite ----------
@@ -15303,6 +16498,17 @@
       $('vp-hint').hidden = true;
       $('vp-finish').hidden = false;
       setTimeout(() => { if (isOpen()) $('vp-finish').focus({ preventScroll: true }); }, 400);
+      // Carte de fidélité : solde relu (tampons tout juste gagnés), affiché sous la validation
+      const sid = shopId;
+      Loyalty.refresh(sid, { fresh: 1 }).then((L) => {
+        const card = L && L.member && LC.normalize(L);
+        if (!card || !isOpen() || shopId !== sid) return;
+        const gifts = L.available || [];
+        $('vp-hint').textContent = gifts.length ? '🎁 Récompense à demander en caisse : ' + gifts[gifts.length - 1].label
+          : '🎟️ ' + (card.unit === 'visit' ? L.balance + ' / ' + LC.goalOf(card) + ' tampons' : plural(L.balance, 'point', 'points'))
+            + (L.next ? ' · encore ' + LC.toGo(card, L.next.remaining) + ' pour : ' + L.next.label : '');
+        $('vp-hint').hidden = false;
+      }).catch(() => {});
       keepAwake(false);
     }
 
@@ -15546,12 +16752,11 @@
           const n = Number(d.visit_number) || 1;
           if (summary) { summary.today = (summary.today || 0) + 1; if (d.promo_title) summary.today_offers = (summary.today_offers || 0) + 1; renderCount(); }
           const L = d.loyalty;
-          const loyal = !L ? '' : L.earned ? '🎉 Carte de fidélité complète : ' + L.reward
-            : Number(L.available) > 0 ? '🎟️ Récompense à remettre : ' + L.reward + ' (' + L.stamps + '/' + L.goal + ' tampons)'
-            : '🎟️ Fidélité : ' + L.stamps + '/' + L.goal + ' tampons';
+          // Récompense à remettre, ou montant de l'addition à saisir (carte à points) : pas de passage automatique au client suivant
+          const hold = !!(L && ((L.available && L.available.length) || L.needs_amount));
           show('ok', d.promo_title ? 'Offre validée' : 'Visite validée', n > 1 ? nth(n) + ' visite de ce client chez vous' : 'Première visite de ce client chez vous', {
-            offer, warn: d.promo_used_today ? '⚠️ Ce client a déjà profité de cette offre aujourd\'hui.' : '', loyal, reward: L && Number(L.available) > 0 ? code : null,
-            wait: d.promo_title || d.promo_used_today || (L && Number(L.available) > 0) ? 9000 : 2600 });
+            offer, warn: d.promo_used_today ? '⚠️ Ce client a déjà profité de cette offre aujourd\'hui.' : '', loyal: L || null, token: code,
+            wait: hold ? 0 : d.promo_title || d.promo_used_today ? 9000 : 2600 });
           setTimeout(loadSummary, 800);
           break;
         }
@@ -15571,20 +16776,83 @@
       warn: '<svg viewBox="0 0 24 24"><path d="M12 6v7.5M12 18v.01"/></svg>',
       bad: '<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>',
     };
-    function show(kind, title, text, { offer = '', warn = '', loyal = '', reward = null, wait = 3000 } = {}) {
-      $('sr-loyal').hidden = !loyal; $('sr-loyal').textContent = loyal;
-      // Récompense de fidélité : remise en caisse, notée (use_loyalty_reward) d'un geste
-      const rb = $('sr-reward');
-      rb.hidden = !reward; rb.disabled = false; rb.textContent = 'Récompense remise au client';
-      rb.onclick = !reward ? null : async () => {
-        rb.disabled = true;
-        clearTimeout(nextTimer); if (bar) { bar.cancel(); bar = null; }
-        const { data: r, error: e } = await sb.rpc('use_loyalty_reward', { p_token: reward });
-        if (e) { rb.disabled = false; toast(cloudError(e)); return; }
-        rb.textContent = r && r.status === 'ok' ? '✓ Récompense notée' : 'Plus de récompense à remettre';
-        $('sr-loyal').textContent = r && r.status === 'ok' ? (Number(r.remaining) ? '🎟️ Encore ' + plural(Number(r.remaining), 'récompense', 'récompenses') + ' à remettre' : '🎟️ Carte de fidélité : c\'est noté') : $('sr-loyal').textContent;
-        nextTimer = setTimeout(next, 2500);
-      };
+    /**
+     * Carte de fidélité du client, sous le résultat du scan : solde gagné, récompenses à remettre (une touche chacune,
+     * use_loyalty_reward), montant de l'addition pour une carte à points (loyalty_add_purchase, une fois par QR code).
+     */
+    function paintLoyal(L, token) {
+      const box = $('sr-loyal');
+      box.hidden = !L;
+      if (!L) return;
+      const card = { unit: L.unit === 'point' ? 'point' : 'visit' };
+      const goal = Number(L.goal) || 0;
+      const bal = Number(L.balance) || 0;
+      const gained = Number(L.gained) || 0;
+      const earned = L.earned || [];
+      if (L.paused) {
+        // Carte en pause ou arrêtée : plus de points, seulement les récompenses déjà gagnées
+        $('sr-loyal-line').textContent = (L.icon || '🎟️') + ' Carte en pause : aucun ' + (card.unit === 'point' ? 'point' : 'tampon') + ' ajouté';
+        $('sr-loyal-sub').hidden = false;
+        const many = (L.available || []).length > 1;
+        $('sr-loyal-sub').textContent = many ? 'Récompenses déjà gagnées : à remettre quand le client les demande.' : 'Récompense déjà gagnée : à remettre quand le client la demande.';
+      } else {
+        let line = (L.icon || '🎟️') + ' ';
+        if (L.limited) line += 'Déjà ' + (card.unit === 'point' ? 'des points' : 'un tampon') + ' aujourd\'hui : pas de nouveau ' + (card.unit === 'point' ? 'point' : 'tampon');
+        else if (gained) line += '+' + LC.units(card, gained) + (Number(L.welcome) ? ' (dont ' + L.welcome + ' de bienvenue)' : '');
+        else line += 'Carte de fidélité';
+        line += ' · ' + (card.unit === 'point' ? plural(bal, 'point', 'points') : bal + ' / ' + goal);
+        $('sr-loyal-line').textContent = line;
+        const sub = $('sr-loyal-sub');
+        const next = L.next;
+        sub.hidden = false;
+        if (earned.length) sub.textContent = '🎉 Récompense gagnée : ' + earned.join(', ');
+        else if (next && next.label) sub.textContent = 'Encore ' + LC.toGo(card, Number(next.remaining) || 0) + ' pour : ' + next.label;
+        else sub.hidden = true;
+      }
+      // Récompenses à remettre
+      const gifts = $('sr-gifts');
+      gifts.textContent = '';
+      (L.available || []).forEach((g) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = '<span aria-hidden="true">🎁</span><span><b></b><small>Toucher une fois remise au client</small></span>';
+        b.querySelector('b').textContent = 'Remettre : ' + g.label;
+        b.addEventListener('click', async () => {
+          b.disabled = true;
+          const { data: r, error: e } = await sb.rpc('use_loyalty_reward', { p_token: token, p_reward_id: g.id });
+          if (e) { b.disabled = false; toast(cloudError(e)); return; }
+          b.classList.add('is-done');
+          b.querySelector('b').textContent = r && r.status === 'ok' ? '✓ Remis : ' + g.label : 'Déjà remise';
+          b.querySelector('small').textContent = r && Number(r.remaining) ? 'Encore ' + plural(Number(r.remaining), 'récompense', 'récompenses') + ' à remettre' : 'C\'est noté sur la carte du client';
+          buzz(30);
+        });
+        gifts.appendChild(b);
+      });
+      // Carte à points selon l'addition : montant saisi juste après le scan
+      const form = $('sr-amount');
+      form.hidden = !L.needs_amount;
+      form.dataset.token = token;
+      $('sr-amount-in').value = '';
+      $('sr-amount-go').disabled = false;
+    }
+    $('sr-amount').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const raw = $('sr-amount-in').value.replace(/\s|€/g, '').replace(',', '.');
+      const euros = Number(raw);
+      if (!raw || !Number.isFinite(euros) || euros <= 0 || euros > 1000) { toast('Indiquez le montant de l\'addition (jusqu\'à 1 000 €).'); $('sr-amount-in').focus(); return; }
+      $('sr-amount-go').disabled = true;
+      const { data, error } = await sb.rpc('loyalty_add_purchase', { p_token: $('sr-amount').dataset.token, p_amount_cents: Math.round(euros * 100) });
+      if (error) { $('sr-amount-go').disabled = false; toast(cloudError(error)); return; }
+      const token = $('sr-amount').dataset.token;
+      paintLoyal({ ...data, needs_amount: false }, token);
+      $('sr-loyal-line').textContent = (data.icon || '🎟️') + ' +' + plural(Number(data.gained) || 0, 'point', 'points') + ' pour ' + formatEuro(euros) + ' · ' + plural(Number(data.balance) || 0, 'point', 'points');
+      buzz(30);
+    });
+    // Saisie en cours : le résultat reste affiché
+    $('sr-amount-in').addEventListener('focus', () => { clearTimeout(nextTimer); if (bar) { bar.cancel(); bar = null; } });
+
+    function show(kind, title, text, { offer = '', warn = '', loyal = null, token = null, wait = 3000 } = {}) {
+      paintLoyal(loyal, token);
       const box = $('scan-result');
       box.dataset.kind = kind;
       $('sr-ico').innerHTML = ICONS[kind];
@@ -15601,6 +16869,7 @@
       Beep.play(kind === 'ok');
       clearTimeout(nextTimer);
       if (bar) bar.cancel();
+      if (!wait) { bar = null; return; }   // récompense ou montant à saisir : « Client suivant » quand c'est fini
       bar = $('sr-bar').animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: wait, easing: 'linear', fill: 'forwards' });
       nextTimer = setTimeout(next, wait);
     }
@@ -16323,11 +17592,65 @@
       body.appendChild(ul);
     }
 
+    /** Mes cartes de fidélité : une carte par restaurant (solde, récompenses à demander), et les e-mails de fidélité. */
+    async function myCards() {
+      open('Mes cartes de fidélité', '', (box) => { box.innerHTML = '<p class="acc-empty">Chargement…</p>'; });
+      const { data, error } = await sb.rpc('my_loyalty_cards');
+      body.textContent = '';
+      if (error) { body.innerHTML = '<p class="acc-empty">Vos cartes n\'ont pas pu être chargées. Réessayez dans un instant.</p>'; return; }
+      const cards = Array.isArray(data) ? data : [];
+      $('acc-sub').textContent = cards.length ? plural(cards.length, 'carte', 'cartes') : 'Remplies à chaque visite validée en caisse';
+      if (!cards.length) {
+        body.innerHTML = '<p class="acc-empty">Aucune carte pour l\'instant. Chez un restaurant qui propose une carte de fidélité (onglet « Fidélité » de sa fiche), chaque visite validée en caisse avec votre QR code la remplit.</p>';
+      } else {
+        const list = document.createElement('div');
+        list.className = 'mycards';
+        cards.forEach((c) => {
+          const card = LC.normalize(c);
+          if (!card) return;
+          const b = document.createElement('button');
+          b.type = 'button';
+          const pass = LC.pass(card, { balance: Number(c.balance) || 0, shop: c.merchant_name, compact: true, paused: !c.active });
+          const gifts = Number(c.available_count) || 0;
+          if (gifts) {
+            const badge = document.createElement('span');
+            badge.className = 'lc-badge';
+            badge.textContent = '🎁 ' + (gifts > 1 ? gifts + ' récompenses à demander' : '1 récompense à demander');
+            pass.appendChild(badge);
+            pass.setAttribute('aria-label', pass.getAttribute('aria-label') + ' ' + badge.textContent.slice(3) + '.');
+          }
+          b.appendChild(pass);
+          b.addEventListener('click', () => { closePanel($('account-sheet')); openLink({ id: c.merchant_id, tab: 'loyalty', source: 'link' }); });
+          list.appendChild(b);
+        });
+        body.appendChild(list);
+      }
+      // Réglage général des e-mails de fidélité (chaque restaurant se règle aussi dans l'onglet « Fidélité » de sa fiche)
+      const me = currentUser();
+      const box = document.createElement('div');
+      box.className = 'lcl-sec mycards-mails';
+      box.innerHTML = '<p class="lg-head">E-mails</p><div class="lg"><div class="lg-row"><span class="lg-k" id="mc-mails-k">E-mails de fidélité<small>Quand une récompense approche ou vous attend</small></span>'
+        + '<button class="switch" type="button" role="switch" id="mc-mails" aria-labelledby="mc-mails-k"><i></i></button></div></div>'
+        + '<p class="lg-foot">Pour un seul restaurant : onglet « Fidélité » de sa fiche.</p>';
+      body.appendChild(box);
+      const sw = $('mc-mails');
+      sw.setAttribute('aria-checked', String(me.loyaltyEmails !== false));
+      sw.addEventListener('click', async () => {
+        const on = sw.getAttribute('aria-checked') !== 'true';
+        sw.setAttribute('aria-checked', String(on));
+        const { error: e } = await sb.from('profiles').update({ loyalty_emails: on }).eq('id', me.id);
+        if (e) { sw.setAttribute('aria-checked', String(!on)); toast(cloudError(e)); return; }
+        me.loyaltyEmails = on;
+        toast(on ? 'E-mails de fidélité activés.' : 'Vous ne recevrez plus d\'e-mails de fidélité.');
+      });
+    }
+
     $('profile-name-edit').addEventListener('click', editName);
     $('profile-email-edit').addEventListener('click', editEmail);
     $('profile-pw-edit').addEventListener('click', editPassword);
     $('profile-my-reviews').addEventListener('click', myReviews);
     $('profile-my-visits').addEventListener('click', myVisits);
+    $('profile-my-cards').addEventListener('click', myCards);
     return {
       renderRows(a) {
         $('profile-fullname').textContent = fullName(a) || 'Non renseigné';
@@ -16337,6 +17660,7 @@
         $('profile-pw-row').hidden = !!a.google;
         $('profile-my-reviews').hidden = a.role === 'pro';
         $('profile-my-visits').hidden = a.role === 'pro';
+        $('profile-my-cards').hidden = a.role === 'pro';
       },
     };
   })();
@@ -16523,6 +17847,11 @@
   const params = new URLSearchParams(location.search);
   // Retour de la page de paiement Whop : confirmation attendue une fois la session rétablie
   const paymentReturn = params.get('paiement') === 'retour';
+  // Retour du paiement de l'option « Carte de fidélité »
+  const loyaltyReturn = params.get('paiement') === 'fidelite';
+  // Lien « Ne plus recevoir ces e-mails » d'un e-mail de fidélité (?emails=stop&t=jeton) : sans connexion
+  const unsubToken = params.get('emails') === 'stop' && /^[0-9a-f-]{36}$/i.test(params.get('t') || '') ? params.get('t') : null;
+  if (params.has('emails')) history.replaceState(null, '', location.pathname + location.hash);
   if (params.has('paiement')) history.replaceState(null, '', location.pathname + location.hash);
   // Retour de l'inscription (application, app/inscription/) : compte tout neuf, déjà connecté → accueil et localisation
   const welcomeBack = params.get('bienvenue') === '1';
@@ -16569,6 +17898,16 @@
     })();
     cloud.loaded = firstLoad;
     cloud.ready = cached ? Promise.resolve() : firstLoad;
+    // Désinscription des e-mails de fidélité (lien de l'e-mail) : le jeton suffit, sans connexion
+    if (unsubToken) {
+      Promise.resolve(sb.rpc('loyalty_unsubscribe', { p_token: unsubToken })).then(({ data, error }) => {
+        const text = error ? 'Désinscription impossible pour le moment. Réessayez dans un instant depuis le lien de l\'e-mail.'
+          : data ? 'C\'est fait : vous ne recevrez plus d\'e-mails de fidélité. Vos cartes restent actives.'
+          : 'Ce lien n\'est plus valable. Gérez vos e-mails dans « Mes cartes de fidélité » (profil).';
+        setTimeout(() => toast(text, { label: 'OK', run: () => {} }), 1800);
+        if (data && cloud.user) cloud.user.loyaltyEmails = false;
+      }).catch(() => {});
+    }
     // Lien « mot de passe oublié » ouvert depuis l'e-mail : choisir un nouveau mot de passe
     sb.auth.onAuthStateChange((event, session) => {
       if (event === 'PASSWORD_RECOVERY') setTimeout(() => showReset(session && session.user && session.user.email, { byLink: true }), 0);
@@ -16600,6 +17939,7 @@
           else routeAfterLogin(user, { boot: true });
         } else routeAfterLogin(user, { boot: true });
         if (paymentReturn && user.role === 'pro') awaitPayment(user);
+        if (loyaltyReturn && user.role === 'pro') LoyaltyAddon.awaitReturn(user);
         if (pendingVisit) setTimeout(() => openVisitLink(pendingVisit, user), 600);
         else if (pendingShortcut) setTimeout(() => openShortcut(pendingShortcut, user), 600);
       } else {

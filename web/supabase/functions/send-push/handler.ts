@@ -45,7 +45,7 @@ export async function ensureKeys(deps: Deps): Promise<VapidKeys> {
 /** Lien ouvert au clic sur l'alerte (relatif au site, résolu par le service worker). */
 export function linkFor(n: PendingNotification): string {
   if (!n.merchant_id) return "./";
-  const tab = n.kind === "story" ? "story" : n.kind === "review" || n.kind === "reply" ? "reviews" : null;
+  const tab = n.kind === "story" ? "story" : n.kind === "review" || n.kind === "reply" ? "reviews" : n.kind === "loyalty" ? "loyalty" : null;
   return "./?r=" + encodeURIComponent(n.merchant_id) + (tab ? "&t=" + tab : "");
 }
 
