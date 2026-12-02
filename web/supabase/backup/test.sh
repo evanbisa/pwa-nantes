@@ -92,6 +92,8 @@ do $$ begin create role restauration_test login bypassrls password 'restauration
 grant set on parameter session_replication_role to restauration_test;
 grant usage on schema auth, private to restauration_test;
 grant select on auth.users to restauration_test;
+-- Comme postgres chez Supabase (propriétaire des fonctions) : les contrôles des tables (ex. private.valid_links) restent utilisables
+grant execute on all functions in schema public, private to restauration_test;
 do $$ declare r record; begin
   for r in select format('alter table %I.%I owner to restauration_test', n.nspname, c.relname) q from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname in ('public', 'private') and c.relkind in ('r', 'p')
