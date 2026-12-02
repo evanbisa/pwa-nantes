@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <!-- Sources autorisées (CSP) : générée par scripts/csp.mjs, à relancer après toute modification d'un script de la page -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-iB5EYR5wdnieOkfYcDfo3Rt3CUJv9/waiAh1mloskWU=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-zUdvbiivQIbw9NgG0iGr3U4Yo1wxrBv2uguzmOTsfYU=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-iB5EYR5wdnieOkfYcDfo3Rt3CUJv9/waiAh1mloskWU=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <!-- Mobile-first : plein écran ; le zoom de la page reste possible (accessibilité : agrandir le texte à deux doigts) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Restaurants, food-trucks, kebabs, pizzas, burgers et douceurs de La Roche-sur-Yon sur une carte, avec les bons plans du moment. Gratuit pour les clients." />
@@ -47,6 +47,16 @@
     (function () {
       // Adresse en http:// : on passe en https (les hébergeurs le font aussi ; ici, au cas où)
       if (location.protocol === 'http:' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) { location.replace('https:' + location.href.slice(5)); return; }
+      // Copie GitHub Pages (evanbisa.github.io) : cet hébergement ne peut pas envoyer les en-têtes de sécurité (ni HSTS,
+      // ni en-tête anti-cadre). On renvoie vers l'adresse officielle, servie avec tous les en-têtes (et qui refuse les
+      // cadres). Le site principal n'est pas concerné (autre hôte) ; l'adresse ci-dessous est remplacée par SITE_URL à
+      // la publication (scripts/seo.mjs), comme le lien « canonical ».
+      var canonicalSite = 'https://flashmiam.fr/';
+      if (/(^|\.)github\.io$/.test(location.hostname)) {
+        var dest = location.pathname.replace(/^\/pwa-nantes(?=\/|$)/, '').replace(/^\//, '');
+        location.replace(canonicalSite + dest + location.search + location.hash);
+        return;
+      }
       // Page affichée dans un cadre d'un autre site (piège au clic) : rien n'est montré. Seul le simulateur de
       // téléphone du site lui-même (/simulateur/, même adresse) peut l'afficher dans un cadre.
       if (window.top !== window.self) {
