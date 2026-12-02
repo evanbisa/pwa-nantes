@@ -1,5 +1,6 @@
 /**
- * Edge Function « whop-billing » (Supabase) : paiement, résiliation et reprise de l'abonnement du restaurateur sur Whop.
+ * Edge Function « whop-billing » (Supabase) : paiement, résiliation et reprise de l'abonnement du restaurateur sur Whop
+ * (formule principale et option « Carte de fidélité », chacune avec sa page de paiement).
  * Appel depuis le site : supabase.functions.invoke("whop-billing", { body: { action, … } })
  * Secrets (tableau de bord Supabase › Edge Functions › Secrets, jamais dans le code) : WHOP_API_KEY.
  * WHOP_API_URL (facultatif) : autre adresse de l'API (bac à sable Whop, copie locale de test).
@@ -52,6 +53,16 @@ const deps: Deps = {
   },
   async saveSubscription(merchantId, patch) {
     const { error } = await admin.from("merchant_subscriptions").update({ ...patch, updated_at: new Date().toISOString() }).eq("merchant_id", merchantId);
+    if (error) throw error;
+  },
+  async getAddon(merchantId, addon) {
+    const { data, error } = await admin.from("merchant_addons").select("mode, status, whop_membership_id, cancel_at_period_end")
+      .eq("merchant_id", merchantId).eq("addon", addon).maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+  async saveAddon(merchantId, addon, patch) {
+    const { error } = await admin.from("merchant_addons").update({ ...patch, updated_at: new Date().toISOString() }).eq("merchant_id", merchantId).eq("addon", addon);
     if (error) throw error;
   },
   whop: (method, path, body) => whopRequest(WHOP_API, WHOP_KEY, method, path, body),

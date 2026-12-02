@@ -622,7 +622,7 @@ delete from signup_attempts;
 
 -- ===== Paiement Whop : formules, interrupteur démonstration / Whop, abonnement tenu par le serveur =====
 set role anon;
-select t.ok((select count(*) = 4 and sum(price_cents) = 2900 + 29000 + 7900 + 79000 from billing_plans), 'formules : 4 tarifs (Essentiel, Premium × mois, année) lisibles par tous');
+select t.ok((select count(*) = 5 and sum(price_cents) = 2900 + 29000 + 7900 + 79000 + 4500 from billing_plans), 'formules : 5 tarifs (Essentiel, Premium × mois, année ; option carte de fidélité au mois) lisibles par tous');
 select t.fails($$select whop_plan_id from billing_plans$$, 'formules : l''identifiant du tarif Whop n''est pas exposé');
 select t.ok((select not whop_live from billing_settings), 'réglages : interrupteur « paiement Whop » lisible (fermé par défaut)');
 select t.fails($$select whop_account_id from billing_settings$$, 'réglages : identifiant du compte Whop non exposé');
@@ -931,7 +931,7 @@ set role authenticated;
 select t.ok((select (r -> 'collected' ->> 'last_7d')::int = 2900 and (r -> 'collected' ->> 'all_time')::int = 31900
                     and (r -> 'collected' ->> 'refunds_this_month')::int >= 7900 and (r ->> 'other_currencies')::int = 1
                     and jsonb_array_length(r -> 'daily') = 30 and jsonb_array_length(r -> 'monthly') = 12
-                    and (r -> 'setup' ->> 'payments')::int = 4 and jsonb_array_length(r -> 'prices') = 4
+                    and (r -> 'setup' ->> 'payments')::int = 4 and jsonb_array_length(r -> 'prices') = 5
              from (select public.team_revenue() r) x), 'revenus : encaissé (remboursements déduits, euros seulement), par jour et par mois, pour l''équipe');
 reset role;
 delete from billing_payments;
@@ -1111,6 +1111,148 @@ select t.fails($$insert into merchant_staff (merchant_id, email) values ('aaaaaa
 reset role;
 set role anon;
 select t.fails($$select * from merchant_staff$$, 'équipiers : illisible pour un visiteur');
+reset role;
+select set_config('request.jwt.claims', '', false);
+
+-- ===== Carte de fidélité v2 : option payante, réglages libres, paliers, points, relances =====
+reset role;
+select set_config('request.jwt.claims', '', false);
+insert into merchant_subscriptions (merchant_id, mode, status, plan, period) values ('aaaaaaaa-0000-0000-0000-000000000005', 'demo', 'active', 'essentiel', 'month')
+  on conflict (merchant_id) do update set status = 'active';
+delete from visits where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005';
+set session_replication_role = replica;   -- fiche de Sam complète (mise en place directe)
+insert into storage.objects (bucket_id, name) values ('documents', 'aaaaaaaa-0000-0000-0000-000000000005/kbis--9--k.pdf'), ('documents', 'aaaaaaaa-0000-0000-0000-000000000005/hygiene--9--h.pdf');
+update merchants set description = 'Burgers du marché, frites maison et sauces du jour.', address = '1 Place Napoléon 85000 La Roche-sur-Yon',
+  lat = 46.6706, lng = -1.4268, photos_urls = '{https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/public/photos/aaaaaaaa-0000-0000-0000-000000000005/a.jpg}',
+  opening_hours = '{"services":[["11:30","14:30"]],"closed_on":[]}', status = 'published', is_open = true, approved_at = now() where id = 'aaaaaaaa-0000-0000-0000-000000000005';
+set session_replication_role = origin;
+select set_config('test.card', '{"name":"Club Burger","unit":"visit","rewards":[{"at":3,"label":"Une boisson offerte"},{"at":5,"label":"Un menu offert"}],"welcome":1,"color":"tomato","icon":"🍔","terms":"Hors boissons alcoolisées","mail":{"near":[1],"delay":0,"reward":true,"back_days":30,"note":"À bientôt !"}}', false);
+
+-- Sam (restaurateur)
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.fails($$update merchants set loyalty_card = '{"name":"X","unit":"visit","rewards":[{"at":5,"label":"Menu"}]}' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'fidélité : carte refusée (nom ou récompense trop courts)');
+select t.fails($$update merchants set loyalty_card = '{"name":"Club","unit":"visit","rewards":[{"at":5,"label":"Un menu"},{"at":3,"label":"Une boisson"}]}' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'fidélité : paliers dans le désordre refusés');
+select t.fails($$update merchants set loyalty_card = '{"name":"Club","unit":"visit","rewards":[{"at":5,"label":"Un menu"}],"pirate":1}' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'fidélité : réglage inconnu refusé');
+select t.fails($$update merchants set loyalty_card = '{"name":"Club","unit":"visit","rewards":[{"at":5,"label":"Un menu"}],"icon":"<b>"}' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'fidélité : icône hors liste refusée');
+select t.fails($$update merchants set loyalty_card = '{"name":"Club","unit":"visit","rewards":[{"at":5,"label":"Un menu"}],"mail":{"near":[5]}}' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'fidélité : relance « plus que 5 » refusée sur une carte de 5 visites');
+select t.fails($$update merchants set loyalty_card = '{"name":"Club","unit":"visit","rewards":[{"at":51,"label":"Un menu"}]}' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'fidélité : plus de 50 tampons refusé');
+select t.fails($$update merchants set loyalty_card = '{"name":"Club","unit":"point","per_visit":0,"per_euro":0,"rewards":[{"at":100,"label":"Un menu"}]}' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'fidélité : carte à points qui ne donne aucun point refusée');
+select t.ok(t.affected(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.card'))) = 1, 'fidélité : le restaurateur règle sa carte (paliers, bienvenue, relances)');
+select t.ok((select not loyalty_active from merchants where id = 'aaaaaaaa-0000-0000-0000-000000000005'), 'fidélité : carte pas en service sans l''option payante');
+select t.fails($$update merchants set loyalty_active = true where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'fidélité : le restaurateur ne peut pas mettre sa carte en service lui-même');
+select t.fails($$insert into merchant_addons (merchant_id, addon, mode) values ('aaaaaaaa-0000-0000-0000-000000000005', 'loyalty', 'whop')$$, 'option : impossible de se déclarer payé sur Whop');
+select t.fails($$insert into merchant_addons (merchant_id, addon) values ('aaaaaaaa-0000-0000-0000-000000000002', 'loyalty')$$, 'option : impossible de l''activer sur la fiche d''un autre');
+select t.ok(t.affected($$insert into merchant_addons (merchant_id, addon) values ('aaaaaaaa-0000-0000-0000-000000000005', 'loyalty')$$) = 1, 'option : activée en démonstration (paiement Whop fermé)');
+select t.ok((select loyalty_active from merchants where id = 'aaaaaaaa-0000-0000-0000-000000000005'), 'fidélité : carte en service dès l''option activée');
+select t.fails($$select * from loyalty_mails$$, 'fidélité : le restaurateur ne lit pas la file des relances');
+reset role;
+set role anon;
+select t.ok((select loyalty_active and loyalty_card ->> 'name' = 'Club Burger' from merchants where id = 'aaaaaaaa-0000-0000-0000-000000000005'), 'fidélité : règles de la carte visibles par tous sur la fiche');
+select t.fails($$select * from merchant_addons$$, 'option : illisible pour un visiteur');
+select t.fails($$select public.my_loyalty('aaaaaaaa-0000-0000-0000-000000000005')$$, 'fidélité : visiteur sans compte, pas de carte personnelle');
+reset role;
+
+-- Léa (cliente) : carte vide, puis visites validées par Sam
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select (x ->> 'member')::boolean = false and (x ->> 'balance')::int = 0 and (x -> 'next' ->> 'at')::int = 3 and x ->> 'name' = 'Club Burger'
+  from (select public.my_loyalty('aaaaaaaa-0000-0000-0000-000000000005') x) q), 'fidélité : la cliente voit la carte, vide, et le premier palier');
+select t.fails($$insert into loyalty_members (merchant_id, user_id, balance) values ('aaaaaaaa-0000-0000-0000-000000000005', '33333333-3333-3333-3333-333333333333', 99)$$, 'fidélité : la cliente ne peut pas s''ajouter des tampons');
+select t.fails($$select public.claim_loyalty_mails()$$, 'fidélité : la file des relances est réservée au serveur');
+select t.fails($$select public.my_loyalty_stats()$$, 'fidélité : statistiques réservées aux restaurateurs');
+select set_config('test.lt1', (select token from public.issue_visit_pass('aaaaaaaa-0000-0000-0000-000000000005')), false);
+reset role;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select set_config('test.r', (public.redeem_visit_pass(current_setting('test.lt1')) -> 'loyalty')::text, false);
+select t.ok((select (x ->> 'balance')::int = 2 and (x ->> 'welcome')::int = 1 and (x -> 'next' ->> 'remaining')::int = 1 and jsonb_array_length(x -> 'earned') = 0
+  from (select current_setting('test.r')::jsonb x) q), '1re visite : 1 tampon + 1 de bienvenue, plus qu''1 avant la boisson');
+reset role;
+select t.ok((select count(*) = 1 from loyalty_mails where kind = 'near' and remaining = 1 and status = 'pending'), 'relance « plus qu''1 visite » mise en file');
+update visits set visited_at = visited_at - interval '1 day' where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005';
+update loyalty_members set last_visit_at = last_visit_at - interval '1 day' where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005';
+
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false);
+set role authenticated;
+select set_config('test.lt2', (select token from public.issue_visit_pass('aaaaaaaa-0000-0000-0000-000000000005')), false);
+reset role;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select set_config('test.r', (public.redeem_visit_pass(current_setting('test.lt2')) -> 'loyalty')::text, false);
+select t.ok((select (x ->> 'balance')::int = 3 and x -> 'earned' = '["Une boisson offerte"]' and jsonb_array_length(x -> 'available') = 1 and (x -> 'next' ->> 'at')::int = 5
+  from (select current_setting('test.r')::jsonb x) q), '2e visite : palier 1 atteint (boisson offerte), prochain palier à 5');
+reset role;
+select t.ok((select count(*) = 1 from loyalty_mails where kind = 'reward' and status = 'pending') and (select count(*) = 1 from loyalty_mails where kind = 'near' and status = 'skipped'),
+  'relance « récompense gagnée » en file ; « plus qu''1 » annulée (la cliente est revenue)');
+select t.ok((select visits = 2 and balance = 3 and rewards_earned = 1 from loyalty_members where user_id = '33333333-3333-3333-3333-333333333333'), 'compteur de la cliente tenu par la base');
+
+-- Récompense remise en caisse ; une visite par jour au plus
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select x ->> 'status' = 'ok' and x ->> 'label' = 'Une boisson offerte' and (x ->> 'remaining')::int = 0
+  from (select public.use_loyalty_reward(current_setting('test.lt2')) x) q), 'récompense remise en caisse et notée');
+select t.ok((public.use_loyalty_reward(current_setting('test.lt2')) ->> 'status') = 'none', 'récompense : pas deux fois');
+update merchants set loyalty_card = loyalty_card || '{"daily_limit":true}' where id = 'aaaaaaaa-0000-0000-0000-000000000005';
+reset role;
+update visits set visited_at = visited_at - interval '1 hour' where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005';
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false);
+set role authenticated;
+select set_config('test.lt3', (select token from public.issue_visit_pass('aaaaaaaa-0000-0000-0000-000000000005')), false);
+reset role;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select (x ->> 'limited')::boolean and (x ->> 'balance')::int = 3 from (select public.redeem_visit_pass(current_setting('test.lt3')) -> 'loyalty' x) q),
+  '« 1 tampon par jour » : 2e passage du jour validé, sans tampon');
+select t.ok((select (x ->> 'members')::int = 1 and (x ->> 'rewards_used')::int = 1 and (x ->> 'rewards_earned')::int = 1 from (select public.my_loyalty_stats() x) q),
+  'statistiques du restaurateur : totaux seulement');
+select t.ok((select count(*) = 0 from loyalty_members), 'le restaurateur ne voit pas la carte de ses clients une par une');
+-- Passage aux points (2 points par euro) : compteurs remis à zéro, montant saisi en caisse une seule fois
+update merchants set loyalty_card = '{"name":"Club Burger","unit":"point","per_visit":0,"per_euro":2,"rewards":[{"at":100,"label":"Un dessert"},{"at":200,"label":"Un menu offert"}]}'
+  where id = 'aaaaaaaa-0000-0000-0000-000000000005';
+select t.ok((select (public.loyalty_add_purchase(current_setting('test.lt3'), 2550) ->> 'balance')::int = 51), 'points : 25,50 € × 2 points = 51 points (compteur reparti de zéro)');
+select t.fails($$select public.loyalty_add_purchase(current_setting('test.lt3'), 1000)$$, 'points : montant d''un passage enregistré une seule fois');
+select t.fails($$select public.loyalty_add_purchase(current_setting('test.lt3'), 200000)$$, 'points : montant au-delà de 1 000 € refusé');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false);
+set role authenticated;
+select t.fails($$select public.loyalty_add_purchase(current_setting('test.lt3'), 5000)$$, 'points : la cliente ne peut pas déclarer un achat');
+select t.ok((select (x ->> 'balance')::int = 51 and x ->> 'unit' = 'point' and jsonb_array_length(x -> 'history') >= 3
+  from (select public.my_loyalty('aaaaaaaa-0000-0000-0000-000000000005') x) q), 'la cliente voit ses points et son historique');
+select t.ok((select jsonb_array_length(x) = 1 and x -> 0 ->> 'merchant_name' = 'Chez Sam' from (select public.my_loyalty_cards() x) q), '« Mes cartes de fidélité » : la carte de la cliente');
+select t.ok(public.set_loyalty_mails('aaaaaaaa-0000-0000-0000-000000000005', false) = false, 'la cliente refuse les relances de ce restaurant');
+select set_config('test.unsub', (select email_token::text from profiles where id = '33333333-3333-3333-3333-333333333333'), false);
+select t.ok((select count(*) = 0 from loyalty_rewards where user_id <> '33333333-3333-3333-3333-333333333333'), 'récompenses : la cliente ne voit que les siennes');
+reset role;
+
+-- Envoi des relances : notification dans l'appli, e-mail seulement si accepté ; lien de désinscription
+insert into loyalty_mails (merchant_id, user_id, kind, remaining, reward, created_at) values
+  ('aaaaaaaa-0000-0000-0000-000000000005', '33333333-3333-3333-3333-333333333333', 'back', 49, 'Un dessert', now() + interval '1 second');
+set role service_role;
+select t.ok(jsonb_array_length(public.claim_loyalty_mails(50, false)) = 0, 'relances : rien en e-mail quand le client les a refusées pour ce restaurant');
+reset role;
+select t.ok((select count(*) >= 1 from notifications where kind = 'loyalty' and user_id = '33333333-3333-3333-3333-333333333333'), 'relances : notification dans l''appli quand même');
+update loyalty_members set mails = true where user_id = '33333333-3333-3333-3333-333333333333';
+insert into loyalty_mails (merchant_id, user_id, kind, remaining, reward, created_at) values
+  ('aaaaaaaa-0000-0000-0000-000000000005', '33333333-3333-3333-3333-333333333333', 'back', 49, 'Un dessert', now() + interval '1 second');
+set role service_role;
+select set_config('test.claim', public.claim_loyalty_mails(50, false)::text, false);
+select t.ok((select jsonb_array_length(x) = 1 and x -> 0 ->> 'email' = 'lea@etu.fr' and x -> 0 ->> 'unsubscribe' = current_setting('test.unsub')
+  from (select current_setting('test.claim')::jsonb x) q), 'relances : e-mail prêt (adresse, carte, lien de désinscription)');
+select public.finish_loyalty_mail((current_setting('test.claim')::jsonb -> 0 ->> 'id')::uuid, true);
+reset role;
+select t.ok((select status = 'sent' and note is null from loyalty_mails where id = (current_setting('test.claim')::jsonb -> 0 ->> 'id')::uuid), 'relances : marquée envoyée');
+set role anon;
+select t.ok(public.loyalty_unsubscribe(current_setting('test.unsub')::uuid), 'lien « Ne plus recevoir ces e-mails » : sans connexion');
+select t.ok(not public.loyalty_unsubscribe(gen_random_uuid()), 'lien de désinscription : jeton inconnu sans effet');
+reset role;
+select t.ok((select not loyalty_emails from profiles where id = '33333333-3333-3333-3333-333333333333'), 'désinscription enregistrée');
+
+-- Option arrêtée : la carte n'est plus en service
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.ok(t.affected($$delete from merchant_addons where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005'$$) = 1, 'option de démonstration arrêtée par le restaurateur');
+select t.ok((select not loyalty_active from merchants where id = 'aaaaaaaa-0000-0000-0000-000000000005'), 'fidélité : carte arrêtée avec l''option');
 reset role;
 select set_config('request.jwt.claims', '', false);
 

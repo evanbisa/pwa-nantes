@@ -4,8 +4,8 @@ import { WhopError } from "../_shared/whop.ts";
 import { handle, type Deps, type Subscription } from "./handler.ts";
 
 const MERCHANT = "aaaaaaaa-0000-0000-0000-000000000001";
-function fakeDeps(over: Partial<Deps> = {}, sub: Subscription | null = null) {
-  const calls = { whop: [] as { method: string; path: string; body?: unknown }[], saved: [] as unknown[] };
+function fakeDeps(over: Partial<Deps> = {}, sub: Subscription | null = null, addon: Subscription | null = null) {
+  const calls = { whop: [] as { method: string; path: string; body?: unknown }[], saved: [] as unknown[], addons: [] as unknown[] };
   const deps: Deps = {
     getUserId: (t) => Promise.resolve(t === "jeton-valide" ? "user-1" : null),
     getMerchant: () => Promise.resolve({ id: MERCHANT, verified: true, honor: true }),
@@ -13,12 +13,14 @@ function fakeDeps(over: Partial<Deps> = {}, sub: Subscription | null = null) {
     whopPlanId: (tier, period) => Promise.resolve(`plan_${tier}${period}1234`),
     getSubscription: () => Promise.resolve(sub),
     saveSubscription: (_m, p) => { calls.saved.push(p); return Promise.resolve(); },
+    getAddon: () => Promise.resolve(addon),
+    saveAddon: (_m, _a, p) => { calls.addons.push(p); return Promise.resolve(); },
     whop: <T>(method: "GET" | "POST" | "PATCH", path: string, body?: unknown) => {
       calls.whop.push({ method, path, body });
       if (path === "checkout_configurations") return Promise.resolve({ id: "ch_1", purchase_url: "https://whop.com/checkout/ch_1" } as T);
       const b = body as { cancel_at_period_end: boolean };
       return Promise.resolve({
-        id: "mem_Abc12345", status: b.cancel_at_period_end ? "canceling" : "active", plan_id: "plan_x", cancel_at_period_end: b.cancel_at_period_end,
+        id: path.split("/")[1], status: b.cancel_at_period_end ? "canceling" : "active", plan_id: "plan_x", cancel_at_period_end: b.cancel_at_period_end,
         current_period_end: "2026-11-26T10:00:00Z", manage_url: null, metadata: {},
       } as T);
     },
@@ -96,4 +98,27 @@ Deno.test("demande illisible, action inconnue, mauvaise méthode", async () => {
   assertEquals((await call({ action: "refund" }, deps)).status, 400);
   assertEquals((await handle(new Request("https://x/", { method: "GET" }), deps)).status, 405);
   assertEquals((await handle(new Request("https://x/", { method: "OPTIONS", headers: { Origin: "https://evil.example" } }), deps)).headers.get("Access-Control-Allow-Origin"), null);
+});
+
+const LOYALTY_CHECKOUT = { action: "checkout", plan: "fidelite", period: "month", return_url: "https://flashmiam.fr/?paiement=fidelite" };
+Deno.test("option carte de fidélité : sa propre page de paiement Whop (son tarif), seulement avec un abonnement en cours", async () => {
+  const { deps, calls } = fakeDeps({}, ACTIVE);
+  const { status, body } = await call(LOYALTY_CHECKOUT, deps);
+  assertEquals([status, body], [200, { url: "https://whop.com/checkout/ch_1" }]);
+  assertEquals((calls.whop[0].body as { plan_id: string }).plan_id, "plan_fidelitemonth1234");
+  assertEquals((await call(LOYALTY_CHECKOUT, fakeDeps().deps)).body.error, "no_subscription");
+  assertEquals((await call(LOYALTY_CHECKOUT, fakeDeps({}, { ...ACTIVE, status: "canceled" }).deps)).body.error, "no_subscription");
+  assertEquals((await call({ ...LOYALTY_CHECKOUT, period: "year" }, deps)).status, 400);
+  // Abonnement principal en démonstration : l'option peut être payée
+  assertEquals((await call(LOYALTY_CHECKOUT, fakeDeps({}, { mode: "demo", status: "active", whop_membership_id: null, cancel_at_period_end: false }).deps)).status, 200);
+});
+Deno.test("option carte de fidélité : déjà payée → refus ; résiliation et reprise de l'option seule", async () => {
+  const LOYAL = { ...ACTIVE, whop_membership_id: "mem_Fidel12345" };
+  assertEquals((await call(LOYALTY_CHECKOUT, fakeDeps({}, ACTIVE, LOYAL).deps)).body.error, "already");
+  const { deps, calls } = fakeDeps({}, ACTIVE, LOYAL);
+  assertEquals((await call({ action: "cancel", addon: "loyalty" }, deps)).status, 200);
+  assertEquals(calls.whop, [{ method: "PATCH", path: "memberships/mem_Fidel12345", body: { cancel_at_period_end: true } }]);
+  assertEquals([calls.addons.length, calls.saved.length], [1, 0]);
+  assertEquals((await call({ action: "cancel", addon: "loyalty" }, fakeDeps({}, ACTIVE).deps)).status, 404);
+  assertEquals((await call({ action: "cancel", addon: "cadeau" }, fakeDeps({}, ACTIVE, LOYAL).deps)).status, 400);
 });

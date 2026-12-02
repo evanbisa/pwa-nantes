@@ -64,6 +64,21 @@ const deps: Deps = {
       .upsert({ merchant_id: merchantId, ...row, updated_at: new Date().toISOString() }, { onConflict: "merchant_id" });
     if (error) throw error;
   },
+  async addonOf(merchantId, addon) {
+    const { data, error } = await admin.from("merchant_addons").select(SUB_COLUMNS).eq("merchant_id", merchantId).eq("addon", addon).maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+  async addonByMembership(membershipId) {
+    const { data, error } = await admin.from("merchant_addons").select(SUB_COLUMNS).eq("whop_membership_id", membershipId).maybeSingle();
+    if (error) throw error;
+    return data;
+  },
+  async saveAddon(merchantId, addon, row) {
+    const { error } = await admin.from("merchant_addons")
+      .upsert({ merchant_id: merchantId, addon, ...row, updated_at: new Date().toISOString() }, { onConflict: "merchant_id,addon" });
+    if (error) throw error;
+  },
   getPayment: (id) => whopRequest<WhopPayment>(WHOP_API, WHOP_KEY, "GET", `payments/${encodeURIComponent(id)}`),
   async savePayment(row) {
     const { error } = await admin.from("billing_payments").upsert({ ...row, updated_at: new Date().toISOString() }, { onConflict: "id" });

@@ -17,9 +17,9 @@ const PAYMENT: WhopPayment = {
   billing_reason: "subscription_create", membership: { id: "mem_Abc12345" }, plan: { id: "plan_PremYear1234" },
 };
 
-function fakeDeps(over: Partial<Deps> = {}, { membership = MEMBERSHIP, subs = [] as StoredSubscription[], payment = PAYMENT } = {}) {
+function fakeDeps(over: Partial<Deps> = {}, { membership = MEMBERSHIP, subs = [] as StoredSubscription[], payment = PAYMENT, addons = [] as StoredSubscription[] } = {}) {
   const calls = { saved: [] as { merchantId: string; row: Record<string, unknown> }[], remembered: [] as string[], fetched: [] as string[],
-    payments: [] as Record<string, unknown>[] };
+    payments: [] as Record<string, unknown>[], addons: [] as { merchantId: string; addon: string; row: Record<string, unknown> }[] };
   const seen = new Set<string>();
   const deps: Deps = {
     secret: SECRET,
@@ -27,13 +27,20 @@ function fakeDeps(over: Partial<Deps> = {}, { membership = MEMBERSHIP, subs = []
     seen: (id) => Promise.resolve(seen.has(id)),
     remember: (id, type) => { seen.add(id); calls.remembered.push(`${id}:${type}`); return Promise.resolve(); },
     getMembership: (id) => { calls.fetched.push(id); return Promise.resolve(membership); },
-    planFor: (p) => Promise.resolve(p === "plan_PremYear1234" ? { tier: "premium", period: "year" } : null),
+    planFor: (p) => Promise.resolve(p === "plan_PremYear1234" ? { tier: "premium", period: "year" } : p === "plan_Fidel1234" ? { tier: "fidelite", period: "month" } : null),
     merchantExists: (id) => Promise.resolve(id === MERCHANT || id === OTHER),
     subscriptionOf: (m) => Promise.resolve(subs.find((s) => s.merchant_id === m) ?? null),
     subscriptionByMembership: (id) => Promise.resolve(subs.find((s) => s.whop_membership_id === id) ?? null),
     save: (merchantId, row) => {
       calls.saved.push({ merchantId, row: { ...row } });
       if (!subs.some((s) => s.whop_membership_id === row.whop_membership_id)) subs.push({ merchant_id: merchantId, mode: "whop", status: row.status, whop_membership_id: row.whop_membership_id });
+      return Promise.resolve();
+    },
+    addonOf: (m, a) => Promise.resolve(addons.find((s) => s.merchant_id === m && a === "loyalty") ?? null),
+    addonByMembership: (id) => Promise.resolve(addons.find((s) => s.whop_membership_id === id) ?? null),
+    saveAddon: (merchantId, addon, row) => {
+      calls.addons.push({ merchantId, addon, row: { ...row } });
+      if (!addons.some((s) => s.whop_membership_id === row.whop_membership_id)) addons.push({ merchant_id: merchantId, mode: "whop", status: row.status, whop_membership_id: row.whop_membership_id });
       return Promise.resolve();
     },
     getPayment: (id) => { calls.fetched.push(id); return Promise.resolve(payment); },
@@ -168,4 +175,27 @@ Deno.test("lecture d'un paiement Whop : montants, dates et identifiants vérifi�
   assertEquals(paymentRow({ ...PAYMENT, id: "pay_'; drop" }), null);
   assertEquals(paymentRow({ ...PAYMENT, refunded_amount: 9999 })?.refunded_cents, 79000);
   assertEquals(paymentRow({ ...PAYMENT, membership: { id: "pirate" } })?.membership_id, null);
+});
+
+const LOYALTY: WhopMembership = { ...MEMBERSHIP, id: "mem_Fidel12345", plan_id: "plan_Fidel1234", current_period_end: "2026-11-26T12:00:00Z" };
+Deno.test("option carte de fidélité : abonnement à part, enregistré comme option (l'abonnement principal n'est pas touché)", async () => {
+  const { deps, calls } = fakeDeps({}, { membership: LOYALTY, subs: [{ merchant_id: MERCHANT, mode: "whop", status: "active", whop_membership_id: "mem_Abc12345" }] });
+  const { status, body } = await notify(deps, { type: "membership.activated", data: { id: "mem_Fidel12345" } });
+  assertEquals([status, body], [200, { updated: true, status: "active", addon: "loyalty" }]);
+  assertEquals(calls.saved.length, 0);
+  assertEquals(calls.addons.length, 1);
+  assertEquals([calls.addons[0].merchantId, calls.addons[0].addon, calls.addons[0].row.period, calls.addons[0].row.whop_membership_id], [MERCHANT, "loyalty", "month", "mem_Fidel12345"]);
+});
+Deno.test("option carte de fidélité : fin de l'option → option arrêtée ; un ancien abonnement d'option ne coupe pas le nouveau", async () => {
+  const ended = fakeDeps({}, { membership: { ...LOYALTY, status: "expired" }, addons: [{ merchant_id: MERCHANT, mode: "whop", status: "active", whop_membership_id: "mem_Fidel12345" }] });
+  assertEquals((await notify(ended.deps, { type: "membership.deactivated", data: { id: "mem_Fidel12345" } })).body.status, "canceled");
+  const old = fakeDeps({}, { membership: { ...LOYALTY, id: "mem_Old123456", status: "expired" }, addons: [{ merchant_id: MERCHANT, mode: "whop", status: "active", whop_membership_id: "mem_Fidel12345" }] });
+  assertEquals((await notify(old.deps, { type: "membership.deactivated", data: { id: "mem_Old123456" } })).body, { ignored: "superseded" });
+  assertEquals(old.calls.addons.length, 0);
+});
+Deno.test("option carte de fidélité : paiement enregistré pour les revenus, avec le restaurant", async () => {
+  const pay: WhopPayment = { ...PAYMENT, id: "pay_Fid12345", total: 45, membership: { id: "mem_Fidel12345" }, plan: { id: "plan_Fidel1234" } };
+  const { deps, calls } = fakeDeps({}, { payment: pay, addons: [{ merchant_id: MERCHANT, mode: "whop", status: "active", whop_membership_id: "mem_Fidel12345" }] });
+  await notify(deps, { type: "payment.succeeded", data: { id: "pay_Fid12345" } });
+  assertEquals([calls.payments[0].merchant_id, calls.payments[0].plan, calls.payments[0].amount_cents], [MERCHANT, "fidelite", 4500]);
 });

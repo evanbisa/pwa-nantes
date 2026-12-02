@@ -25,6 +25,10 @@ export interface Deps {
   subscriptionOf(merchantId: string): Promise<StoredSubscription | null>;
   subscriptionByMembership(membershipId: string): Promise<StoredSubscription | null>;
   save(merchantId: string, row: SubscriptionPatch & { plan: string; period: string }): Promise<void>;
+  /** Options payantes (carte de fidélité) : même suivi, dans merchant_addons. */
+  addonOf(merchantId: string, addon: string): Promise<StoredSubscription | null>;
+  addonByMembership(membershipId: string): Promise<StoredSubscription | null>;
+  saveAddon(merchantId: string, addon: string, row: SubscriptionPatch & { period: string }): Promise<void>;
   getPayment(id: string): Promise<WhopPayment>;
   /** Enregistre (ou met à jour, ex. remboursement) un paiement dans billing_payments. */
   savePayment(row: Omit<PaymentRow, "whop_plan_id"> & { merchant_id: string | null; plan: string | null; period: string | null }): Promise<void>;
@@ -35,6 +39,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const MEMBERSHIP = /^mem_[A-Za-z0-9]{4,60}$/;
 const PAYMENT = /^pay_[A-Za-z0-9]{4,60}$/;
 const MAX_BODY = 256 * 1024;
+/** Formule Whop → option payante (les autres formules sont l'abonnement principal). */
+const ADDON_BY_TIER: Record<string, string> = { fidelite: "loyalty" };
 
 /** Abonnement concerné par la notification : l'objet lui-même (membership.*) ou celui d'un paiement / d'une facture. */
 function membershipIdOf(type: string, data: Record<string, unknown>): string | null {
@@ -109,7 +115,9 @@ async function recordPayment(paymentId: string, deps: Deps): Promise<string> {
   }
   const row = payment.id === paymentId ? paymentRow(payment) : null;
   if (!row) return "not_paid";
-  const sub = row.membership_id ? await deps.subscriptionByMembership(row.membership_id) : null;
+  const sub = row.membership_id
+    ? await deps.subscriptionByMembership(row.membership_id) ?? await deps.addonByMembership(row.membership_id)
+    : null;
   const plan = row.whop_plan_id ? await deps.planFor(row.whop_plan_id) : null;
   const { whop_plan_id: _plan, ...rest } = row;
   await deps.savePayment({ ...rest, merchant_id: sub?.merchant_id ?? null, plan: plan?.tier ?? null, period: plan?.period ?? null });
@@ -126,6 +134,10 @@ async function sync(membershipId: string, deps: Deps): Promise<Record<string, un
     console.warn("whop-webhook : tarif Whop inconnu", m.plan_id);
     return { ignored: "plan" };
   }
+
+  // Option payante (carte de fidélité) : abonnement à part, mêmes règles
+  const addon = ADDON_BY_TIER[plan.tier];
+  if (addon) return syncAddon(addon, m, patch, plan.period, deps);
 
   // Restaurateur : celui déjà relié à cet abonnement, sinon celui indiqué au moment du paiement (métadonnées)
   const linked = await deps.subscriptionByMembership(membershipId);
@@ -146,4 +158,22 @@ async function sync(membershipId: string, deps: Deps): Promise<Record<string, un
 
   await deps.save(merchantId, { ...patch, plan: plan.tier, period: plan.period });
   return { updated: true, status: patch.status };
+}
+
+/** Option payante : relie l'abonnement Whop de l'option au restaurateur et l'enregistre (merchant_addons). */
+async function syncAddon(addon: string, m: WhopMembership, patch: SubscriptionPatch, period: string, deps: Deps): Promise<Record<string, unknown>> {
+  const linked = await deps.addonByMembership(m.id);
+  const fromMeta = m.metadata && typeof m.metadata.merchant_id === "string" && UUID.test(m.metadata.merchant_id) ? m.metadata.merchant_id : null;
+  const merchantId = linked?.merchant_id ?? fromMeta;
+  if (!merchantId || !(await deps.merchantExists(merchantId))) {
+    console.warn("whop-webhook : option sans restaurateur FlashMiam", m.id);
+    return { ignored: "merchant" };
+  }
+  const current = linked ?? await deps.addonOf(merchantId, addon);
+  if (current && current.mode === "whop" && current.whop_membership_id && current.whop_membership_id !== m.id
+      && current.status !== "canceled" && patch.status === "canceled") {
+    return { ignored: "superseded" };
+  }
+  await deps.saveAddon(merchantId, addon, { ...patch, period });
+  return { updated: true, status: patch.status, addon };
 }
