@@ -22,7 +22,9 @@ insert into auth.users (id, email, encrypted_password, raw_user_meta_data) value
   ('33333333-3333-3333-3333-333333333333', 'lea@etu.fr',     '$2a$10$hash', '{"role":"admin","first_name":"Léa"}');
 select t.ok((select role = 'merchant' and phone = '06 12 34 56 78' from profiles where id = '11111111-1111-1111-1111-111111111111'), 'inscription : profil restaurateur créé automatiquement');
 select t.ok((select role = 'student' from profiles where id = '33333333-3333-3333-3333-333333333333'), 'inscription : rôle inconnu (« admin ») → étudiant');
-select t.ok(not exists (select 1 from information_schema.columns where table_schema = 'public' and column_name in ('email', 'password', 'encrypted_password')), 'aucune table publique ne contient d''e-mail ni de mot de passe');
+-- Seule exception : l'adresse d'invitation d'un équipier (merchant_staff), lisible par son restaurateur seul (voir plus bas)
+select t.ok(not exists (select 1 from information_schema.columns where table_schema = 'public' and column_name in ('email', 'password', 'encrypted_password')
+  and (table_name, column_name) <> ('merchant_staff', 'email')), 'aucune table publique ne contient d''e-mail ni de mot de passe');
 insert into auth.users (id, email, raw_user_meta_data) values ('44444444-4444-4444-4444-444444444444', 'camille@gmail.com', '{"full_name":"Camille Martin","role":"merchant_no"}');
 select t.ok((select role = 'student' and first_name = 'Camille' from profiles where id = '44444444-4444-4444-4444-444444444444'), 'compte Google : profil étudiant, prénom repris de Google');
 delete from auth.users where id = '44444444-4444-4444-4444-444444444444';
@@ -1094,6 +1096,23 @@ select t.ok(current_setting('test.mdp1') ~ '^[0-9a-f]{64}$' and private.rotate_b
   and (select rolpassword like 'SCRAM-SHA-256$%' from pg_authid where rolname = 'flashmiam_sauvegarde'),
   'mot de passe de la sauvegarde : 64 caractères tirés au hasard, différent à chaque fois, conservé haché (SCRAM)');
 select set_config('test.mdp1', '', false);
+
+-- Équipiers : l'adresse invitée n'est lisible que par le restaurateur qui l'a saisie (et la personne invitée)
+reset role;
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', false);
+set role authenticated;
+insert into merchant_staff (merchant_id, email) values ('aaaaaaaa-0000-0000-0000-000000000002', 'equipier@exemple.fr');
+select t.ok((select count(*) = 1 from merchant_staff where email = 'equipier@exemple.fr'), 'équipiers : le restaurateur voit l''adresse qu''il a invitée');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select count(*) = 0 from merchant_staff), 'équipiers : un autre restaurateur ne voit aucune adresse invitée');
+select t.fails($$insert into merchant_staff (merchant_id, email) values ('aaaaaaaa-0000-0000-0000-000000000002', 'intrus@exemple.fr')$$, 'équipiers : impossible d''inviter dans le restaurant d''un autre');
+reset role;
+set role anon;
+select t.fails($$select * from merchant_staff$$, 'équipiers : illisible pour un visiteur');
+reset role;
+select set_config('request.jwt.claims', '', false);
 
 \set QUIET off
 select (case when ok then '  ✔ ' else '  ✘ ' end) || label as resultat from t.results order by n;
