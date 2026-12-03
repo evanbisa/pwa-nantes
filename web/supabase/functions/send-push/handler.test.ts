@@ -149,4 +149,29 @@ Deno.test("lien de l'alerte : fiche, story, avis ou fidélité", () => {
   assertEquals(linkFor(n("reply")), "./?r=" + M + "&t=reviews");
   assertEquals(linkFor(n("loyalty")), "./?r=" + M + "&t=loyalty");
   assertEquals(linkFor(n("promo", null)), "./");
+  // Message d'un restaurateur : la page choisie par le restaurateur (onglet inconnu ignoré)
+  assertEquals(linkFor({ ...n("message"), tab: "offers" }), "./?r=" + M + "&t=offers");
+  assertEquals(linkFor({ ...n("message"), tab: "menu" }), "./?r=" + M + "&t=menu");
+  assertEquals(linkFor({ ...n("message"), tab: null }), "./?r=" + M);
+  assertEquals(linkFor({ ...n("message"), tab: "javascript:alert(1)" }), "./?r=" + M);
+});
+
+Deno.test("message envoyé à des milliers de clients : lots de 500, abonnements lus 100 par 100", async () => {
+  const d = await device();
+  const users = Array.from({ length: 1200 }, (_, i) => "u" + i);
+  let queue = users.map((u, i) => ({ id: "n" + i, user_id: u, merchant_id: M, kind: "message", title: "🍔 Le Bon Burger", body: "Menu du jour", tab: "menu" }));
+  const reads: number[] = [];
+  const claims: number[] = [];
+  const subs = users.filter((_, i) => i % 3 === 0).map((u) => ({ id: "s-" + u, user_id: u, endpoint: "https://fcm.googleapis.com/fcm/send/" + u, p256dh: d.p256dh, auth: d.authB64 }));
+  const { deps, calls } = fakeDeps({
+    claimPending: () => { const out = queue.slice(0, 500); queue = queue.slice(500); claims.push(out.length); return Promise.resolve(out); },
+    subscriptionsFor: (ids) => { reads.push(ids.length); return Promise.resolve(subs.filter((s) => ids.includes(s.user_id))); },
+  });
+  const res = await (await handle(req({ action: "send", merchant_id: M }), deps)).json();
+  assertEquals(claims, [500, 500, 200]);
+  assert(reads.every((n) => n <= 100));
+  assertEquals(reads.reduce((a, b) => a + b, 0), 1200);
+  assertEquals(res, { sent: 400, failed: 0, removed: 0 });
+  assertEquals(calls.posts.length, 400);
+  assertEquals(JSON.parse(await decrypt(calls.posts[0].init.body as Bytes, d.ua, d.auth)).url, "./?r=" + M + "&t=menu");
 });

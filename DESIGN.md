@@ -223,6 +223,22 @@ Mesures en 4G lente (1,6 Mbit/s, 150 ms) sur téléphone moyen (processeur 4× p
 - **Au scanner**, les récompenses à remettre sont des boutons à l'encre (vert une fois remises) : l'orange reste pour
   l'action principale.
 
+## Notifications du restaurateur et Wallet (03/12/2026)
+
+- **Écrire une notification** (`#msg-studio`) : même écran plein écran que le studio de la carte (`.lst`, listes
+  groupées, barre du bas). En haut, l'**aperçu sur l'écran verrouillé** (`.msg-phone`) : fond sombre, date et heure en
+  grand, bulle claire de 18 px de rayon (icône de l'appli, « 🍔 Nom du restaurant », titre en gras, texte). Ce n'est
+  pas un faux téléphone : seulement le moment que verra le client. L'icône se choisit dans une grille de 20 émojis
+  (radiogroupe), les destinataires, la page ouverte et le moment dans des segments (`.lst-seg`). La barre du bas dit
+  combien de clients la recevront ; elle explique ce qui manque au lieu de griser le bouton sans raison.
+- **Liste dans « Publier »** (`.msg-list`) : programmées d'abord (« Annuler » en lien), puis envoyées avec le nombre de
+  clients ; une annulée est atténuée.
+- **Ajouter au Wallet** : sous l'appel « Valider ma visite » de l'onglet « Fidélité », badge officiel d'Apple ou de
+  Google (`assets/wallet/`, à ne jamais redessiner ni recolorer). Bouton de secours noir, 44 px, coins de 12 px, tant
+  que le badge manque. Apple sur iPhone, iPad et Mac ; Google ailleurs.
+- **La carte dans le Wallet** reprend la couleur choisie par le restaurateur, le logo FlashMiam en monochrome, et la
+  bande des tampons (cases rondes, coche dans les cases gagnées, étoile sur les récompenses) ou la jauge des points.
+
 ## Ce qui ne change pas
 
 - Le logo (épingle orange avec couverts), l'orange comme couleur de marque, les emojis des catégories sur la carte

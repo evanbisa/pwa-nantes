@@ -66,7 +66,7 @@ export const confidentialite: LegalDoc = {
             },
             {
               title: "Restaurants suivis, notifications et alertes",
-              detail: "Vous prévenir des promotions et stories des restaurants suivis, des réponses à vos avis ; alertes sur l'appareil si vous les activez (adresse technique fournie par votre navigateur).",
+              detail: "Vous prévenir des promotions et stories des restaurants suivis, des réponses à vos avis, et des messages que ces restaurants (ou ceux dont vous avez la carte de fidélité) envoient à leurs clients : une notification par jour et trois par semaine au plus par restaurant, que vous pouvez refuser dans « Réglages des notifications ». Le restaurateur ne connaît que le nombre de destinataires, jamais leur identité. Alertes sur l'appareil si vous les activez (adresse technique fournie par votre navigateur).",
               basis: "Exécution du contrat ; consentement pour les alertes",
             },
             {
@@ -93,6 +93,11 @@ export const confidentialite: LegalDoc = {
               title: "E-mails de fidélité : adresse e-mail, prénom, solde de la carte",
               detail: "Vous prévenir, selon les réglages du restaurant, qu'une récompense approche ou vous attend, ou qu'il ne vous a pas vu depuis un moment. Un lien dans chaque e-mail arrête ces envois en un clic ; vous pouvez aussi les couper pour tous les restaurants (« Mes cartes de fidélité ») ou pour un seul (onglet « Fidélité » de sa fiche). Le restaurateur ne reçoit jamais votre adresse.",
               basis: "Intérêt légitime (informations sur votre propre carte), opposition en un clic",
+            },
+            {
+              title: "Carte de fidélité dans le Wallet du téléphone (Apple Wallet, Google Wallet)",
+              detail: "Si vous l'ajoutez : la carte contient le nom du restaurant, votre solde, vos récompenses et un code fixe tiré au hasard (le QR code à montrer en caisse), mais ni votre nom ni votre adresse e-mail. Pour la tenir à jour, FlashMiam garde un numéro de carte et, sur iPhone, l'identifiant technique que Wallet attribue à l'appareil et son adresse d'alerte (fournie par Apple). Vous la retirez à tout moment de votre Wallet ; elle cesse de fonctionner si vous supprimez votre compte ou votre carte.",
+              basis: "Exécution du contrat (vous choisissez d'ajouter la carte)",
             },
             {
               title: "Statistiques de fréquentation des fiches",
@@ -147,6 +152,7 @@ export const confidentialite: LegalDoc = {
             "**Google** : connexion avec Google, uniquement si vous l'utilisez et l'acceptez.",
             "**Cloudflare** (service DNS 1.1.1.1) : vérification que le domaine d'une adresse e-mail reçoit des e-mails ; seul le domaine est transmis.",
             "**Service d'alertes de votre navigateur** (Google, Mozilla, Apple ou Microsoft) : acheminement des alertes, chiffrées de bout en bout.",
+            "**Apple** (Apple Wallet et service d'alertes APNs) et **Google** (Google Wallet), uniquement si vous ajoutez une carte de fidélité à votre Wallet : contenu de la carte (restaurant, solde, récompenses, code de la carte) et, pour Apple, l'alerte « carte modifiée », sans contenu.",
             "**INSEE** (vérification du SIRET), pour les restaurateurs, et **IGN** (recherche d'adresse et de lieux) : seule l'adresse tapée lui est transmise, par un restaurateur pour placer sa fiche ou par un client qui préfère taper une adresse plutôt qu'activer la localisation.",
             "**API Recherche d'entreprises** (État, DINUM) et **IGN** : dans « Mes lieux », le nom tapé pour retrouver votre école ou votre entreprise leur est transmis pour la recherche. Le lieu choisi reste sur votre appareil : FlashMiam ne le reçoit pas.",
             "**Service d'envoi d'e-mails** ([À_COMPLÉTER] : Brevo, en France, ou Resend, aux États-Unis) : envoi des e-mails de fidélité ; seuls votre adresse, votre prénom et le contenu de l'e-mail lui sont transmis.",
@@ -163,7 +169,7 @@ export const confidentialite: LegalDoc = {
       title: "Transferts hors de l'Union européenne",
       icon: Globe,
       blocks: [
-        "Les données des comptes sont conservées dans l'Union européenne. Certains prestataires (Vercel, GitHub, Google, Cloudflare, Whop, Anthropic) sont établis aux États-Unis : les transferts éventuels sont encadrés par le cadre de protection des données UE–États-Unis (Data Privacy Framework) auquel ils adhèrent, ou par les clauses contractuelles types de la Commission européenne.",
+        "Les données des comptes sont conservées dans l'Union européenne. Certains prestataires (Vercel, GitHub, Google, Apple, Cloudflare, Whop, Anthropic) sont établis aux États-Unis : les transferts éventuels sont encadrés par le cadre de protection des données UE–États-Unis (Data Privacy Framework) auquel ils adhèrent, ou par les clauses contractuelles types de la Commission européenne.",
       ],
     },
     {
@@ -188,6 +194,8 @@ export const confidentialite: LegalDoc = {
             { title: "QR codes de visite", detail: "Valables 75 secondes, effacés au bout d'un jour." },
             { title: "Visites validées au restaurant (QR code)", detail: "13 mois." },
             { title: "Cartes de fidélité", detail: "Récompenses utilisées ou expirées : 13 mois. Carte sans visite depuis 2 ans (et sans récompense à utiliser) : supprimée. Journal des e-mails de fidélité : 180 jours." },
+            { title: "Carte ajoutée au Wallet (numéro, code, appareil iPhone)", detail: "Tant que la carte de fidélité existe ; l'appareil est effacé dès que plus aucune carte FlashMiam n'y est enregistrée." },
+            { title: "Messages des restaurants (notifications personnalisées)", detail: "Côté restaurateur : 13 mois. Côté client : comme les autres notifications (60 jours au maximum)." },
             { title: "Tentatives d'inscription (empreinte IP)", detail: "2 jours." },
             { title: "Sessions de connexion (adresse IP, navigateur)", detail: "30 jours sans utilisation, 180 jours au plus : la session est alors fermée." },
             { title: "Compte dont l'adresse n'a jamais été confirmée (code jamais saisi)", detail: "Supprimé 7 jours après l'inscription." },

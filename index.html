@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <!-- Sources autorisées (CSP) : générée par scripts/csp.mjs, à relancer après toute modification d'un script de la page -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-01VnMR8FnE6EU5G5WucT6e8J+WLlYygfaM/i0SCw1ZQ=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-sFaOZbj4bwFc/CfUALGoSaBqWw8BIreh2h2dQXWhXdg=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <!-- Mobile-first : plein écran ; le zoom de la page reste possible (accessibilité : agrandir le texte à deux doigts) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Restaurants, food-trucks, kebabs, pizzas, burgers et douceurs de La Roche-sur-Yon sur une carte, avec les bons plans du moment. Gratuit pour les clients." />
@@ -1920,7 +1920,7 @@
     .n-body { flex: 1; min-width: 0; display: grid; gap: 1px; }
     .n-body b { font-weight: 500; font-size: 14.5px; }
     .notif-item.is-unread .n-body b::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--accent); vertical-align: 1px; }
-    .n-body span { font-size: 14px; overflow-wrap: anywhere; }
+    .n-body span { font-size: 14px; overflow-wrap: anywhere; white-space: pre-line; }
     .n-body small { font-size: 12.5px; color: var(--muted); }
     .n-del { flex: none; display: grid; place-items: center; width: 34px; height: 34px; margin-top: 15px; border-radius: 50%; font-size: 18px; color: var(--muted); }
     .n-del:hover { background: var(--hover); color: var(--text); }
@@ -3274,6 +3274,10 @@
     .lg input[type="text"], .lg textarea { width: 100%; padding: 0; border: 0; font: inherit; font-size: 16px; color: var(--text); background: transparent; outline: none; resize: none; }
     .lg textarea { min-height: 66px; line-height: 1.4; }
     .lg input::placeholder, .lg textarea::placeholder { color: var(--muted); opacity: .75; }
+    /* Date et heure (notification programmée) : pastille grise, comme le sélecteur de date d'iOS */
+    .lg input[type="datetime-local"] { margin-left: auto; min-width: 0; padding: 6px 10px; border: 0; border-radius: 8px; font: inherit; font-size: 16px;
+      color: var(--text); background: var(--hover); font-variant-numeric: tabular-nums; }
+    [data-theme="dark"] .lg input[type="datetime-local"] { color-scheme: dark; }
     .lg-row:has(> input:focus-visible), .lg-row:has(> textarea:focus-visible), li:has(> .lg-in:focus-visible) { box-shadow: inset 3px 0 0 var(--accent); }
     .lg-count { flex: none; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
@@ -3352,6 +3356,39 @@
     }
     @media (prefers-reduced-motion: reduce) { .lst, .lst.is-closing { animation: ps-fade .2s ease both; } }
 
+    /* ---------- Notification du restaurateur : aperçu sur l'écran verrouillé, liste dans « Publier » ---------- */
+    .msg-phone { max-width: 380px; margin: 0 auto; padding: 22px 12px 16px; border-radius: 28px; color: #fff;
+      background: linear-gradient(165deg, #2d3656 0%, #161a2e 62%, #0f1222 100%); }
+    .msg-clock { display: grid; justify-items: center; margin-bottom: 22px; font-variant-numeric: tabular-nums; }
+    .msg-clock span { font-size: 15px; font-weight: 500; }
+    .msg-clock b { font-family: ui-rounded, var(--font-ui); font-size: 64px; font-weight: 600; line-height: 1.05; letter-spacing: -.02em; }
+    .msg-notif { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border-radius: 18px; text-align: left; color: #1c1c1e; background: #f2f2f5; }
+    .msg-notif img { flex: none; width: 38px; height: 38px; border-radius: 9px; }
+    .msg-n { flex: 1; min-width: 0; }
+    .msg-n p { margin: 0; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+    .msg-n-top { display: flex; align-items: baseline; gap: 8px; }
+    .msg-n-top b { flex: 1; min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .msg-n-top small { flex: none; font-size: 13px; color: #5c5c63; }
+    .msg-n-title { font-weight: 600; }
+    .msg-n-body:empty::before { content: "Votre message"; color: #67676e; }
+    .msg-phone figcaption { margin: 16px 6px 0; font-size: 13px; line-height: 1.4; text-align: center; color: #d5d8e3; }
+    .msg-emojis { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+    .msg-emojis button { font-size: 20px; }
+    @media (max-width: 420px) { .msg-emojis { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+    .lst-seg button[disabled] { color: var(--muted); opacity: .55; }
+    .msg-list { margin: 10px 0 0; padding: 0; list-style: none; }
+    .msg-list li { display: flex; align-items: flex-start; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+    .msg-list li:last-child { border-bottom: 0; }
+    .msg-list .ml-ico { flex: none; width: 28px; font-size: 22px; line-height: 1.25; text-align: center; }
+    .msg-list .ml-txt { flex: 1; min-width: 0; }
+    .msg-list b { display: block; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+    .msg-list p { margin: 2px 0 0; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
+    .msg-list small { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .msg-list .is-sched small { color: var(--text); font-weight: 500; }
+    .msg-list .is-off { opacity: .6; }
+    .msg-list .ml-empty { display: block; padding: 6px 2px; font-size: 14px; color: var(--muted); }
+    .msg-list .link-btn { flex: none; align-self: center; }
+
     /* ---------- Bloc « Carte de fidélité » de « Ma fiche » ---------- */
     .lpro-offer h5 { margin: 12px 0 0; font-size: 17px; font-weight: 600; }
     .lpro-list { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
@@ -3409,11 +3446,26 @@
     .lcl-sec .lg { background: var(--hover); }
     .lcl-sec .lg > li + li::before { background: var(--line); }
     .lcl-terms { margin: 14px 4px 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+    /* Ajouter au Wallet : badge officiel d'Apple ou de Google (assets/wallet/), sinon bouton noir sobre */
+    .lcl-wallet { margin-top: 14px; text-align: center; }
+    .lcl-wallet-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .wallet-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 12px;
+      font-size: 15px; font-weight: 600; color: #fff; background: #000; transition: scale .15s ease, opacity .15s ease; }
+    .wallet-btn:not(.has-badge) { border: 1px solid rgba(255, 255, 255, .28); }
+    .wallet-btn:active { scale: .97; }
+    .wallet-btn[disabled] { opacity: .55; }
+    .wallet-btn svg { width: 20px; height: 20px; flex: none; }
+    .wallet-btn img { display: none; height: 44px; width: auto; }
+    .wallet-btn.has-badge { padding: 0; background: none; }
+    .wallet-btn.has-badge img { display: block; }
+    .wallet-btn.has-badge > span, .wallet-btn.has-badge > svg { display: none; }
+    .lcl-wallet p { margin: 8px 4px 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 
     /* ---------- Profil : « Mes cartes de fidélité » ---------- */
     .mycards { display: grid; gap: 12px; margin-top: 6px; }
     .mycards > button { display: block; width: 100%; padding: 0; border-radius: 14px; text-align: left; transition: scale .15s ease; }
     .mycards > button:active { scale: .98; }
+    .mycards-wallet { margin: 10px 4px 0; }
     .mycards .lc-badge { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--lc-bg); background: var(--lc-fg); }
     .mycards-mails { margin-top: 18px; }
 
@@ -3738,6 +3790,7 @@
       <p class="lcl-status" id="lcl-status" aria-live="polite"></p>
       <ul class="lcl-gifts" id="lcl-gifts" aria-label="Récompenses à demander en caisse" hidden></ul>
       <div class="lcl-cta" id="lcl-cta" hidden></div>
+      <div class="lcl-wallet" id="lcl-wallet" hidden></div>
       <div class="lcl-sec" id="lcl-how">
         <p class="lg-head">Récompenses</p>
         <ul class="lg lcl-tiers" id="lcl-tiers"></ul>
@@ -3748,10 +3801,10 @@
         <ul class="lg lcl-hist" id="lcl-hist"></ul>
       </div>
       <div class="lcl-sec" id="lcl-mail-box" hidden>
-        <p class="lg-head">E-mails</p>
+        <p class="lg-head">E-mails et messages</p>
         <div class="lg">
           <div class="lg-row">
-            <span class="lg-k" id="lcl-mail-k">Me prévenir par e-mail<small>Quand une récompense approche ou vous attend</small></span>
+            <span class="lg-k" id="lcl-mail-k">Me prévenir<small>E-mail quand une récompense approche ou vous attend, et messages du restaurant aux clients de sa carte</small></span>
             <button class="switch" type="button" role="switch" id="lcl-mail" aria-checked="true" aria-labelledby="lcl-mail-k"><i></i></button>
           </div>
         </div>
@@ -4045,6 +4098,7 @@
       <summary>Réglages des notifications</summary>
       <label class="check" id="np-promos-row"><input type="checkbox" id="np-promos" /> Nouvelles promos des restaurants que je suis</label>
       <label class="check" id="np-stories-row"><input type="checkbox" id="np-stories" /> Nouvelles stories des restaurants que je suis</label>
+      <label class="check" id="np-messages-row"><input type="checkbox" id="np-messages" /> Messages des restaurants que je suis ou dont j'ai la carte de fidélité</label>
       <label class="check"><input type="checkbox" id="np-reviews" /> <span id="np-reviews-label">Réponses des restaurants à mes avis</span></label>
       <label class="check"><input type="checkbox" id="np-device" /> Alertes sur cet appareil, même quand FlashMiam est fermé</label>
       <p class="hint" id="np-device-hint"></p>
@@ -4182,7 +4236,7 @@
     <div class="scan-off" id="scan-off" hidden><p id="scan-off-text"></p></div>
     <div class="scan-foot">
       <form class="scan-manual" id="scan-manual" hidden autocomplete="off">
-        <input id="scan-code" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="16" placeholder="K7P4-QX9M-2T" aria-label="Code affiché sous le QR code du client" />
+        <input id="scan-code" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="23" placeholder="K7P4-QX9M-2T" aria-label="Code affiché sous le QR code du client ou de sa carte du Wallet" />
         <button type="submit" id="scan-code-go" disabled>Valider</button>
       </form>
       <button class="scan-type" type="button" id="scan-type">Saisir le code à la main</button>
@@ -4282,6 +4336,70 @@
       <div class="lst-bar-in">
         <p id="lst-bar-text"></p>
         <button class="btn btn-primary" type="button" id="lst-save">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification du restaurateur : message court qui arrive sur le téléphone de ses clients, comme celui d'une application
+       (maintenant ou à l'heure choisie). Aperçu en direct de l'écran verrouillé, envoi par public.send_merchant_message. -->
+  <div class="lst msg-studio" id="msg-studio" role="dialog" aria-modal="true" aria-labelledby="msg-title" tabindex="-1" hidden>
+    <header class="lst-nav">
+      <button type="button" id="msg-cancel">Annuler</button>
+      <h2 id="msg-title">Nouvelle notification</h2>
+      <span></span>
+    </header>
+    <div class="lst-scroll" id="msg-scroll">
+      <div class="lst-body">
+        <div class="lst-preview">
+          <figure class="msg-phone">
+            <div class="msg-clock" aria-hidden="true"><span id="msg-date"></span><b id="msg-hour"></b></div>
+            <div class="msg-notif">
+              <img src="icon-192.png" alt="" width="38" height="38" />
+              <div class="msg-n">
+                <p class="msg-n-top"><b id="msg-p-head"></b><small id="msg-p-when">maintenant</small></p>
+                <p class="msg-n-title" id="msg-p-title" hidden></p>
+                <p class="msg-n-body" id="msg-p-body"></p>
+              </div>
+            </div>
+            <figcaption>Aperçu sur l'écran verrouillé d'un client. Un toucher ouvre <span id="msg-p-opens">votre fiche</span>.</figcaption>
+          </figure>
+        </div>
+        <div class="lst-form">
+          <p class="lg-head" id="msg-h-text">Message</p>
+          <div class="lg" role="group" aria-labelledby="msg-h-text">
+            <div class="lg-row lg-col"><span class="lg-k" id="msg-emoji-k">Icône</span><div class="lst-icons msg-emojis" id="msg-emojis" role="radiogroup" aria-labelledby="msg-emoji-k"></div></div>
+            <label class="lg-row"><span class="lg-k is-fixed">Titre</span><input type="text" id="msg-t" maxlength="40" placeholder="Facultatif. Ex. : Menu du jour" autocomplete="off" /><span class="lg-count" id="msg-t-count"></span></label>
+            <label class="lg-row lg-col"><span class="lg-k">Texte <span class="lg-count" id="msg-b-count"></span></span><textarea id="msg-b" maxlength="140" rows="3" placeholder="Ex. : Burger maison et frites à 9 € ce midi. On vous attend !"></textarea></label>
+          </div>
+          <p class="lg-foot">140 caractères au plus, sans lien : la notification ouvre votre fiche FlashMiam.</p>
+
+          <p class="lg-head" id="msg-h-who">Destinataires</p>
+          <div class="lg"><div class="lg-row lg-col"><div class="lst-seg" id="msg-aud" role="group" aria-labelledby="msg-h-who">
+            <button type="button" data-v="followers" aria-pressed="false">Abonnés</button><button type="button" data-v="loyalty" aria-pressed="false">Carte fidélité</button><button type="button" data-v="all" aria-pressed="false">Tous</button>
+          </div></div></div>
+          <p class="lg-foot" id="msg-aud-foot"></p>
+
+          <p class="lg-head" id="msg-h-open">Au toucher, ouvrir</p>
+          <div class="lg"><div class="lg-row lg-col"><div class="lst-seg" id="msg-target" role="group" aria-labelledby="msg-h-open">
+            <button type="button" data-v="fiche" aria-pressed="false">Fiche</button><button type="button" data-v="menu" aria-pressed="false">Menu</button><button type="button" data-v="offers" aria-pressed="false">Offres</button><button type="button" data-v="loyalty" aria-pressed="false">Fidélité</button>
+          </div></div></div>
+
+          <p class="lg-head" id="msg-h-when">Envoi</p>
+          <div class="lg" role="group" aria-labelledby="msg-h-when">
+            <div class="lg-row lg-col"><div class="lst-seg" id="msg-when" role="group" aria-label="Moment de l'envoi">
+              <button type="button" data-v="now" aria-pressed="true">Maintenant</button><button type="button" data-v="later" aria-pressed="false">À l'heure choisie</button>
+            </div></div>
+            <label class="lg-row" id="msg-at-row" hidden><span class="lg-k">Date et heure</span><input type="datetime-local" id="msg-at" step="300" /></label>
+          </div>
+          <p class="lg-foot" id="msg-when-foot"></p>
+          <p class="lst-err" id="msg-err" role="alert"></p>
+        </div>
+      </div>
+    </div>
+    <div class="lst-bar">
+      <div class="lst-bar-in">
+        <p id="msg-bar-text"></p>
+        <button class="btn btn-primary" type="button" id="msg-send">Envoyer</button>
       </div>
     </div>
   </div>
@@ -4453,6 +4571,14 @@
         <!-- Publier -->
         <section class="ps-pane" id="psp-publish" role="tabpanel" aria-labelledby="pst-publish" hidden>
           <p class="ps-alert is-info" id="ps-publish-off" hidden></p>
+          <section class="pd-block" id="pd-msgs" aria-labelledby="pd-msgs-title" hidden>
+            <div class="stats-head">
+              <h3 id="pd-msgs-title">Notifications aux clients</h3>
+              <button class="pill-btn" type="button" id="pd-msg-new">＋ Nouvelle notification</button>
+            </div>
+            <p class="hint">Un message court qui s'affiche sur le téléphone de vos abonnés et des clients de votre carte de fidélité, comme celui d'une application. Tout de suite ou à l'heure choisie : une par jour et trois par semaine au plus.</p>
+            <ul class="msg-list" id="pd-msg-list"></ul>
+          </section>
           <section class="pd-block" id="pd-stories" aria-labelledby="pd-stories-title" hidden>
             <div class="stats-head">
               <h3 id="pd-stories-title">Mes stories</h3>
@@ -6071,7 +6197,7 @@
       name: profile.first_name || (authUser.email || '').split('@')[0], lastName: profile.last_name || '', phone: profile.phone || '',
       createdAt: profile.created_at, emailVerifiedAt: authUser.email_confirmed_at, google: providers.includes('google'),
       follows: Object.fromEntries((follows || []).map((f) => [f.merchant_id, f.created_at])),
-      prefs: { promos: profile.notify_promos !== false, stories: profile.notify_stories !== false, reviews: profile.notify_reviews !== false },
+      prefs: { promos: profile.notify_promos !== false, stories: profile.notify_stories !== false, messages: profile.notify_messages !== false, reviews: profile.notify_reviews !== false },
       gender: profile.gender || null, birthYear: profile.birth_year || null,
       loyaltyEmails: profile.loyalty_emails !== false,   // e-mails des cartes de fidélité (réglage général)
       avatarPath: profile.avatar_path || null,
@@ -9176,13 +9302,23 @@
 
   /* ---------- Notifications : promos et stories des restaurants suivis, avis, réponses ---------- */
   const Notifs = (() => {
-    const ICONS = { promo: '🎁', story: '📸', review: '⭐', reply: '💬', loyalty: '🎟️' };
+    const ICONS = { promo: '🎁', story: '📸', review: '⭐', reply: '💬', loyalty: '🎟️', message: '📣' };
     const DEVICE_KEY = 'flashmiam:device-alerts';
     let items = [], loaded = false, inflight = null, started = false, shownUnread = new Set();
     const known = new Set();
     const isOpen = () => $('notif-sheet').classList.contains('is-open');
     const unread = () => items.filter((n) => !n.read_at).length;
-    const tabFor = (n) => (n.kind === 'review' || n.kind === 'reply' ? 'reviews' : n.kind === 'story' ? 'story' : n.kind === 'loyalty' ? 'loyalty' : null);
+    const TABS = ['menu', 'offers', 'loyalty', 'reviews', 'story'];
+    const tabFor = (n) => (TABS.includes(n.tab) ? n.tab : n.kind === 'review' || n.kind === 'reply' ? 'reviews' : n.kind === 'story' ? 'story' : n.kind === 'loyalty' ? 'loyalty' : null);
+    /**
+     * Icône et titre affichés. Message d'un restaurateur : son icône est en tête du titre (« 🍔 Chez Paul », comme sur
+     * le téléphone) ; dans la liste, elle prend la place de l'icône. Le texte peut avoir deux lignes (titre, message).
+     */
+    function look(n) {
+      const m = n.kind === 'message' ? /^(\S+) (.+)$/u.exec(n.title || '') : null;
+      if (m && !/[\p{L}\p{N}]/u.test(m[1])) return { icon: m[1], title: m[2] };
+      return { icon: ICONS[n.kind] || '🔔', title: n.title };
+    }
 
     function paintBadge() {
       const n = unread();
@@ -9215,7 +9351,8 @@
       const btn = $('notif-btn');
       btn.classList.remove('ring'); void btn.offsetWidth; btn.classList.add('ring');
       const n = fresh[0];
-      if (!isOpen() && !document.hidden) toast(ICONS[n.kind] + ' ' + n.title + (n.body ? ' : ' + n.body : '') + (fresh.length > 1 ? ' (+' + (fresh.length - 1) + ')' : ''), { label: 'Voir', run: () => openItem(n) });
+      const { icon, title } = look(n);
+      if (!isOpen() && !document.hidden) toast(icon + ' ' + title + (n.body ? ' : ' + n.body.replace(/\s*\n\s*/g, ' — ') : '') + (fresh.length > 1 ? ' (+' + (fresh.length - 1) + ')' : ''), { label: 'Voir', run: () => openItem(n) });
       if (document.hidden) Device.alert(n);
     }
     async function markAllRead() {
@@ -9249,8 +9386,9 @@
         li.dataset.id = n.id;
         li.innerHTML = '<button type="button" class="n-open"><span class="n-ico" aria-hidden="true"></span><span class="n-body"><b></b><span></span><small></small></span></button>' +
           '<button type="button" class="n-del" aria-label="Effacer la notification">&times;</button>';
-        li.querySelector('.n-ico').textContent = ICONS[n.kind] || '🔔';
-        li.querySelector('b').textContent = n.title;
+        const { icon, title } = look(n);
+        li.querySelector('.n-ico').textContent = icon;
+        li.querySelector('b').textContent = title;
         li.querySelector('.n-body span').textContent = n.body || '';
         li.querySelector('small').textContent = timeAgo(n.created_at);
         li.querySelector('.n-open').addEventListener('click', () => openItem(n));
@@ -9277,12 +9415,13 @@
     }
 
     // Réglages : enregistrés dans le profil (communs à tous les appareils)
-    const PREFS = { promos: ['np-promos', 'notify_promos'], stories: ['np-stories', 'notify_stories'], reviews: ['np-reviews', 'notify_reviews'] };
+    const PREFS = { promos: ['np-promos', 'notify_promos'], stories: ['np-stories', 'notify_stories'], messages: ['np-messages', 'notify_messages'], reviews: ['np-reviews', 'notify_reviews'] };
     function renderPrefs() {
       const me = currentUser();
       if (!me) return;
       Object.entries(PREFS).forEach(([k, [id]]) => { $(id).checked = me.prefs ? me.prefs[k] : true; });
       $('np-reviews-label').textContent = me.role === 'pro' ? 'Nouveaux avis sur mon restaurant' : 'Réponses des restaurants à mes avis';
+      $('np-messages-row').hidden = me.role === 'pro';
       Device.renderPref();
     }
     Object.entries(PREFS).forEach(([k, [id, col]]) => $(id).addEventListener('change', async (ev) => {
@@ -9343,7 +9482,7 @@
       if (Guest.on()) { Guest.ask('Créez votre compte gratuit pour être prévenu des offres et des stories de vos restaurants préférés.'); return; }
       open();
     });
-    return { start, load, open, openItem, connect, disconnect, get items() { return items; }, unread, DEVICE_KEY };
+    return { start, load, open, openItem, connect, disconnect, get items() { return items; }, unread, tabFor, DEVICE_KEY };
   })();
 
   /* ---------- Alertes sur l'appareil (notifications du système), y compris FlashMiam fermé ---------- */
@@ -9403,7 +9542,7 @@
     /** Page ouverte en arrière-plan sans abonnement « push » : alerte locale. */
     async function alert(n) {
       if (!supported || !wanted() || Notification.permission !== 'granted' || Push.active()) return;
-      const opts = { body: n.body || '', tag: n.id, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: shopLink(n.merchant_id, n.kind === 'story' ? 'story' : (n.kind === 'review' || n.kind === 'reply') ? 'reviews' : null) } };
+      const opts = { body: n.body || '', tag: n.id, icon: 'icon-192.png', badge: 'icon-192.png', data: { url: shopLink(n.merchant_id, Notifs.tabFor(n)) } };
       try { const reg = await register(); if (reg) reg.showNotification(n.title, opts); else new Notification(n.title, opts); } catch (e) { /* ignore */ }
     }
     if (supported) {
@@ -10247,6 +10386,115 @@
    * Onglet « Fidélité » de la fiche (et sa ligne dans l'onglet Infos) : la carte du restaurant pour tous ; pour un client
    * connecté, son solde (my_loyalty), ses récompenses à demander en caisse, son historique et ses e-mails.
    */
+  /*
+   * ---------- Carte de fidélité dans le Wallet du téléphone (Apple Wallet, Google Wallet) ----------
+   * Ouvert par l'équipe (table wallet_settings), une fois les comptes Apple et Google en place. La fonction serveur
+   * « wallet » prépare la carte : lien de téléchargement valable 10 minutes (Apple, fichier .pkpass) ou lien d'ajout
+   * (Google). La carte se met ensuite à jour seule (solde, récompenses) ; son QR code, fixe, se scanne en caisse.
+   */
+  const Wallet = (() => {
+    const ua = navigator.userAgent;
+    const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const mac = !ios && /Macintosh/.test(ua);
+    const android = /Android/.test(ua);
+    const KINDS = {
+      apple: { label: 'Ajouter à Apple Wallet', badge: 'assets/wallet/apple-wallet-fr.svg' },
+      google: { label: 'Ajouter à Google Wallet', badge: 'assets/wallet/google-wallet-fr.svg' },
+    };
+    const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M7 6V4.5A1.5 1.5 0 018.5 3h7A1.5 1.5 0 0117 4.5V6M16 15h2"/></svg>';
+    let settings = null, loading = null, busy = false;
+    /** Wallets ouverts par l'équipe (lu une fois ; table absente ou erreur : rien d'ouvert). */
+    function load() {
+      if (settings) return Promise.resolve(settings);
+      if (!loading) {
+        loading = sb.from('wallet_settings').select('apple_on, google_on').maybeSingle()
+          .then(({ data, error }) => {
+            const out = { apple: !!(data && data.apple_on), google: !!(data && data.google_on) };
+            if (!error) settings = out;
+            return out;
+          }, () => ({ apple: false, google: false }))
+          .finally(() => { loading = null; });
+      }
+      return loading;
+    }
+    /** Wallets proposés sur cet appareil : Apple sur iPhone, iPad et Mac ; Google ailleurs (Android, ordinateur). */
+    async function kinds() {
+      const s = await load();
+      return [s.apple && (ios || mac) ? 'apple' : null, s.google && !ios ? 'google' : null].filter(Boolean);
+    }
+    async function errorText(error) {
+      let body = null;
+      try { body = error && error.context ? await error.context.json() : null; } catch (e) { /* réseau */ }
+      if (body && typeof body.message === 'string' && body.message) return body.message;
+      return /Failed to fetch|NetworkError|Load failed/i.test((error && error.message) || '') ? 'Pas de connexion internet : réessayez dans un instant.'
+        : 'L\'ajout au Wallet n\'a pas abouti. Réessayez dans un instant.';
+    }
+    async function add(kind, merchantId, btn) {
+      if (busy) return;
+      busy = true;
+      btn.disabled = true;
+      // Ordinateur : onglet ouvert pendant le clic (sinon bloqué par le navigateur), rempli une fois le lien reçu.
+      // Téléphone : la page du Wallet s'ouvre par-dessus FlashMiam (aperçu de la carte, puis « Ajouter »).
+      const tab = !ios && !android ? window.open('', '_blank') : null;
+      if (tab) { try { tab.opener = null; } catch (e) { /* ignore */ } }
+      try {
+        const { data, error } = await Loader.run(sb.functions.invoke('wallet', { body: { action: kind, merchant_id: merchantId } }), 'Préparation de votre carte…');
+        if (error) throw error;
+        const url = data && typeof data.url === 'string' ? data.url : '';
+        if (!/^https:\/\//.test(url)) throw new Error('Réponse inattendue');
+        if (tab) tab.location.href = url;
+        else location.assign(url);
+      } catch (e) {
+        if (tab) tab.close();
+        toast(await errorText(e));
+      } finally {
+        busy = false;
+        btn.disabled = false;
+      }
+    }
+    function button(kind, merchantId) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wallet-btn';
+      b.dataset.kind = kind;
+      b.setAttribute('aria-label', KINDS[kind].label);
+      b.innerHTML = ICON + '<span></span>';
+      b.querySelector('span').textContent = KINDS[kind].label;
+      // Badge officiel, s'il a été déposé dans assets/wallet/ (voir le README) : il remplace le bouton de secours
+      const img = new Image();
+      img.alt = '';
+      img.decoding = 'async';
+      img.addEventListener('load', () => b.classList.add('has-badge'));
+      img.addEventListener('error', () => img.remove());
+      img.src = KINDS[kind].badge;
+      b.appendChild(img);
+      b.addEventListener('click', () => add(kind, merchantId, b));
+      return b;
+    }
+    /** Boutons de l'onglet « Fidélité » d'une fiche (client connecté, carte en service). */
+    let paintSeq = 0;
+    async function render(box, shop, on) {
+      const seq = ++paintSeq;
+      if (!on) { box.hidden = true; box.textContent = ''; return; }
+      const list = await kinds();
+      if (seq !== paintSeq) return;
+      box.textContent = '';
+      box.hidden = !list.length;
+      if (!list.length) return;
+      const row = document.createElement('div');
+      row.className = 'lcl-wallet-btns';
+      list.forEach((k) => row.appendChild(button(k, shop.id)));
+      const p = document.createElement('p');
+      p.textContent = 'Votre carte dans le Wallet du téléphone : solde toujours à jour, et son QR code à montrer en caisse, sans ouvrir FlashMiam.';
+      box.append(row, p);
+    }
+    /** Mise à jour immédiate des cartes du Wallet après un scan en caisse (sinon : toutes les 5 minutes). */
+    function sync() {
+      load().then((s) => { if (s.apple || s.google) sb.functions.invoke('wallet', { body: { action: 'sync' } }).then(() => {}, () => {}); });
+    }
+    return { render, kinds, sync };
+  })();
+
   const Loyalty = (() => {
     const cache = new Map();   // id de la fiche → { at, data }
     let shown = null;
@@ -10369,6 +10617,9 @@
         hl.appendChild(li);
       });
 
+      // Ajouter au Wallet du téléphone (client connecté, carte en service chez un vrai restaurant)
+      Wallet.render($('lcl-wallet'), shop, !!(me && me.role !== 'pro' && shop.isPro && shop.loyalty && !(data && data.active === false)));
+
       // E-mails de ce restaurant (le réglage général est dans le profil)
       $('lcl-mail-box').hidden = !(me && me.role !== 'pro' && member);
       $('lcl-mail').setAttribute('aria-checked', String(!(data && data.mails === false)));
@@ -10402,7 +10653,7 @@
       if (error) { sw.setAttribute('aria-checked', String(!on)); toast(cloudError(error)); return; }
       const c = cache.get(selectedId);
       if (c && c.data) c.data.mails = on;
-      toast(on ? 'E-mails de ce restaurant activés.' : 'Vous ne recevrez plus d\'e-mails de ce restaurant.');
+      toast(on ? 'E-mails et messages de ce restaurant activés.' : 'Vous ne recevrez plus les e-mails ni les messages liés à cette carte.');
     });
     /** Visite tout juste validée : solde relu, nouveaux tampons animés. */
     async function refresh(id, { fresh = 0 } = {}) {
@@ -13733,7 +13984,7 @@
     }
     $('lst-cancel').addEventListener('click', cancel);
     root.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Escape') { ev.preventDefault(); cancel(); return; }
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); cancel(); return; }   // l'espace restaurateur derrière reste ouvert
       // Le focus reste dans le studio (fenêtre modale)
       if (ev.key !== 'Tab') return;
       const items = [...root.querySelectorAll('button, input, textarea, [tabindex="0"]')].filter((el) => !el.disabled && el.offsetParent !== null && el.tabIndex >= 0);
@@ -13773,6 +14024,264 @@
       else ProSpace.redraw();
     });
     return { open, close, isOpen: () => !root.hidden };
+  })();
+
+  /*
+   * ---------- Notifications du restaurateur : message court sur le téléphone de ses clients ----------
+   * Écrit ici (icône, titre, texte, destinataires, page ouverte), envoyé tout de suite ou à l'heure choisie par la base
+   * (public.send_merchant_message : une par jour et trois par semaine au plus, sans lien). La base crée les
+   * notifications ; send-push les transmet aux téléphones (tout de suite ici, sinon par la tâche planifiée).
+   */
+  const Messages = (() => {
+    const root = $('msg-studio');
+    const EMOJIS = ['🍔', '🍕', '🌮', '🥙', '🍜', '🍣', '🥗', '🍟', '🥐', '☕', '🍰', '🍦', '🎉', '🔥', '⭐', '🎁', '📣', '⏰', '☀️', '❤️'];
+    const EMOJI_NAMES = ['Burger', 'Pizza', 'Taco', 'Kebab', 'Bol de nouilles', 'Sushi', 'Salade', 'Frites', 'Croissant', 'Café', 'Gâteau', 'Glace', 'Fête', 'Flamme', 'Étoile', 'Cadeau', 'Annonce', 'Réveil', 'Soleil', 'Cœur'];
+    const OPENS = { fiche: 'votre fiche', menu: 'votre menu', offers: 'votre fiche, offres en tête', loyalty: 'votre carte de fidélité' };
+    const AUD = { followers: 'abonnés', loyalty: 'clients de votre carte', all: 'abonnés et clients de votre carte' };
+    let st = null, aud = null, initial = '', lastFocus = null, list = [], busy = false;
+    const snapshot = () => JSON.stringify(st);
+    const shopName = () => { const r = myRestaurant(); return (r && r.name) || 'Votre restaurant'; };
+    const pad = (n) => String(n).padStart(2, '0');
+    const localInput = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    const dayFr = (d) => d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    const hourFr = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
+    const whenFr = (d) => {
+      const today = new Date(), tomorrow = new Date(Date.now() + 864e5);
+      const day = d.toDateString() === today.toDateString() ? 'aujourd\'hui' : d.toDateString() === tomorrow.toDateString() ? 'demain'
+        : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
+      return day + ' à ' + d.getHours() + ' h ' + pad(d.getMinutes());
+    };
+    const sendAt = () => (st.when === 'later' && st.at ? new Date(st.at) : null);
+    const count = () => (aud ? aud[st.audience] || 0 : 0);
+
+    function seg(id, value, disabled = {}) {
+      $(id).querySelectorAll('button[data-v]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.v === value));
+        b.disabled = !!disabled[b.dataset.v];
+      });
+    }
+    /** Ce qui empêche l'envoi (message affiché dans la barre du bas), ou ''. */
+    function blocker() {
+      if (!aud) return 'Chargement…';
+      if (!aud.published) return 'Votre fiche doit être en ligne pour envoyer une notification.';
+      if (!st.body.trim()) return 'Écrivez votre message.';
+      if (/(https?:|www\.|:\/\/)/i.test(st.title + ' ' + st.body)) return 'Les liens ne sont pas autorisés : la notification ouvre votre fiche.';
+      if (!count()) return 'Personne à prévenir pour l\'instant : vos abonnés et les clients de votre carte recevront vos notifications.';
+      const at = sendAt();
+      if (st.when === 'later') {
+        if (!at || Number.isNaN(at.getTime())) return 'Choisissez la date et l\'heure de l\'envoi.';
+        if (at.getTime() < Date.now() + 60e3) return 'Choisissez une heure à venir.';
+        if (at.getTime() > Date.now() + 14 * 864e5) return 'Choisissez un envoi dans les 14 prochains jours.';
+      }
+      if (aud.today_used && (!at || at.toDateString() === new Date().toDateString())) return 'Déjà une notification aujourd\'hui : programmez celle-ci pour un autre jour.';
+      if (aud.week_used >= 3 && (!at || weekKey(at) === weekKey(new Date()))) return 'Trois notifications cette semaine : la prochaine pourra partir lundi.';
+      return '';
+    }
+    /** Lundi de la semaine (heure locale) : même règle que la base (semaine du lundi au dimanche). */
+    const weekKey = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toDateString(); };
+
+    function update() {
+      const at = sendAt() && !Number.isNaN(sendAt().getTime()) ? sendAt() : new Date();
+      // Aperçu
+      $('msg-date').textContent = dayFr(at);
+      $('msg-hour').textContent = hourFr(at);
+      $('msg-p-head').textContent = (st.emoji ? st.emoji + ' ' : '') + shopName();
+      $('msg-p-title').textContent = st.title.trim();
+      $('msg-p-title').hidden = !st.title.trim();
+      $('msg-p-body').textContent = st.body.trim();
+      $('msg-p-opens').textContent = OPENS[st.target];
+      // Formulaire
+      $('msg-emojis').querySelectorAll('button').forEach((b) => { b.setAttribute('aria-checked', String(b.dataset.v === st.emoji)); b.tabIndex = b.dataset.v === st.emoji ? 0 : -1; });
+      $('msg-t-count').textContent = st.title.length + ' / 40';
+      $('msg-b-count').textContent = st.body.length + ' / 140';
+      seg('msg-aud', st.audience, { loyalty: !(aud && aud.loyalty_card), all: !(aud && aud.loyalty_card) });
+      seg('msg-target', st.target, { loyalty: !(aud && aud.loyalty_active) });   // « Offres » : celles en cours à l'arrivée du message
+      seg('msg-when', st.when);
+      $('msg-at-row').hidden = st.when !== 'later';
+      const n = count();
+      $('msg-aud-foot').textContent = !aud ? '' : n
+        ? plural(n, 'client recevra', 'clients recevront') + ' cette notification (' + AUD[st.audience] + ' qui acceptent les messages). Vous ne voyez jamais qui.'
+        : 'Personne pour l\'instant parmi vos ' + AUD[st.audience] + '.';
+      const left = aud ? Math.max(0, 3 - aud.week_used) : 3;
+      $('msg-when-foot').textContent = (st.when === 'later' ? 'Envoyée à l\'heure choisie (à 5 minutes près), jusqu\'à 14 jours à l\'avance. ' : '')
+        + 'Une notification par jour et trois par semaine au plus : encore ' + left + ' cette semaine.';
+      const why = blocker();
+      $('msg-send').disabled = !!why || busy;
+      $('msg-send').textContent = st.when === 'later' ? 'Programmer' : 'Envoyer';
+      $('msg-bar-text').innerHTML = '';
+      if (why) $('msg-bar-text').textContent = why;
+      else {
+        const b = document.createElement('b');
+        b.textContent = plural(n, 'client', 'clients');
+        $('msg-bar-text').append(b, st.when === 'later' ? 'Envoi ' + whenFr(sendAt()) : 'Envoi tout de suite');
+      }
+    }
+
+    function fill() {
+      const box = $('msg-emojis');
+      if (!box.children.length) {
+        EMOJIS.forEach((e, i) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = e; b.textContent = e;
+          b.setAttribute('aria-label', EMOJI_NAMES[i]);
+          box.appendChild(b);
+        });
+      }
+      $('msg-t').value = st.title;
+      $('msg-b').value = st.body;
+      $('msg-at').value = st.at;
+      update();
+    }
+    $('msg-emojis').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (!b) return; st.emoji = b.dataset.v; update(); });
+    $('msg-emojis').addEventListener('keydown', (ev) => {
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+      if (!step) return;
+      ev.preventDefault();
+      const i = (EMOJIS.indexOf(st.emoji) + step + EMOJIS.length) % EMOJIS.length;
+      st.emoji = EMOJIS[i];
+      update();
+      $('msg-emojis').children[i].focus();
+    });
+    $('msg-t').addEventListener('input', () => { st.title = $('msg-t').value; update(); });
+    $('msg-b').addEventListener('input', () => { st.body = $('msg-b').value; update(); });
+    $('msg-at').addEventListener('input', () => { st.at = $('msg-at').value; update(); });
+    [['msg-aud', 'audience'], ['msg-target', 'target'], ['msg-when', 'when']].forEach(([id, key]) => $(id).addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-v]');
+      if (!b || b.disabled) return;
+      st[key] = b.dataset.v;
+      if (key === 'when' && st.when === 'later' && !st.at) {
+        const d = new Date(Date.now() + 3600e3);
+        d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5, 0, 0);
+        st.at = localInput(d);
+        $('msg-at').value = st.at;
+      }
+      update();
+    }));
+    $('msg-scroll').addEventListener('scroll', () => root.classList.toggle('is-scrolled', $('msg-scroll').scrollTop > 4), { passive: true });
+
+    async function loadAudience() {
+      const { data, error } = await sb.rpc('message_audience');
+      if (error) { $('msg-err').textContent = cloudError(error); return; }
+      aud = data;
+      const pristine = snapshot() === initial;   // réglage adapté à la fiche : pas une modification du restaurateur
+      if (!aud.loyalty_card && st.audience !== 'followers') st.audience = 'followers';
+      if (!aud.loyalty_active && st.target === 'loyalty') st.target = 'fiche';
+      if (pristine) initial = snapshot();
+      if (!root.hidden) update();
+    }
+
+    function open() {
+      const me = currentUser();
+      if (!me || !me.pro || !me.pro.merchantId) return;
+      st = { emoji: '📣', title: '', body: '', audience: 'all', target: 'fiche', when: 'now', at: '' };
+      aud = null;
+      lastFocus = document.activeElement;
+      $('msg-err').textContent = '';
+      $('msg-at').min = localInput(new Date());
+      $('msg-at').max = localInput(new Date(Date.now() + 14 * 864e5));
+      fill();
+      initial = snapshot();
+      root.hidden = false;
+      root.classList.remove('is-closing', 'is-scrolled');
+      $('msg-scroll').scrollTop = 0;
+      document.body.classList.add('lst-open');
+      root.focus({ preventScroll: true });
+      loadAudience();
+    }
+    function close() {
+      if (root.hidden) return;
+      root.classList.add('is-closing');
+      document.body.classList.remove('lst-open');
+      setTimeout(() => { root.hidden = true; root.classList.remove('is-closing'); }, reduceMotion ? 0 : 240);
+      if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+    }
+    function cancel() {
+      if (snapshot() !== initial && !window.confirm('Abandonner cette notification ?')) return;
+      close();
+    }
+    $('msg-cancel').addEventListener('click', cancel);
+    root.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); cancel(); return; }   // l'espace restaurateur derrière reste ouvert
+      if (ev.key !== 'Tab') return;
+      const items = [...root.querySelectorAll('button, input, textarea, [tabindex="0"]')].filter((el) => !el.disabled && el.offsetParent !== null && el.tabIndex >= 0);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      if (ev.shiftKey && (document.activeElement === first || document.activeElement === root)) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+    });
+
+    $('msg-send').addEventListener('click', async () => {
+      if (blocker() || busy) return;
+      const n = count(), at = sendAt();
+      if (!at && !window.confirm('Envoyer maintenant cette notification à ' + plural(n, 'client', 'clients') + ' ?\n\nElle ne pourra plus être retirée de leur téléphone.')) return;
+      busy = true;
+      update();
+      const { data, error } = await Loader.run(sb.rpc('send_merchant_message', {
+        p_title: st.title.trim() || null, p_body: st.body.trim(), p_emoji: st.emoji, p_audience: st.audience, p_target: st.target,
+        p_send_at: at ? at.toISOString() : null,
+      }), at ? 'Programmation…' : 'Envoi…');
+      busy = false;
+      if (error) { $('msg-err').textContent = cloudError(error); update(); loadAudience(); return; }
+      initial = snapshot();
+      close();
+      const me = currentUser();
+      if (data.status === 'sent') {
+        Push.send(me.pro.merchantId);
+        toast(data.recipients ? 'Notification envoyée à ' + plural(data.recipients, 'client', 'clients') + '.' : 'Notification envoyée.');
+      } else toast('Notification programmée : envoi ' + whenFr(new Date(data.send_at)) + '.');
+      render(me);
+    });
+
+    /** Bloc « Notifications aux clients » de l'onglet « Publier » : programmées, puis envoyées (13 mois). */
+    let renderToken = 0;
+    async function render(account) {
+      const r = myRestaurant(account);
+      $('pd-msgs').hidden = !(r && r.published);
+      if (!r || !r.published) return;
+      const token = ++renderToken;
+      const { data, error } = await sb.from('merchant_messages').select('id, emoji, title, body, audience, send_at, status, recipients, note, sent_at')
+        .order('send_at', { ascending: false }).limit(20);
+      if (token !== renderToken) return;
+      const ul = $('pd-msg-list');
+      ul.textContent = '';
+      if (error) { const li = document.createElement('li'); li.className = 'ml-empty'; li.textContent = cloudError(error); ul.appendChild(li); return; }
+      list = data || [];
+      list = [...list.filter((m) => m.status === 'scheduled').sort((a, b) => new Date(a.send_at) - new Date(b.send_at)), ...list.filter((m) => m.status !== 'scheduled').sort((a, b) => new Date(b.send_at) - new Date(a.send_at))];
+      if (!list.length) {
+        const li = document.createElement('li'); li.className = 'ml-empty';
+        li.textContent = 'Aucune notification envoyée. Plat du jour, ouverture exceptionnelle, dernière minute : prévenez vos clients en un instant.';
+        ul.appendChild(li);
+        return;
+      }
+      list.slice(0, 8).forEach((m) => {
+        const li = document.createElement('li');
+        li.className = m.status === 'scheduled' ? 'is-sched' : m.status === 'canceled' ? 'is-off' : '';
+        li.innerHTML = '<span class="ml-ico" aria-hidden="true"></span><div class="ml-txt"><b></b><p></p><small></small></div>';
+        li.querySelector('.ml-ico').textContent = m.emoji || '📣';
+        li.querySelector('b').textContent = m.title || m.body;
+        li.querySelector('p').textContent = m.title ? m.body : '';
+        li.querySelector('p').hidden = !m.title;
+        li.querySelector('small').textContent = m.status === 'scheduled' ? 'Programmée : ' + whenFr(new Date(m.send_at)) + ' · ' + AUD[m.audience]
+          : m.status === 'sent' ? 'Envoyée ' + whenFr(new Date(m.sent_at || m.send_at)) + ' · ' + plural(m.recipients || 0, 'client', 'clients')
+          : 'Annulée' + (m.note && m.note !== 'Annulée par le restaurateur' ? ' : ' + m.note.toLowerCase() : '');
+        if (m.status === 'scheduled') {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'link-btn'; b.textContent = 'Annuler';
+          b.setAttribute('aria-label', 'Annuler la notification programmée « ' + (m.title || m.body) + ' »');
+          b.addEventListener('click', async () => {
+            if (!window.confirm('Annuler cette notification programmée ?')) return;
+            const { data: ok, error: e } = await sb.rpc('cancel_merchant_message', { p_id: m.id });
+            if (e) { toast(cloudError(e)); return; }
+            toast(ok ? 'Notification annulée.' : 'Trop tard : elle est déjà partie.');
+            render(currentUser());
+          });
+          li.appendChild(b);
+        }
+        ul.appendChild(li);
+      });
+    }
+    $('pd-msg-new').addEventListener('click', open);
+    return { open, close, render, isOpen: () => !root.hidden };
   })();
 
   /* ---------- Après l'abonnement : étape facultative « Carte de fidélité » ---------- */
@@ -15613,9 +16122,9 @@
       const off = $('ps-publish-off');
       off.hidden = s.live;
       off.textContent = s.suspended ? 'Votre fiche est suspendue : publication impossible.'
-        : s.hidden ? 'Votre fiche est masquée : remettez-la en ligne (onglet « Ma fiche ») pour publier des stories et des promotions.'
-        : s.awaitingReview ? 'Votre fiche est en cours de vérification par l\'équipe FlashMiam : vous pourrez publier des stories et des promotions dès qu\'elle sera en ligne.'
-        : 'Terminez votre inscription pour publier des stories et des promotions.';
+        : s.hidden ? 'Votre fiche est masquée : remettez-la en ligne (onglet « Ma fiche ») pour publier des stories, des promotions et des notifications.'
+        : s.awaitingReview ? 'Votre fiche est en cours de vérification par l\'équipe FlashMiam : vous pourrez publier des stories, des promotions et des notifications dès qu\'elle sera en ligne.'
+        : 'Terminez votre inscription pour publier des stories, des promotions et des notifications.';
       // Lien direct vers ce qui débloque la publication
       const goTo = s.suspended || s.awaitingReview ? null : s.hidden ? ['Remettre en ligne', () => setTab('fiche')] : ['Compléter mon compte', () => setTab('todo')];
       if (!s.live && goTo) {
@@ -15624,6 +16133,7 @@
         b.addEventListener('click', goTo[1]);
         off.append(' ', b);
       }
+      Messages.render(s.account);
       renderStoryAdmin(s.account);
       renderPromoAdmin(s.account);
     }
@@ -16194,6 +16704,15 @@
   const prettyVisitCode = (t) => t.slice(0, 4) + '-' + t.slice(4, 8) + '-' + t.slice(8);
   /** Lien du QR code : lu par l'appareil photo d'un téléphone, il ouvre directement le scanner du restaurateur. */
   const visitLink = (t) => location.origin + location.pathname + '#visite=' + t;
+  /** Code fixe de la carte de fidélité ajoutée au Wallet (Apple ou Google) : 20 caractères, affichés par groupes de 5. */
+  const WALLET_CODE_RE = /^[0-9A-HJKMNP-TV-Z]{20}$/;
+  const prettyWalletCode = (t) => t.replace(/(.{5})(?=.)/g, '$1 ');
+  function walletCodeFrom(text) {
+    const s = String(text || '').trim();
+    if (s.length > 27 || !/^[0-9A-Za-z -]+$/.test(s)) return null;
+    const code = normVisitCode(s);
+    return WALLET_CODE_RE.test(code) ? code : null;
+  }
   /** Code de visite contenu dans un texte lu (lien FlashMiam ou code seul) ; null si ce n'est pas un QR code FlashMiam. */
   function visitCodeFrom(text) {
     const s = String(text || '').trim();
@@ -16719,7 +17238,7 @@
       next();
     }
     function onRead(text) {
-      const code = visitCodeFrom(text);
+      const code = visitCodeFrom(text) || walletCodeFrom(text);
       if (!code) {
         if (Date.now() - wrongAt > 2500) { wrongAt = Date.now(); help('Ce n\'est pas un QR code FlashMiam', true); setTimeout(() => { if (!busy && Date.now() - wrongAt >= 2400) help(HELP); }, 2500); }
         return;
@@ -16738,7 +17257,10 @@
       help('Vérification…');
       buzz(15);
       let data = null, error = null;
-      try { ({ data, error } = await sb.rpc('redeem_visit_pass', { p_token: code })); } catch (e) { error = e; }
+      const wallet = WALLET_CODE_RE.test(code);   // carte du Wallet : la base crée un passage de visite pour ce client
+      try {
+        ({ data, error } = await (wallet ? sb.rpc('redeem_wallet_code', { p_code: code }) : sb.rpc('redeem_visit_pass', { p_token: code })));
+      } catch (e) { error = e; }
       if (!isOpen()) { busy = false; return; }
       if (error) {
         show('bad', 'Vérification impossible', /Failed to fetch|NetworkError|Load failed/i.test(error.message || '') ? 'Pas de connexion internet : réessayez dans un instant.' : cloudError(error), { wait: 4000 });
@@ -16755,9 +17277,10 @@
           // Récompense à remettre, ou montant de l'addition à saisir (carte à points) : pas de passage automatique au client suivant
           const hold = !!(L && ((L.available && L.available.length) || L.needs_amount));
           show('ok', d.promo_title ? 'Offre validée' : 'Visite validée', n > 1 ? nth(n) + ' visite de ce client chez vous' : 'Première visite de ce client chez vous', {
-            offer, warn: d.promo_used_today ? '⚠️ Ce client a déjà profité de cette offre aujourd\'hui.' : '', loyal: L || null, token: code,
+            offer, warn: d.promo_used_today ? '⚠️ Ce client a déjà profité de cette offre aujourd\'hui.' : '', loyal: L || null, token: d.token || code,
             wait: hold ? 0 : d.promo_title || d.promo_used_today ? 9000 : 2600 });
           setTimeout(loadSummary, 800);
+          if (L) Wallet.sync();   // carte du Wallet du client (s'il en a une) mise à jour tout de suite
           break;
         }
         case 'duplicate': {
@@ -16768,7 +17291,9 @@
         case 'used': show('bad', 'QR code déjà utilisé', 'Chaque QR code ne sert qu\'une fois : le client doit afficher son nouveau QR code.', { wait: 4000 }); break;
         case 'expired': show('warn', 'QR code expiré', 'Demandez au client de rouvrir « Valider ma visite » : un nouveau QR code s\'affiche aussitôt.', { wait: 4500 }); break;
         case 'other_restaurant': show('bad', 'Pas pour votre restaurant', 'Ce QR code a été créé pour un autre restaurant.', { wait: 4000 }); break;
-        default: show('bad', 'QR code inconnu', how === 'manual' ? 'Vérifiez le code tapé (10 caractères, sous le QR code du client).' : 'Ce QR code n\'est pas valable.', { wait: 4000 });
+        default: show('bad', wallet ? 'Carte inconnue' : 'QR code inconnu', how === 'manual'
+          ? (wallet ? 'Vérifiez le code tapé (20 caractères, sous le QR code de la carte du Wallet).' : 'Vérifiez le code tapé (10 caractères, sous le QR code du client).')
+          : wallet ? 'Cette carte du Wallet n\'est plus valable : le client peut l\'ajouter à nouveau depuis sa fiche.' : 'Ce QR code n\'est pas valable.', { wait: 4000 });
       }
     }
     const ICONS = {
@@ -16899,15 +17424,16 @@
     }
     $('scan-type').addEventListener('click', () => setManual(true));
     $('scan-code').addEventListener('input', () => {
-      const raw = normVisitCode($('scan-code').value).slice(0, 10);
-      const shown = raw.length > 8 ? prettyVisitCode(raw) : raw.length > 4 ? raw.slice(0, 4) + '-' + raw.slice(4) : raw;
+      // Code de visite (10 caractères, K7P4-QX9M-2T) ou code de la carte du Wallet (20, par groupes de 5)
+      const raw = normVisitCode($('scan-code').value).slice(0, 20);
+      const shown = raw.length > 10 ? prettyWalletCode(raw) : raw.length > 8 ? prettyVisitCode(raw) : raw.length > 4 ? raw.slice(0, 4) + '-' + raw.slice(4) : raw;
       if ($('scan-code').value !== shown) $('scan-code').value = shown;
-      $('scan-code-go').disabled = !VISIT_CODE_RE.test(raw);
+      $('scan-code-go').disabled = !VISIT_CODE_RE.test(raw) && !WALLET_CODE_RE.test(raw);
     });
     $('scan-manual').addEventListener('submit', (ev) => {
       ev.preventDefault();
       const code = normVisitCode($('scan-code').value);
-      if (VISIT_CODE_RE.test(code)) handle(code, 'manual');
+      if (VISIT_CODE_RE.test(code) || WALLET_CODE_RE.test(code)) handle(code, 'manual');
     });
     $('scan-torch').addEventListener('click', async () => {
       const on = $('scan-torch').getAttribute('aria-pressed') !== 'true';
@@ -17090,10 +17616,10 @@
         { el: examplePin, title: 'Touchez un restaurant pour ouvrir sa fiche', round: true, example: true, tap: 'shop' },
         { el: () => $('shop-visit'), title: 'Touchez ce bouton pour afficher votre QR code', tap: 'qr', demo: true, follow: true },
         { el: () => $('vp-stage'), title: 'Montrez ce QR code en caisse pour profiter de l\'offre', follow: true, qr: true },
+        // Puis les offres du restaurant, plus bas dans la fiche (le QR code se ferme) : la toucher ouvre son propre QR code
+        { el: offerBtn, title: 'Chaque offre a aussi son QR code : touchez-la pour en profiter en caisse', follow: true, offer: true, tap: 'offer' },
         // Pour finir : la croix ferme le QR code et la fiche, puis la carte recule sur tous les restaurants de la ville
         { el: () => $('vp-close'), title: 'Touchez la croix pour fermer le QR code', circle: true, tap: 'close' },
-        // Puis les offres du restaurant, plus bas dans la fiche : chacune a son propre QR code
-        { el: offerBtn, title: 'Chaque offre a aussi son QR code : touchez-la pour en profiter en caisse', follow: true, offer: true },
       ];
     }
     let cardH = 0;          // hauteur visée de la bulle (pendant qu'elle change de taille)
@@ -17262,9 +17788,9 @@
         $('tour-hello').hidden = !st.hello;
         card.classList.toggle('is-hello', !!st.hello);
         // « Touchez le bouton / la croix » : on attend le geste (le bouton Suivant disparaît), sauf si l'élément est introuvable
-        const mustTap = (st.tap === 'qr' || st.tap === 'close') && !!(st.el && visible(st.el()));
+        const mustTap = (st.tap === 'qr' || st.tap === 'offer' || st.tap === 'close') && !!(st.el && visible(st.el()));
         $('tour-next').hidden = mustTap;
-        $('tour-next').textContent = i === steps.length - 1 || (st.tap === 'qr' && !mustTap) ? 'C\'est parti !' : st.tap === 'shop' ? 'Ouvrir la fiche' : 'Suivant';
+        $('tour-next').textContent = i === steps.length - 1 || ((st.tap === 'qr' || st.tap === 'offer') && !mustTap) ? 'C\'est parti !' : st.tap === 'shop' ? 'Ouvrir la fiche' : 'Suivant';
         $('tour-dots').innerHTML = steps.map((_, k) => '<i' + (k === i ? ' class="is-on"' : '') + '></i>').join('');
         // 2. La bulle prend sa nouvelle taille en douceur (de l'ancienne hauteur à la nouvelle) en glissant vers sa place
         card.style.height = 'auto';
@@ -17330,6 +17856,10 @@
         await until(() => sheet.classList.contains('is-open') && settled(sheet), 1500);  // la fiche a fini de monter
         await revealIn($('shop-visit'));
         await until(() => settled(sheet), 300);
+        // Restaurant sans offre utilisable : pas d'étape des offres (le compte des étapes reste juste)
+        const o = offerBtn();
+        if (!o || o.offsetParent === null) steps = steps.filter((st) => !st.offer);
+        return true;
       });
     }
     /** Étape « touchez ce bouton » : le QR code s'ouvre (comme hors du guide) ; le guide le montre une fois affiché. */
@@ -17356,10 +17886,17 @@
       if (sheetOpen) closeShop();
       setTimeout(showAllShops, sheetOpen && !reducedMotion() ? 380 : 0);
     }
-    /** Étape « touchez la croix » : le QR code se ferme et la fiche descend jusqu'aux offres (sans offre : fin du guide). */
-    function closeQrFromTour() {
-      const offer = steps[i + 1] && steps[i + 1].offer && offerBtn();
-      if (!offer) { moveTo(i, async () => false); return; }
+    /**
+     * Après le QR code de la visite : il se ferme et la fiche descend jusqu'à la première offre. Restaurant sans offre
+     * utilisable : l'étape des offres est retirée, et l'on passe directement à la croix (QR code toujours ouvert).
+     */
+    function toOffers() {
+      const offer = offerBtn();
+      if (!offer || offer.offsetParent === null) {
+        steps.splice(i + 1, 1);
+        show(i + 1);
+        return;
+      }
       moveTo(i + 1, async () => {
         VisitPass.close();
         await until(() => !VisitPass.isOpen(), 600);
@@ -17367,10 +17904,31 @@
         return true;
       });
     }
-    const act = () => (steps[i].tap === 'qr' ? openQrFromTour() : steps[i].tap === 'close' ? closeQrFromTour() : openFromTour());
-    const next = () => { if (busy) return; if (steps[i].tap) act(); else if (i < steps.length - 1) show(i + 1); else if (steps[i].offer) finish(); else end(); };
+    /** Étape « touchez l'offre » : son QR code s'ouvre (avec l'offre), puis le guide montre la croix pour le fermer. */
+    function openOfferFromTour() {
+      const btn = offerBtn();
+      if (!visible(btn)) { moveTo(i, async () => false); return; }   // offre introuvable : fin du guide
+      moveTo(i + 1, async () => {
+        btn.click();
+        if (!await until(() => VisitPass.isOpen(), 600)) return false;
+        const panel = document.querySelector('#visit-pass .vp-panel');
+        await until(() => settled(panel), 700);
+        await until(() => $('vp-stage').dataset.state !== 'loading', 1500);
+        return true;
+      });
+    }
+    const act = () => ({ qr: openQrFromTour, offer: openOfferFromTour, close: finish }[steps[i].tap] || openFromTour)();
+    const next = () => {
+      if (busy) return;
+      if (steps[i].tap) act();
+      else if (steps[i].qr && steps[i + 1] && steps[i + 1].offer) toOffers();
+      else if (i < steps.length - 1) show(i + 1);
+      else if (role === 'client') finish();
+      else end();
+    };
     const prev = () => {
-      if (i <= 0 || busy || steps[i].offer) return;
+      // Pas de retour une fois le QR code de la visite fermé (offre, puis QR code de l'offre)
+      if (i <= 0 || busy || steps[i].offer || (steps[i].tap === 'close' && steps[i - 1].offer)) return;
       if (steps[i].qr && VisitPass.isOpen()) VisitPass.close();
       if (steps[i - 1].tap === 'shop' && $('shop-sheet').classList.contains('is-open')) closeShop();
       show(i - 1);
@@ -17624,6 +18182,14 @@
           list.appendChild(b);
         });
         body.appendChild(list);
+        // Wallet du téléphone ouvert : où trouver le bouton (onglet « Fidélité » de la fiche, carte en service)
+        Wallet.kinds().then((k) => {
+          if (!k.length || !list.isConnected) return;
+          const p = document.createElement('p');
+          p.className = 'lg-foot mycards-wallet';
+          p.textContent = 'Pour ajouter une carte au Wallet de votre téléphone, touchez-la, puis « ' + (k[0] === 'apple' ? 'Ajouter à Apple Wallet' : 'Ajouter à Google Wallet') + ' ».';
+          list.after(p);
+        });
       }
       // Réglage général des e-mails de fidélité (chaque restaurant se règle aussi dans l'onglet « Fidélité » de sa fiche)
       const me = currentUser();

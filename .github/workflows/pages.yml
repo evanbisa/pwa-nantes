@@ -56,6 +56,8 @@ jobs:
           # Politique de sécurité du contenu (CSP) recalculée sur les pages publiées : toujours à jour
           node scripts/csp.mjs "$RUNNER_TEMP/site/index.html" "$RUNNER_TEMP/site/confidentialite.html" "$RUNNER_TEMP/site/conditions.html"
           cp -r vendor "$RUNNER_TEMP/site/"   # bibliothèque Supabase (servie par le site lui-même)
+          # Badges officiels « Ajouter à Apple Wallet / Google Wallet », s'ils ont été déposés (voir assets/wallet/README.md)
+          if ls assets/wallet/*.svg >/dev/null 2>&1; then mkdir -p "$RUNNER_TEMP/site/assets/wallet" && cp assets/wallet/*.svg "$RUNNER_TEMP/site/assets/wallet/"; fi
           cp -r web/out "$RUNNER_TEMP/site/app"
           touch "$RUNNER_TEMP/site/.nojekyll"
           # Version publiée (numéro du commit) : les vérifications en ligne attendent qu'elle soit arrivée

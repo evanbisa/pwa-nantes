@@ -1271,6 +1271,145 @@ reset role;
 select t.ok((select balance = 51 from loyalty_members where user_id = '33333333-3333-3333-3333-333333333333'), 'carte arrêtée : aucun point ajouté');
 select set_config('request.jwt.claims', '', false);
 
+-- ===== Notifications personnalisées des restaurateurs (messages) =====
+reset role;
+select set_config('request.jwt.claims', '', false);
+update loyalty_members set mails = true where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005';
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false);
+set role authenticated;
+select t.fails($$select public.send_merchant_message(null, 'Coucou', null, 'all', 'fiche')$$, 'messages : un client ne peut pas en envoyer');
+select t.fails($$select public.message_audience()$$, 'messages : totaux réservés aux restaurateurs');
+select t.fails($$insert into merchant_messages (merchant_id, body, audience, send_at) values ('aaaaaaaa-0000-0000-0000-000000000005', 'Spam', 'all', now())$$, 'messages : écriture directe impossible');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select (x ->> 'loyalty')::int >= 1 and (x ->> 'all')::int >= (x ->> 'loyalty')::int and (x ->> 'week_used')::int = 0
+  from (select public.message_audience() x) q), 'messages : le restaurateur voit combien de clients le recevraient (totaux)');
+select t.fails($$select public.send_merchant_message(null, 'Commandez sur https://pirate.example', null, 'all', 'fiche')$$, 'messages : lien refusé');
+select t.fails($$select public.send_merchant_message(null, 'Coucou', '<b>', 'all', 'fiche')$$, 'messages : icône hors liste refusée');
+select t.fails($$select public.send_merchant_message(null, repeat('a', 141), null, 'all', 'fiche')$$, 'messages : plus de 140 caractères refusé');
+select t.fails($$select public.send_merchant_message(repeat('a', 41), 'Coucou', null, 'all', 'fiche')$$, 'messages : titre de plus de 40 caractères refusé');
+select t.fails($$select public.send_merchant_message(null, '   ', null, 'all', 'fiche')$$, 'messages : message vide refusé');
+select t.fails($$select public.send_merchant_message(null, 'Coucou', null, 'tout le monde', 'fiche')$$, 'messages : destinataires inconnus refusés');
+select t.fails($$select public.send_merchant_message(null, 'Coucou', null, 'all', 'loyalty')$$, 'messages : page « fidélité » refusée quand la carte n''est pas en service');
+select t.fails($$select public.send_merchant_message(null, 'Coucou', null, 'all', 'fiche', now() + interval '20 days')$$, 'messages : envoi au-delà de 14 jours refusé');
+select set_config('test.msg', public.send_merchant_message('Menu du jour', 'Burger   maison + frites à 9,90 €', '🍔', 'all', 'menu')::text, false);
+select t.ok((select x ->> 'status' = 'sent' and (x ->> 'recipients')::int >= 1 from (select current_setting('test.msg')::jsonb x) q), 'messages : envoyé tout de suite aux clients');
+select t.fails($$select public.send_merchant_message(null, 'Encore moi', null, 'all', 'fiche')$$, 'messages : une notification par jour au plus');
+select t.ok((select count(*) = 1 from merchant_messages), 'messages : le restaurateur voit les siens');
+reset role;
+select t.ok((select count(*) = 1 and bool_and(title = '🍔 Chez Sam' and body = E'Menu du jour\nBurger maison + frites à 9,90 €' and tab = 'menu' and ref_id = (current_setting('test.msg')::jsonb ->> 'id')::uuid)
+  from notifications where kind = 'message' and user_id = '33333333-3333-3333-3333-333333333333'), 'messages : notification de la cliente (icône, nom du restaurant, titre, texte, page)');
+-- Semaine suivante : 3 messages au plus (lundi, mardi, mercredi), un par jour
+select set_config('test.mon', ((date_trunc('week', now() at time zone 'Europe/Paris') + interval '7 days 10 hours') at time zone 'Europe/Paris')::text, false);
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select x ->> 'status' = 'scheduled' from (select public.send_merchant_message(null, 'Lundi', '☀️', 'followers', 'fiche', current_setting('test.mon')::timestamptz) x) q), 'messages : programmé (lundi prochain)');
+select t.fails($$select public.send_merchant_message(null, 'Lundi bis', null, 'all', 'fiche', current_setting('test.mon')::timestamptz + interval '3 hours')$$, 'messages programmés : un par jour aussi');
+select set_config('test.tue', (public.send_merchant_message(null, 'Mardi', null, 'all', 'offers', current_setting('test.mon')::timestamptz + interval '1 day') ->> 'id'), false);
+select t.ok((public.send_merchant_message(null, 'Mercredi', null, 'loyalty', 'fiche', current_setting('test.mon')::timestamptz + interval '2 days') ->> 'status') = 'scheduled', 'messages : 3e de la semaine accepté');
+select t.fails($$select public.send_merchant_message(null, 'Jeudi', null, 'all', 'fiche', current_setting('test.mon')::timestamptz + interval '3 days')$$, 'messages : 4e de la même semaine refusé');
+select t.ok(public.cancel_merchant_message(current_setting('test.tue')::uuid), 'messages : un message programmé s''annule');
+select t.ok((public.send_merchant_message(null, 'Jeudi', null, 'all', 'fiche', current_setting('test.mon')::timestamptz + interval '3 days') ->> 'status') = 'scheduled', 'messages : place libérée par l''annulation');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', false);
+set role authenticated;
+select t.ok(not public.cancel_merchant_message((select id from merchant_messages limit 1)), 'messages : un autre restaurateur ne peut pas annuler (ni lire) ceux de Sam');
+select t.ok((select count(*) = 0 from merchant_messages where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005'), 'messages : invisibles pour un autre restaurateur');
+reset role;
+-- Arrivée à l'heure (tâche planifiée) ; trop en retard : annulé
+update merchant_messages set send_at = now() - interval '1 minute' where body = 'Lundi';
+update merchant_messages set send_at = now() - interval '4 hours' where body = 'Mercredi';
+set role service_role;
+select t.ok(public.release_merchant_messages() >= 0, 'messages programmés : envoyés par la tâche planifiée');
+reset role;
+select t.ok((select status = 'sent' from merchant_messages where body = 'Lundi') and (select status = 'canceled' and note = 'Pas envoyée à temps' from merchant_messages where body = 'Mercredi'),
+  'messages : parti à l''heure ; trop en retard (plus de 3 h) : annulé');
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false);
+set role authenticated;
+select t.ok(t.affected($$update profiles set notify_messages = false where id = '33333333-3333-3333-3333-333333333333'$$) = 1, 'messages : la cliente les refuse dans ses réglages');
+select t.fails($$select public.release_merchant_messages()$$, 'messages : envoi des messages programmés réservé au serveur');
+reset role;
+select t.ok((select count(*) = 0 from private.message_recipients('aaaaaaaa-0000-0000-0000-000000000005', 'all') where user_id = '33333333-3333-3333-3333-333333333333'), 'messages : plus envoyés à une cliente qui les refuse');
+update profiles set notify_messages = true where id = '33333333-3333-3333-3333-333333333333';
+
+-- ===== Carte de fidélité dans le Wallet (Apple, Google) =====
+set role anon;
+select t.ok((select not apple_on and not google_on from wallet_settings), 'wallet : réglages lisibles par tous (fermé par défaut)');
+select t.fails($$select public.wallet_request('aaaaaaaa-0000-0000-0000-000000000005', 'apple')$$, 'wallet : visiteur sans compte refusé');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false);
+set role authenticated;
+select t.fails($$select public.wallet_request('aaaaaaaa-0000-0000-0000-000000000005', 'apple')$$, 'wallet : pas encore ouvert');
+select t.fails($$update wallet_settings set apple_on = true$$, 'wallet : un client ne peut pas l''ouvrir');
+reset role;
+update wallet_settings set apple_on = true, google_on = true;
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false);
+set role authenticated;
+select t.fails($$select public.wallet_request('aaaaaaaa-0000-0000-0000-000000000005', 'apple')$$, 'wallet : carte arrêtée, pas d''ajout');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+insert into merchant_addons (merchant_id, addon) values ('aaaaaaaa-0000-0000-0000-000000000005', 'loyalty');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', false);
+set role authenticated;
+select set_config('test.w', public.wallet_request('aaaaaaaa-0000-0000-0000-000000000005', 'apple')::text, false);
+select t.ok((select x ->> 'serial' ~ '^[0-9a-f]{32}$' and x ->> 'link' ~ '^[0-9a-f]{32}$' from (select current_setting('test.w')::jsonb x) q), 'wallet : la cliente obtient un lien de téléchargement Apple');
+select t.ok((public.wallet_request('aaaaaaaa-0000-0000-0000-000000000005', 'google') ->> 'serial') = (current_setting('test.w')::jsonb ->> 'serial'), 'wallet : même carte pour Google');
+select t.fails($$select * from wallet_passes$$, 'wallet : codes et jetons illisibles depuis le site');
+select t.fails($$select public.wallet_pass_data(current_setting('test.w')::jsonb ->> 'serial')$$, 'wallet : données de la carte réservées au serveur');
+select t.fails($$select public.wallet_pass_by_link(current_setting('test.w')::jsonb ->> 'link')$$, 'wallet : lien lu par le serveur seulement');
+select t.fails($$select public.redeem_wallet_code('0000000000')$$, 'wallet : une cliente ne peut pas scanner');
+reset role;
+select set_config('test.wcode', (select code from wallet_passes where serial = current_setting('test.w')::jsonb ->> 'serial'), false);
+select t.ok((select code ~ '^[0-9A-HJKMNP-TV-Z]{20}$' and auth_token ~ '^[0-9a-f]{40}$' and (select count(distinct code) = count(*) from wallet_passes) from wallet_passes
+  where serial = current_setting('test.w')::jsonb ->> 'serial'), 'wallet : QR code de 20 caractères et jeton Apple tirés au hasard');
+set role service_role;
+select t.ok(public.wallet_pass_by_link(current_setting('test.w')::jsonb ->> 'link') = current_setting('test.w')::jsonb ->> 'serial', 'wallet : lien valable → carte');
+select t.ok(public.wallet_pass_by_link('00000000000000000000000000000000') is null, 'wallet : lien inconnu → rien');
+select t.ok((select x ->> 'code' = current_setting('test.wcode') and (x -> 'merchant' ->> 'name') = 'Chez Sam' and (x ->> 'balance')::int = 51 and x -> 'card' ->> 'unit' = 'point'
+  from (select public.wallet_pass_data(current_setting('test.w')::jsonb ->> 'serial') x) q), 'wallet : la carte affiche le solde et le restaurant');
+select t.ok(public.wallet_register('device-1', 'aabbccddeeff00112233445566778899aabbccdd', current_setting('test.w')::jsonb ->> 'serial') = 'created', 'wallet : iPhone inscrit (201)');
+select t.ok(public.wallet_register('device-1', 'aabbccddeeff00112233445566778899aabbccdd', current_setting('test.w')::jsonb ->> 'serial') = 'exists', 'wallet : déjà inscrit (200)');
+select t.ok((select jsonb_array_length(x -> 'serials') = 1 from (select public.wallet_serials('device-1', null) x) q), 'wallet : liste des cartes de l''appareil');
+select set_config('test.wlast', (public.wallet_serials('device-1', null) ->> 'last'), false);
+select t.ok((select jsonb_array_length(x -> 'serials') = 0 from (select public.wallet_serials('device-1', current_setting('test.wlast')::bigint) x) q), 'wallet : rien de nouveau depuis le dernier repère');
+select public.claim_wallet_updates(500);
+reset role;
+update visits set visited_at = visited_at - interval '1 hour' where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005';
+-- Sam scanne le QR code de la carte du Wallet de Léa
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select set_config('test.wr', public.redeem_wallet_code(current_setting('test.wcode'))::text, false);
+select t.ok((select x ->> 'status' = 'ok' and (x ->> 'wallet')::boolean and x ->> 'token' ~ '^[0-9A-HJKMNP-TV-Z]{10}$' and x -> 'loyalty' is not null
+  from (select current_setting('test.wr')::jsonb x) q), 'wallet : QR code de la carte scanné en caisse → visite validée');
+select t.ok((public.loyalty_add_purchase(current_setting('test.wr')::jsonb ->> 'token', 1000) ->> 'balance')::int = 71, 'wallet : montant de l''addition saisi après le scan de la carte');
+select t.ok((public.redeem_wallet_code(current_setting('test.wcode')) ->> 'status') = 'duplicate', 'wallet : rescanné aussitôt → déjà validé');
+select t.ok((public.redeem_wallet_code('ZZZZZZZZZZZZZZZZZZZZ') ->> 'status') = 'unknown', 'wallet : code inconnu');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((public.redeem_wallet_code(current_setting('test.wcode')) ->> 'status') = 'other_restaurant', 'wallet : carte d''un autre restaurant refusée');
+reset role;
+set role service_role;
+select set_config('test.wq', public.claim_wallet_updates(500)::text, false);
+select t.ok((select jsonb_array_length(x) = 1 and x -> 0 ->> 'serial' = current_setting('test.w')::jsonb ->> 'serial' and (x -> 0 ->> 'google')::boolean
+  and x -> 0 -> 'tokens' = '["aabbccddeeff00112233445566778899aabbccdd"]' from (select current_setting('test.wq')::jsonb x) q), 'wallet : après la visite, la carte est à mettre à jour (iPhone et Google)');
+select t.ok(jsonb_array_length(public.claim_wallet_updates(500)) = 0, 'wallet : file vidée (une alerte par changement)');
+select public.requeue_wallet_updates(array[current_setting('test.w')::jsonb ->> 'serial', 'ffffffffffffffffffffffffffffffff']);
+select t.ok((select jsonb_array_length(x) = 1 and x -> 0 ->> 'serial' = current_setting('test.w')::jsonb ->> 'serial'
+  from (select public.claim_wallet_updates(500) x) q), 'wallet : échec passager → carte remise en file (carte inconnue ignorée)');
+select t.ok((select jsonb_array_length(x -> 'serials') = 1 from (select public.wallet_serials('device-1', current_setting('test.wlast')::bigint) x) q), 'wallet : l''iPhone retrouve la carte changée');
+select public.wallet_unregister('device-1', current_setting('test.w')::jsonb ->> 'serial');
+reset role;
+select t.ok((select count(*) = 0 from wallet_devices) and (select count(*) = 0 from wallet_registrations), 'wallet : carte retirée de l''iPhone → appareil oublié');
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+select t.fails($$ select public.requeue_wallet_updates(array['x']) $$, 'wallet : remise en file réservée au serveur');
+reset role;
+select set_config('request.jwt.claims', '', false);
+
 \set QUIET off
 select (case when ok then '  ✔ ' else '  ✘ ' end) || label as resultat from t.results order by n;
 select count(*) filter (where not ok) as echecs, count(*) as total from t.results;

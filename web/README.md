@@ -19,6 +19,7 @@ Zone couverte : La Roche-sur-Yon et sa couronne.
 | 9 | **Inscription en questions** (une par écran : prénom, sexe, âge, e-mail, mot de passe), animée ; sexe et âge facultatifs, modifiables dans le profil ; « Votre public » (sexe, âge) dans les statistiques du restaurateur, à partir de 5 personnes | ✅ sur le site complet ; migration `20261026090000_demographics.sql` |
 | 7 | **Espace restaurateur** (plein écran sur téléphone, grand panneau sur ordinateur ; onglets Accueil, Statistiques, Publier, Avis, Ma fiche) et **statistiques détaillées** : provenance des visites, heures, menu, photos, itinéraires, appels, partages, avis lus, lien Google, vues / « j'aime » / clics de chaque story, clics sur chaque offre, plats aimés, abonnés gagnés et perdus, clients qui reviennent ; comparaison avec la période précédente (7, 30 ou 90 jours) ; masquer temporairement sa fiche | ✅ sur le site complet (`../index.html`) ; migration `20261024090000_analytics.sql` |
 | 6 | Avis (1 à 5 étoiles, réponse du restaurateur, signalement), notifications (promos et stories des restaurants suivis, avis, réponses), alertes push, recherche par plat avec budget, partage d'une fiche, « ferme bientôt » (contour orange moins d'une heure avant la fermeture), « Offres autour de moi » (de la plus proche à la plus lointaine) | ✅ sur le site complet (`../index.html`) ; migration `20261023090000_reviews_notifications.sql`, fonction `send-push` |
+| 10 | **Notifications personnalisées** des restaurateurs (aperçu en direct, envoi tout de suite ou programmé, une par jour et trois par semaine au plus) et **carte de fidélité dans Apple Wallet et Google Wallet** (mise à jour automatique, QR code fixe scanné en caisse) | prêt dans le code ; migration `20261204090000_messages_wallet.sql` **à appliquer**, fonction `wallet` à déployer, comptes Apple / Google à créer (voir 7 ter) |
 
 ## Connecter le projet à Supabase (≈ 15 min)
 
@@ -170,6 +171,63 @@ avec un lien de désinscription en un clic (en-tête `List-Unsubscribe`). Mise e
 3. Déployer la fonction, puis lancer une fois `supabase/manual/loyalty_mail_schedule.sql` (*SQL Editor*).
 4. Indiquer le service choisi dans `lib/legal/confidentialite.ts` (sous-traitant marqué `[À_COMPLÉTER]`).
 
+**Notifications personnalisées des restaurateurs** (migration `20261204090000_messages_wallet.sql`) : dans l'onglet
+« Publier » de son espace, le restaurateur écrit un message court (icône parmi 20, titre de 40 caractères facultatif,
+texte de 140 caractères, sans lien), choisit les destinataires (abonnés, clients de sa carte de fidélité, ou les deux),
+la page ouverte au toucher (fiche, menu, offres, carte de fidélité) et l'envoi (tout de suite ou à l'heure choisie,
+jusqu'à 14 jours à l'avance). Un aperçu montre la notification telle qu'elle s'affichera sur l'écran verrouillé.
+La base décide de tout (`send_merchant_message`) : fiche en ligne, **une notification par jour et trois par semaine au
+plus** (heure de Paris), destinataires qui acceptent les messages (`profiles.notify_messages`, réglable dans
+« Réglages des notifications » ; pour la carte, le réglage « Me prévenir » de chaque restaurant). Le restaurateur ne
+voit que le nombre de destinataires. L'alerte part par `send-push`, comme les autres notifications.
+Envoi à l'heure choisie : lancer une fois `supabase/manual/messages_wallet_schedule.sql` (*SQL Editor*), qui toutes
+les 5 minutes libère les messages arrivés à l'heure (`release_merchant_messages` ; un message en retard de plus de
+3 heures est annulé), puis appelle `send-push` et `wallet`.
+
+### 7 ter. Carte de fidélité dans le Wallet du téléphone (Apple Wallet, Google Wallet)
+`supabase/functions/wallet/` : le client ajoute sa carte de fidélité au Wallet de son téléphone (onglet « Fidélité »
+de la fiche). La carte montre le solde, la prochaine récompense et un **QR code fixe** que le restaurateur scanne en
+caisse comme le QR code de visite (`redeem_wallet_code` : mêmes règles, un passage de visite est créé pour ce client).
+Elle se met à jour seule après chaque visite ou récompense (file `wallet_updates`, vidée par la tâche planifiée et
+juste après un scan). Aucune donnée personnelle sur la carte : ni nom, ni e-mail, seulement le solde et le code.
+
+Tout est fermé tant que l'équipe ne l'ouvre pas : les boutons n'apparaissent que si `wallet_settings.apple_on` ou
+`google_on` vaut `true` (à changer dans *Table Editor* une fois les étapes ci-dessous faites).
+
+1. **Déployer la fonction `wallet` sans vérification du jeton** (*verify JWT* décoché) : les iPhone appellent son
+   service web sans jeton Supabase ; le client est authentifié par la fonction elle-même.
+2. **Apple Wallet** (compte Apple Developer payant, 99 € par an ; au nom de l'entreprise de préférence) :
+   - *Certificates, Identifiers & Profiles › Identifiers › Pass Type IDs* : créer un identifiant, par exemple
+     `pass.fr.flashmiam.fidelite`, puis son certificat (*Pass Type ID Certificate*, demande de signature créée avec
+     `openssl req -new -newkey rsa:2048 -nodes -keyout pass.key -out pass.csr -subj "/CN=FlashMiam"`).
+   - Convertir le certificat reçu : `openssl x509 -inform der -in pass.cer -out pass.pem`.
+   - Télécharger le certificat intermédiaire d'Apple **WWDR G4** (apple.com/certificateauthority) et le convertir de
+     la même façon.
+   - Secrets Supabase : `APPLE_PASS_TYPE_ID`, `APPLE_TEAM_ID` (10 caractères, en haut à droite du compte),
+     `APPLE_PASS_CERT` (contenu de `pass.pem`), `APPLE_PASS_KEY` (contenu de `pass.key`, non chiffré),
+     `APPLE_WWDR_CERT`.
+   - Alertes de mise à jour : par défaut avec le certificat de la carte (connexion HTTP/2 vers Apple avec certificat
+     client). **À vérifier une fois en ligne** : si les journaux de la fonction indiquent « alertes Apple impossibles »,
+     créer une clé APNs (*Keys*, case *Apple Push Notifications service*) et renseigner `APNS_KEY_ID` et `APNS_KEY`
+     (contenu du fichier `.p8`). Sans alertes, les cartes se mettent à jour quand le client les ouvre et tire vers le bas.
+3. **Google Wallet** (gratuit) :
+   - Console Google Pay & Wallet (pay.google.com/business/console) : créer un compte émetteur (*Issuer*) et noter son
+     identifiant (nombre) ; demander l'accès en production pour que tout le monde puisse ajouter la carte (avant cela,
+     seuls les comptes de test déclarés le peuvent).
+   - Google Cloud : activer l'API *Google Wallet*, créer un compte de service et sa clé JSON, puis ajouter l'adresse du
+     compte de service comme utilisateur de l'émetteur dans la console Wallet.
+   - Secrets Supabase : `GOOGLE_WALLET_ISSUER_ID` et `GOOGLE_WALLET_SA_KEY` (fichier JSON en entier).
+   - **À vérifier** (la documentation de Google n'a pas pu être relue en écrivant ce code) : l'ajout par lien court
+     (JWT qui ne contient que l'identifiant de la carte déjà créée), l'image de la bande servie par
+     `…/functions/v1/wallet/strip.png`, et le passage en production de la classe (créée « en revue »).
+4. `SITE_URL` (déjà utilisé par `loyalty-mail`) : adresse du site, pour les liens de la carte.
+5. **Badges officiels** : les déposer dans `../assets/wallet/` (voir son README), puis publier.
+6. Lancer une fois `supabase/manual/messages_wallet_schedule.sql`, puis passer `apple_on` / `google_on` à `true`.
+
+Images de la carte Apple (logo et icône) : `supabase/functions/wallet/assets.ts`, recréé à partir de
+`../icon-1024.png` par `python3 ../scripts/wallet-assets.py` (si le logo change). Une partie mal configurée ferme
+seulement le Wallet concerné (« Bientôt disponible ») ; l'erreur est écrite dans les journaux de la fonction.
+
 ### 8. Vérifications automatiques en ligne
 `.github/workflows/verifications.yml` (à chaque modification de `supabase/`, et chaque lundi) : depuis Internet,
 comme un visiteur, contrôle que SIRET / profils / e-mails restent inaccessibles, que la fonction refuse les appels
@@ -198,6 +256,9 @@ aussi le projet Supabase actif (l'offre gratuite le met en pause après 7 jours 
 | Notifications | `notifications` | leur destinataire | créées par la base uniquement (déclencheurs) ; le destinataire les marque lues ou les efface |
 | Appareils abonnés aux alertes | `push_subscriptions` | leur propriétaire | enregistrement par `register_push_subscription` ; lus par le serveur pour envoyer les alertes |
 | Clés du serveur d'alertes | `push_config` | personne (serveur uniquement) | la fonction `send-push` |
+| Notifications personnalisées des restaurateurs | `merchant_messages` | le restaurateur (les siennes ; le **nombre** de destinataires, jamais leur identité) | la base seulement (`send_merchant_message`, `cancel_merchant_message`, tâche planifiée) ; effacées après 13 mois |
+| Cartes du Wallet (numéro, code du QR code, jetons) | `wallet_passes`, `wallet_devices`, `wallet_registrations`, `wallet_updates` | personne (serveur uniquement) | la base (`wallet_request` au nom du client, scans) et la fonction `wallet` |
+| Wallet ouvert ou non | `wallet_settings` | **tout le monde** | l'équipe (tableau de bord) |
 | Stories, promotions | `stories`, `promotions` (+ stockage `stories`) | **tout le monde**, tant qu'elles sont en cours, si la fiche est en ligne | le restaurateur, sur sa fiche uniquement (durée de 24 h et fin des promos du jour / de la semaine imposées par la base) |
 | Restaurants suivis | `follows` | l'étudiant concerné (le restaurateur ne voit que le **nombre**) | l'étudiant (s'abonner / se désabonner) |
 | Statistiques (vues, personnes, clics) | `merchant_stats`, `merchant_visitors` | le restaurateur, en **chiffres** uniquement | personne en direct : fonction `track_visit` (comptes connectés seulement, 50 actions au plus par personne, fiche et jour : table `visit_budget`, illisible) |
@@ -216,7 +277,7 @@ aussi le projet Supabase actif (l'offre gratuite le met en pause après 7 jours 
   des statistiques après 90 jours, totaux après 180 jours, stories 30 jours après leur fin (avec leur photo).
 - **Politique de sécurité du contenu (CSP)** dans les pages : scripts autorisés par empreinte (`scripts/csp.mjs`,
   recalculée à chaque publication), connexions limitées à Supabase, aux tuiles et à Google (connexion).
-- Tests : `npm run db:test` (480 scénarios sur un PostgreSQL local : `PGHOST=… PGPORT=… PGUSER=postgres`) ;
+- Tests : `npm run db:test` (539 scénarios sur un PostgreSQL local : `PGHOST=… PGPORT=… PGUSER=postgres`) ;
   `deno test supabase/functions/` (fonctions serveur) ; `node scripts/check-supabase.mjs` et
   `node scripts/check-live.mjs` (projet et sites en ligne, aussi chaque lundi par `verifications.yml`).
 
