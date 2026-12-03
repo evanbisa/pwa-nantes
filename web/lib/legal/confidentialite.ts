@@ -86,12 +86,17 @@ export const confidentialite: LegalDoc = {
             },
             {
               title: "Cartes de fidélité : tampons ou points, visites, récompenses",
-              detail: "Remplir votre carte chez un restaurant qui en propose une, à chaque visite validée avec votre QR code (et, pour une carte à points selon l'addition, le montant saisi par le restaurateur juste après le scan). Le restaurateur ne voit ni votre nom ni votre adresse e-mail : seulement votre solde au moment du scan, les récompenses à vous remettre, et des totaux.",
+              detail: "Remplir votre carte chez un restaurant qui en propose une, à chaque visite validée avec votre QR code (et, pour une carte à points selon l'addition, le montant saisi par le restaurateur juste après le scan). Si le restaurant l'a choisi, vos tampons ou points sont remis à zéro après un délai sans visite ou une durée fixe : la date est affichée sur votre carte et un e-mail vous prévient avant. Le restaurateur ne voit ni votre nom ni votre adresse e-mail : seulement votre solde au moment du scan, les récompenses à vous remettre, et des totaux.",
               basis: "Exécution du contrat (vous validez votre visite)",
             },
             {
+              title: "Anniversaire (facultatif) : jour et mois, sans l'année",
+              detail: "Vous offrir le cadeau d'anniversaire des restaurants dont vous avez la carte et qui en proposent un : le jour venu, le cadeau arrive sur votre carte et un e-mail vous prévient. Vous l'indiquez vous-même (onglet « Fidélité » d'une fiche ou « Mes cartes de fidélité ») et pouvez le retirer à tout moment. Les restaurateurs ne le voient jamais : ils ne connaissent que le nombre de cadeaux offerts.",
+              basis: "Consentement (vous choisissez de l'indiquer), retiré à tout moment",
+            },
+            {
               title: "E-mails de fidélité : adresse e-mail, prénom, solde de la carte",
-              detail: "Vous prévenir, selon les réglages du restaurant, qu'une récompense approche ou vous attend, ou qu'il ne vous a pas vu depuis un moment. Un lien dans chaque e-mail arrête ces envois en un clic ; vous pouvez aussi les couper pour tous les restaurants (« Mes cartes de fidélité ») ou pour un seul (onglet « Fidélité » de sa fiche). Le restaurateur ne reçoit jamais votre adresse.",
+              detail: "Vous prévenir, selon les réglages du restaurant, de l'ouverture de votre carte, qu'une récompense approche ou vous attend, que vos tampons vont être remis à zéro, de votre cadeau d'anniversaire, ou qu'il ne vous a pas vu depuis un moment. Le restaurant peut écrire lui-même le texte de ces e-mails ; FlashMiam y place votre prénom et votre solde au moment de l'envoi. Un lien dans chaque e-mail arrête ces envois en un clic ; vous pouvez aussi les couper pour tous les restaurants (« Mes cartes de fidélité ») ou pour un seul (onglet « Fidélité » de sa fiche). Le restaurateur ne reçoit jamais votre adresse.",
               basis: "Intérêt légitime (informations sur votre propre carte), opposition en un clic",
             },
             {

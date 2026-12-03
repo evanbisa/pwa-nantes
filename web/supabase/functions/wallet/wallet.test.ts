@@ -3,7 +3,7 @@
 import { assert, assertEquals, assertMatch, assertRejects } from "jsr:@std/assert@1";
 import { appleConfig, fakeCert, rsaKeys, samplePass, unzip } from "./test-helpers.ts";
 import { apnsTokenAuth, sendPassUpdate } from "./apns.ts";
-import { appLink, earnText, formatCode, statusOf } from "./card.ts";
+import { appLink, earnText, expiryRule, formatCode, howText, statusOf } from "./card.ts";
 import { children, importRsaKey, issuerAndSerial, oid, pemBlocks, read, signDetached, tlv } from "./cms.ts";
 import { classId, GoogleApi, type GoogleConfig, loyaltyClass, loyaltyObject, objectId, saveUrl, stripUrl } from "./google.ts";
 import { buildPkpass, passJson } from "./pass.ts";
@@ -65,6 +65,20 @@ Deno.test("bande : tampons gagnés pleins, cases vides en creux, taille Apple @2
   assertEquals(d.px(center(0) - Math.round(d0 * 0.35), cy), [255, 255, 255, 255], "case gagnée : pleine");
   assertEquals(d.px(center(3) - Math.round(d0 * 0.3), cy), [0x1d, 0x22, 0x35, 255], "case à gagner : vide au centre");
   assertEquals(d.px(5, 5), [0x1d, 0x22, 0x35, 255], "fond de la couleur de la carte");
+});
+
+Deno.test("bande : tampons du restaurateur (cœurs carrés), barre pour une carte à tampons", async () => {
+  const bg = hexToRgb("#123456"), fg = hexToRgb("#ffffff");
+  const c = drawStrip({ bg, fg, unit: "visit", balance: 3, goal: 10, marks: [10], stamp: "heart", shape: "square" }, 2);
+  const d = await decodePng(await c.png());
+  const d0 = Math.min(60, (750 - 64 - 9 * 16) / 10), x0 = (750 - (10 * d0 + 9 * 16)) / 2, cy = 123;
+  const left = Math.round(x0 + d0 * 0.12), top = Math.round(cy - d0 / 2 + d0 * 0.12);   // près du coin de la 1re case
+  assertEquals(d.px(left, top), [255, 255, 255, 255], "case gagnée carrée : coin plein");
+  assertEquals(d.px(Math.round(x0 + d0 / 2), cy), [0x12, 0x34, 0x56, 255], "cœur découpé au centre");
+  const round = await decodePng(await drawStrip({ bg, fg, unit: "visit", balance: 3, goal: 10, marks: [10] }, 2).png());
+  assertEquals(round.px(left, top), [0x12, 0x34, 0x56, 255], "case ronde : coin vide");
+  const bar = await decodePng(await drawStrip({ bg, fg, unit: "visit", balance: 3, goal: 10, marks: [10], bar: true }, 1).png());
+  assertEquals(bar.px(16 + 20, 123 - 34 + 5), [255, 255, 255, 255], "présentation en barre");
 });
 
 Deno.test("bande : barre de progression pour une carte à points", async () => {
@@ -135,6 +149,11 @@ Deno.test("textes : code lisible, gain, lien, état de la carte", () => {
   assertEquals(statusOf(samplePass({}, { paused: true }))?.label, "Carte en pause");
   assertEquals(statusOf(samplePass({}, { active: false }))?.label, "Carte arrêtée");
   assertEquals(statusOf(samplePass({ merchant: { ...samplePass().merchant, published: false } }))?.label, "Carte indisponible");
+  assertEquals(expiryRule(samplePass({}, { expiry: { type: "idle", days: 60, warn: 7 } }).card), "Vos tampons sont remis à zéro après 2 mois sans passage.");
+  assertEquals(expiryRule(samplePass({}, { unit: "point", expiry: { type: "fixed", days: 365, warn: 14 } }).card),
+    "Vos points sont remis à zéro 1 an après le premier de la carte en cours.");
+  assertEquals(expiryRule(samplePass().card), null);
+  assertMatch(howText(samplePass({}, { birthday: { label: "Un dessert offert", days: 14 } })), /anniversaire.*Un dessert offert\.$/);
 });
 
 // ----- Carte Apple -----
@@ -183,6 +202,22 @@ Deno.test("pass.json : récompense à demander, carte en pause, carte à points"
   assertEquals(points.storeCard.primaryFields, [{ key: "progress", label: "points sur 300", value: 140 }]);
   assertEquals(points.storeCard.headerFields[0].changeMessage, "Points : %@");
   assertEquals(points.foregroundColor, "rgb(22, 33, 58)");
+});
+
+Deno.test("pass.json : couleur libre (texte lisible), date de remise à zéro, cadeau d'anniversaire", async () => {
+  const { cfg } = await appleConfig();
+  const light = passJson(samplePass({}, { color: "custom", bg: "#f0e6d2" }), cfg) as Record<string, any>;
+  assertEquals([light.backgroundColor, light.foregroundColor], ["rgb(240, 230, 210)", "rgb(22, 33, 58)"]);
+  const dark = passJson(samplePass({}, { color: "custom", bg: "#123456" }), cfg) as Record<string, any>;
+  assertEquals(dark.foregroundColor, "rgb(255, 255, 255)");
+  const exp = passJson(samplePass({ expires_at: "2027-02-01T10:00:00Z" }, { expiry: { type: "idle", days: 60, warn: 7 } }), cfg) as Record<string, any>;
+  const f = [...exp.storeCard.secondaryFields, ...exp.storeCard.auxiliaryFields].find((x: any) => x.key === "expires");
+  assertEquals([f.label, f.value], ["TAMPONS JUSQU'AU", "1 février 2027"]);
+  assertMatch(exp.storeCard.backFields.find((x: any) => x.key === "how").value, /remis à zéro après 2 mois sans passage/);
+  const empty = passJson(samplePass({ balance: 0, expires_at: null }, { expiry: { type: "idle", days: 60, warn: 7 } }), cfg) as Record<string, any>;
+  assert(![...empty.storeCard.secondaryFields, ...empty.storeCard.auxiliaryFields].some((x: any) => x.key === "expires"), "rien à perdre : pas de date");
+  const gift = passJson(samplePass({ available: [{ label: "Un dessert", expires_at: "2027-01-10T10:00:00Z", birthday: true }] }), cfg) as Record<string, any>;
+  assertMatch(gift.storeCard.backFields.find((x: any) => x.key === "available").value, /^Cadeau d'anniversaire : Un dessert \(jusqu'au 10 janvier 2027\)$/);
 });
 
 Deno.test("carte .pkpass : fichiers attendus, manifeste SHA-1 exact, signature du manifeste", async () => {
@@ -248,6 +283,10 @@ Deno.test("Google : classe du restaurant et carte du client", async () => {
   assertEquals(obj.heroImage.sourceUri.uri, "https://exemple.supabase.co/functions/v1/wallet/strip.png?c=ink&u=visit&g=10&b=3&m=5.10");
   assertEquals(obj.linksModuleData.uris[0].uri, "https://flashmiam.fr/?r=11111111-2222-4333-8444-555555555555&t=loyalty");
   assertEquals(stripUrl(cfg.functionUrl, d), obj.heroImage.sourceUri.uri);
+  const custom = samplePass({ expires_at: "2027-02-01T10:00:00Z" }, { color: "custom", bg: "#F0E6D2", stamp: "star", shape: "square", layout: "bar", expiry: { type: "idle", days: 60, warn: 7 } });
+  assertEquals(loyaltyClass(custom, cfg).hexBackgroundColor, "#f0e6d2");
+  assertEquals(stripUrl(cfg.functionUrl, custom), "https://exemple.supabase.co/functions/v1/wallet/strip.png?c=f0e6d2&u=visit&g=10&b=3&m=5.10&s=star&h=square&l=bar");
+  assertMatch((loyaltyObject(custom, cfg) as any).textModulesData.find((m: any) => m.id === "expires").body, /remis à zéro le 1 février 2027/);
 });
 
 Deno.test("Google : lien « Ajouter à Google Wallet » signé, qui ne contient que la référence de la carte", async () => {

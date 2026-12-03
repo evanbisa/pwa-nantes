@@ -2,6 +2,7 @@
  * Contenu de la carte de fidélité dans le Wallet, commun à Apple et Google : données lues dans la base
  * (public.wallet_pass_data), couleurs de la carte, textes en français.
  */
+import { CARD_COLORS, cardColors } from "../_shared/card-colors.ts";
 import { hexToRgb, MAX_STAMPS, type RGB, type StripSpec } from "./png.ts";
 
 export interface Reward { at: number; label: string }
@@ -17,22 +18,24 @@ export interface PassData {
   card: {
     name: string; unit: "visit" | "point"; per_visit: number; per_euro: number; rewards: Reward[]; goal: number; welcome: number;
     daily_limit: boolean; reward_days: number | null; color: string; icon: string; terms: string; active: boolean; paused: boolean;
+    /** Couleur libre (color « custom ») ; forme des tampons ; présentation ; offre d'anniversaire ; expiration. */
+    bg?: string | null; stamp?: StripSpec["stamp"]; shape?: StripSpec["shape"]; layout?: "stamps" | "bar";
+    birthday?: { label: string; days: number } | null;
+    expiry?: { type: "fixed" | "idle"; days: number; warn: number } | null;
   };
   balance: number;
   visits: number;
   rewards_earned: number;
+  /** Date de remise à zéro des tampons (règle d'expiration du restaurant). */
+  expires_at?: string | null;
   next: { at: number; label: string; level: number; remaining: number } | null;
-  available: { label: string; expires_at: string | null }[];
+  available: { label: string; expires_at: string | null; birthday?: boolean }[];
 }
 
 /** Couleurs des cartes (les mêmes que sur le site : LC.COLORS dans index.html). */
-export const COLORS: Record<string, { bg: string; fg: string }> = {
-  ink: { bg: "#1d2235", fg: "#ffffff" }, orange: { bg: "#ff5a36", fg: "#16213a" }, tomato: { bg: "#b5321c", fg: "#ffffff" },
-  berry: { bg: "#a8215f", fg: "#ffffff" }, plum: { bg: "#5b3aa8", fg: "#ffffff" }, ocean: { bg: "#0b5e8a", fg: "#ffffff" },
-  forest: { bg: "#1d6a46", fg: "#ffffff" }, espresso: { bg: "#4a2e22", fg: "#ffffff" }, gold: { bg: "#f0bf45", fg: "#16213a" },
-};
-export function colorsOf(key: string): { bg: RGB; fg: RGB; bgHex: string; dark: boolean } {
-  const c = COLORS[key] ?? COLORS.ink;
+export const COLORS = CARD_COLORS;
+export function colorsOf(card: { color: string; bg?: string | null }): { bg: RGB; fg: RGB; bgHex: string; dark: boolean } {
+  const c = cardColors(card);
   return { bg: hexToRgb(c.bg), fg: hexToRgb(c.fg), bgHex: c.bg, dark: c.fg === "#ffffff" };
 }
 /** Couleur des intitulés : le texte, un peu fondu dans le fond (contraste conservé). */
@@ -71,8 +74,21 @@ export function statusOf(d: PassData): { label: string; value: string } | null {
 }
 
 export function availableText(d: PassData): string {
-  return d.available.map((r) => r.label + (r.expires_at ? ` (jusqu'au ${dateFr(r.expires_at)})` : "")).join("\n");
+  return d.available.map((r) => (r.birthday ? "Cadeau d'anniversaire : " : "") + r.label + (r.expires_at ? ` (jusqu'au ${dateFr(r.expires_at)})` : "")).join("\n");
 }
+
+/** Règle d'expiration des tampons, en clair. */
+export function expiryRule(c: PassData["card"]): string | null {
+  if (!c.expiry) return null;
+  const units = unitWord(c.unit, 2);
+  const span = c.expiry.days % 365 === 0 ? `${c.expiry.days / 365} an${c.expiry.days > 365 ? "s" : ""}`
+    : c.expiry.days % 30 === 0 ? `${c.expiry.days / 30} mois` : `${c.expiry.days} jours`;
+  return c.expiry.type === "idle"
+    ? `Vos ${units} sont remis à zéro après ${span} sans passage.`
+    : `Vos ${units} sont remis à zéro ${span} après le premier de la carte en cours.`;
+}
+/** « Remise à zéro le 12 mars 2027 » (solde non nul et règle d'expiration). */
+export const expiryDate = (d: PassData) => (d.expires_at && d.balance > 0 ? dateFr(d.expires_at) : null);
 
 export function howText(d: PassData): string {
   const c = d.card;
@@ -80,6 +96,9 @@ export function howText(d: PassData): string {
   if (c.daily_limit) s += " Un passage compté par jour au plus.";
   if (c.reward_days) s += ` Une récompense gagnée reste valable ${c.reward_days} jours : demandez-la en caisse.`;
   else s += " Une récompense gagnée se demande en caisse.";
+  const rule = expiryRule(c);
+  if (rule) s += " " + rule;
+  if (c.birthday) s += ` Le jour de votre anniversaire (à indiquer dans FlashMiam) : ${c.birthday.label}.`;
   return s;
 }
 
@@ -95,8 +114,11 @@ export function appLink(siteUrl: string, merchantId: string): string {
 
 /** Dessin de la bande : tampons (jusqu'à 20 cases) ou barre de progression. */
 export function stripSpec(d: PassData): StripSpec {
-  const { bg, fg } = colorsOf(d.card.color);
-  return { bg, fg, unit: d.card.unit, balance: d.balance, goal: d.card.goal, marks: d.card.rewards.map((r) => r.at) };
+  const { bg, fg } = colorsOf(d.card);
+  return {
+    bg, fg, unit: d.card.unit, balance: d.balance, goal: d.card.goal, marks: d.card.rewards.map((r) => r.at),
+    stamp: d.card.stamp ?? "icon", shape: d.card.shape ?? "round", bar: d.card.layout === "bar",
+  };
 }
 /** La bande montre-t-elle le solde en texte (barre) plutôt qu'en tampons ? */
-export const stripIsBar = (d: PassData) => d.card.unit === "point" || d.card.goal > MAX_STAMPS;
+export const stripIsBar = (d: PassData) => d.card.unit === "point" || d.card.goal > MAX_STAMPS || d.card.layout === "bar";

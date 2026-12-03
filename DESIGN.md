@@ -239,6 +239,28 @@ Mesures en 4G lente (1,6 Mbit/s, 150 ms) sur téléphone moyen (processeur 4× p
 - **La carte dans le Wallet** reprend la couleur choisie par le restaurateur, le logo FlashMiam en monochrome, et la
   bande des tampons (cases rondes, coche dans les cases gagnées, étoile sur les récompenses) ou la jauge des points.
 
+## Carte personnalisable (03/12/2026)
+
+- **Trois réglages** en segment en tête du studio : « Par défaut » (la carte encre, prête à l'emploi : seuls la
+  récompense et les conditions se règlent), « Simple », « Avancé ». Les sections avancées n'apparaissent qu'en
+  « Avancé » ; revenir à un réglage plus simple demande confirmation et dit ce qui sera retiré.
+- **Le nom du restaurant reste en haut à gauche** de toutes les cartes (dans l'appli et le Wallet) : rien ne le
+  remplace, quelle que soit la personnalisation.
+- **Couleur libre** (`<input type="color">`) : texte blanc ou encre, choisi pour un contraste d'au moins 4,5:1 ; une
+  couleur trop moyenne est refusée (message sous le sélecteur), jamais affichée illisible.
+- **Tampons** : symbole de la carte (émoji), coche, étoile, cœur ou plein ; ronds ou carrés (24 % de rayon) ; cases ou
+  barre. Une case gagnée en forme est pleine à la couleur du texte, le signe découpé dans la couleur de la carte ; les
+  mêmes formes sont dessinées dans le Wallet. Au-delà de 20 visites, toujours la barre.
+- **Expiration** : la date est sur la carte (« Tampons valables jusqu'au 9 décembre »), et dans l'état sous la carte
+  quand elle approche (moins de 14 jours). Exemple concret daté dans le studio, sous le réglage.
+- **Textes des e-mails** : une ligne par e-mail activé (« Par défaut » / « Personnalisé ») qui s'ouvre sur un éditeur :
+  segment « Texte FlashMiam / Mon texte », objet, texte, étiquettes à insérer (pastilles), erreur en direct, aperçu
+  rendu avec un client fictif (Camille).
+- **Anniversaire côté client** : une ligne 🎂 avec le cadeau et un bouton à l'encre ; jour et mois en deux listes
+  déroulantes (44 px), jamais l'année.
+- **Avis Google** : après la publication d'un avis, un encadré blanc « Publier aussi sur Google ? » (bouton principal
+  et « Non merci »), proposé à toutes les notes ; ensuite un simple lien dans les actions de l'avis.
+
 ## Ce qui ne change pas
 
 - Le logo (épingle orange avec couverts), l'orange comme couleur de marque, les emojis des catégories sur la carte

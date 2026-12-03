@@ -88,18 +88,42 @@ export class Canvas {
       return 0.5 - d;
     });
   }
-  /** Étoile à cinq branches (sur-échantillonnage 4 × 4). */
+  /** Contour d'un rectangle à coins arrondis (épaisseur w, centré sur le bord). */
+  roundRectRing(x: number, y: number, w: number, h: number, r: number, lw: number, color: RGB, alpha = 1) {
+    const cx = x + w / 2, cy = y + h / 2;
+    this.paint(x - lw - 1, y - lw - 1, x + w + lw + 1, y + h + lw + 1, color, alpha, (px, py) => {
+      const qx = Math.abs(px - cx) - (w / 2 - r), qy = Math.abs(py - cy) - (h / 2 - r);
+      const d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+      return 0.5 - (Math.abs(d) - lw / 2);
+    });
+  }
+  /** Polygone plein (sur-échantillonnage 4 × 4). */
+  polygon(pts: [number, number][], color: RGB, alpha = 1) {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    this.paint(Math.min(...xs) - 1, Math.min(...ys) - 1, Math.max(...xs) + 1, Math.max(...ys) + 1, color, alpha, (x, y) => {
+      let n = 0;
+      for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) if (inside(pts, x - 0.5 + (sx + 0.5) / 4, y - 0.5 + (sy + 0.5) / 4)) n++;
+      return n / 16;
+    });
+  }
+  /** Étoile à cinq branches. */
   star(cx: number, cy: number, r: number, color: RGB, alpha = 1) {
     const pts: [number, number][] = [];
     for (let i = 0; i < 10; i++) {
       const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r;
       pts.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]);
     }
-    this.paint(cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1, color, alpha, (x, y) => {
-      let n = 0;
-      for (let sy = 0; sy < 4; sy++) for (let sx = 0; sx < 4; sx++) if (inside(pts, x - 0.5 + (sx + 0.5) / 4, y - 0.5 + (sy + 0.5) / 4)) n++;
-      return n / 16;
-    });
+    this.polygon(pts, color, alpha);
+  }
+  /** Cœur (courbe classique x = 16 sin³ t, y = 13 cos t − 5 cos 2t − 2 cos 3t − cos 4t), inscrit dans un cercle de rayon r. */
+  heart(cx: number, cy: number, r: number, color: RGB, alpha = 1) {
+    const pts: [number, number][] = [];
+    const k = r / 17;
+    for (let i = 0; i < 64; i++) {
+      const t = (i / 64) * 2 * Math.PI;
+      pts.push([cx + k * 16 * Math.sin(t) ** 3, cy - k * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) + k * 1.5]);
+    }
+    this.polygon(pts, color, alpha);
   }
   png(): Promise<Bytes> {
     return encodePng(this.width, this.height, this.data);
@@ -130,7 +154,13 @@ export interface StripSpec {
   goal: number;
   /** Paliers intermédiaires et objectif (valeurs « at » de la carte). */
   marks: number[];
+  /** Tampon gagné : coche (l'icône de la carte, un emoji, ne se dessine pas ici), étoile, cœur ou plein ; rond ou carré. */
+  stamp?: "icon" | "check" | "star" | "heart" | "dot";
+  shape?: "round" | "square";
+  /** Barre de progression même pour une carte à tampons. */
+  bar?: boolean;
 }
+export const STAMPS = ["icon", "check", "star", "heart", "dot"] as const;
 /** Largeur et hauteur de la bande (en points), selon Apple pour une carte de magasin ; Google : 1032 × 336 pixels. */
 export const STRIP = { width: 375, height: 123 };
 /** Les cartes à tampons de plus de 20 cases sont dessinées en barre, comme les cartes à points. */
@@ -146,7 +176,8 @@ export function drawStrip(spec: StripSpec, scale: number, size = { width: STRIP.
   const s = scale;
   const balance = Math.max(0, Math.min(spec.balance, spec.goal));
   const marks = new Set(spec.marks);
-  const layout = spec.unit === "visit" ? stampsLayout(spec.goal) : null;
+  const layout = spec.unit === "visit" && !spec.bar ? stampsLayout(spec.goal) : null;
+  const square = spec.shape === "square";
   const pad = 16 * s;
   if (layout) {
     const gap = 8 * s;
@@ -157,11 +188,18 @@ export function drawStrip(spec: StripSpec, scale: number, size = { width: STRIP.
       const row = Math.floor(i / layout.cols), col = i % layout.cols;
       const cx = x0 + col * (d + gap) + d / 2, cy = y0 + row * (d + gap) + d / 2, r = d / 2;
       if (i < balance) {
-        c.disc(cx, cy, r, spec.fg);
-        c.polyline([[cx - r * 0.42, cy + r * 0.02], [cx - r * 0.12, cy + r * 0.32], [cx + r * 0.44, cy - r * 0.3]], Math.max(1.6 * s, d * 0.1), spec.bg);
+        if (square) c.roundRect(cx - r, cy - r, d, d, r * 0.3, spec.fg);
+        else c.disc(cx, cy, r, spec.fg);
+        const stamp = spec.stamp ?? "check";
+        if (stamp === "star") c.star(cx, cy, r * 0.62, spec.bg);
+        else if (stamp === "heart") c.heart(cx, cy, r * 0.6, spec.bg);
+        else if (stamp !== "dot") {
+          c.polyline([[cx - r * 0.42, cy + r * 0.02], [cx - r * 0.12, cy + r * 0.32], [cx + r * 0.44, cy - r * 0.3]], Math.max(1.6 * s, d * 0.1), spec.bg);
+        }
       } else {
         const w = Math.max(1.4 * s, d * 0.07);
-        c.ring(cx, cy, r - w / 2, w, spec.fg, 0.5);
+        if (square) c.roundRectRing(cx - r + w / 2, cy - r + w / 2, d - w, d - w, r * 0.3, w, spec.fg, 0.5);
+        else c.ring(cx, cy, r - w / 2, w, spec.fg, 0.5);
         if (marks.has(i + 1)) c.star(cx, cy, r * 0.5, spec.fg, 0.7);
       }
     }

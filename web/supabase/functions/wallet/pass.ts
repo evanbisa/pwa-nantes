@@ -4,8 +4,8 @@
  * le scanner du restaurateur (public.redeem_wallet_code).
  */
 import { ASSETS } from "./assets.ts";
-import { appLink, availableText, colorsOf, cssRgb, formatCode, howText, labelRgb, type PassData, privacyText, rewardsText,
-  statusOf, stripIsBar, stripSpec, unitWord } from "./card.ts";
+import { appLink, availableText, colorsOf, cssRgb, expiryDate, formatCode, howText, labelRgb, type PassData, privacyText,
+  rewardsText, statusOf, stripIsBar, stripSpec, unitWord } from "./card.ts";
 import { signDetached } from "./cms.ts";
 import { drawStrip } from "./png.ts";
 import { type Bytes, zip } from "./zip.ts";
@@ -25,7 +25,7 @@ export interface AppleConfig {
 type Field = Record<string, unknown> & { key: string; label?: string; value: string | number };
 
 export function passJson(d: PassData, cfg: Pick<AppleConfig, "passTypeId" | "teamId" | "webServiceURL" | "siteUrl">) {
-  const { bg, fg } = colorsOf(d.card.color);
+  const { bg, fg } = colorsOf(d.card);
   const c = d.card;
   const units = unitWord(c.unit, 2);
   const status = statusOf(d);
@@ -48,6 +48,8 @@ export function passJson(d: PassData, cfg: Pick<AppleConfig, "passTypeId" | "tea
     fields.push({ key: "next", label: "PROCHAINE RÉCOMPENSE", value: d.next.label });
     fields.push({ key: "remaining", label: "ENCORE", value: `${d.next.remaining} ${unitWord(c.unit, d.next.remaining)}` });
   }
+  const until = expiryDate(d);
+  if (until && !status) fields.push({ key: "expires", label: `${units.toUpperCase()} JUSQU'AU`, value: until, changeMessage: "Remise à zéro le %@" });
   const secondary = fields.slice(0, 2), auxiliary = fields.slice(2, 4);
 
   const back: Field[] = [
@@ -89,7 +91,7 @@ const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16)
 
 /** Fichiers de la carte (avant manifeste et signature). */
 export async function passFiles(d: PassData, cfg: AppleConfig): Promise<Record<string, Bytes>> {
-  const { dark } = colorsOf(d.card.color);
+  const { dark } = colorsOf(d.card);
   const logo = dark ? "logo_light" : "logo_dark";
   const spec = stripSpec(d);
   const files: Record<string, Bytes> = {

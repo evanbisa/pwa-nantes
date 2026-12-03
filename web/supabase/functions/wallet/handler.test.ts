@@ -157,6 +157,12 @@ Deno.test("bande Google : image PNG 1032 × 336, paramètres contrôlés, mise e
   assertEquals(q("c=ink&u=visit&g=10&b=3&m=5"), null, "dernier palier ≠ objectif");
   assertEquals(q("c=ink&u=visit&g=10&b=3&m=1.2.3.4.10"), null, "plus de 4 paliers");
   assertEquals(q("c=ink&u=visit&g=10&b=-1&m=10"), null);
+  assert(q("c=f0e6d2&u=visit&g=10&b=3&m=10&s=heart&h=square&l=bar")?.bar, "couleur libre, cœurs carrés, barre");
+  assertEquals(q("c=808080&u=visit&g=10&b=3&m=10"), null, "couleur libre illisible");
+  assertEquals(q("c=F0E6D2&u=visit&g=10&b=3&m=10"), null, "couleur libre : minuscules seulement (adresse unique pour le cache)");
+  assertEquals(q("c=constructor&u=visit&g=10&b=3&m=10"), null, "nom hérité d'Object refusé");
+  assertEquals(q("c=ink&u=visit&g=10&b=3&m=10&s=skull"), null, "forme inconnue");
+  assertEquals(q("c=ink&u=visit&g=10&b=3&m=10&h=oval"), null);
   assertEquals((await handle(new Request(`${FN}/strip.png?c=ink`), (await setup()).deps)).status, 400);
 });
 

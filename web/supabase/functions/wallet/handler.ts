@@ -17,10 +17,11 @@
  */
 import { corsHeaders } from "../_shared/cors.ts";
 import type { ApnsResult } from "./apns.ts";
+import { fgFor } from "../_shared/card-colors.ts";
 import { COLORS, type PassData } from "./card.ts";
 import { type GoogleConfig, loyaltyClass, loyaltyObject, saveUrl } from "./google.ts";
 import { type AppleConfig, buildPkpass } from "./pass.ts";
-import { drawStrip, hexToRgb, STRIP } from "./png.ts";
+import { drawStrip, hexToRgb, STAMPS, STRIP } from "./png.ts";
 
 export class RequestError extends Error {
   constructor(readonly status: number, readonly code: string, message: string) { super(message); }
@@ -66,10 +67,17 @@ export function stripParams(q: URLSearchParams) {
   const c = q.get("c") ?? "", u = q.get("u") ?? "";
   const g = Number(q.get("g")), b = Number(q.get("b"));
   const m = (q.get("m") ?? "").split(".").map(Number);
-  if (!COLORS[c] || (u !== "visit" && u !== "point")) return null;
+  // Couleur de la liste, ou couleur libre (6 chiffres hexadécimaux, lisible : texte blanc ou encre)
+  const colors = Object.hasOwn(COLORS, c) ? COLORS[c] : /^[0-9a-f]{6}$/.test(c) && fgFor("#" + c) ? { bg: "#" + c, fg: fgFor("#" + c)! } : null;
+  if (!colors || (u !== "visit" && u !== "point")) return null;
   if (!Number.isInteger(g) || g < 2 || g > (u === "visit" ? 50 : 10000) || !Number.isInteger(b) || b < 0 || b > g) return null;
   if (m.length < 1 || m.length > 4 || m.some((x, i) => !Number.isInteger(x) || x < 1 || (i > 0 && x <= m[i - 1])) || m[m.length - 1] !== g) return null;
-  return { bg: hexToRgb(COLORS[c].bg), fg: hexToRgb(COLORS[c].fg), unit: u as "visit" | "point", balance: b, goal: g, marks: m };
+  const st = q.get("s") ?? "icon", sh = q.get("h") ?? "round", l = q.get("l") ?? "stamps";
+  if (!(STAMPS as readonly string[]).includes(st) || (sh !== "round" && sh !== "square") || (l !== "stamps" && l !== "bar")) return null;
+  return {
+    bg: hexToRgb(colors.bg), fg: hexToRgb(colors.fg), unit: u as "visit" | "point", balance: b, goal: g, marks: m,
+    stamp: st as (typeof STAMPS)[number], shape: sh as "round" | "square", bar: l === "bar",
+  };
 }
 
 const PAGE = (title: string, text: string) =>

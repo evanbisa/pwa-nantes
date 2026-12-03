@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <!-- Sources autorisées (CSP) : générée par scripts/csp.mjs, à relancer après toute modification d'un script de la page -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-sFaOZbj4bwFc/CfUALGoSaBqWw8BIreh2h2dQXWhXdg=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tfRMYFy3N/W/RNDSFtU48z5SHLmAsp2VLPjZ1EChC70=' 'sha256-X3+36+t+gyOuoeE9TQY6ttDa6rJRaVxGXGJF2ImfT7s=' 'sha256-Ncaa5GnalzSN5Htucy9VM9pOCJsXDmNs1fpL2Z9YCFQ=' 'sha256-0ryNwzm5cZgy9rLTKvplU3uXbZaJPM1mnjxkddchVe4=' https://accounts.google.com/gsi/client https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://fnypgfyxbyaqrnklhjxc.supabase.co; font-src 'self'; connect-src 'self' https://fnypgfyxbyaqrnklhjxc.supabase.co wss://fnypgfyxbyaqrnklhjxc.supabase.co https://tiles.openfreemap.org https://data.geopf.fr https://recherche-entreprises.api.gouv.fr https://accounts.google.com/gsi/ https://challenges.cloudflare.com; frame-src https://accounts.google.com/gsi/ https://challenges.cloudflare.com; worker-src 'self' blob:; child-src 'self' blob:; manifest-src 'self' blob:; media-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
   <!-- Mobile-first : plein écran ; le zoom de la page reste possible (accessibilité : agrandir le texte à deux doigts) -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Restaurants, food-trucks, kebabs, pizzas, burgers et douceurs de La Roche-sur-Yon sur une carte, avec les bons plans du moment. Gratuit pour les clients." />
@@ -1205,6 +1205,7 @@
     body.place-picking .tabbar, body.place-picking .topbar, body.place-picking .scan-fab, body.place-picking #filters, body.place-picking #stories { visibility: hidden; }
     .addr-status { display: block; margin-top: 6px; font-size: 13px; color: var(--green); }
     .addr-status:empty { display: none; }
+    .field-hint { display: block; margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--muted); }
     .addr-sirene { display: block; margin-top: 6px; font-size: 13px; text-align: left; }
     .hours-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 8px; }
     .hours-row .check { margin: 0; white-space: nowrap; }
@@ -1902,6 +1903,11 @@
     .rv-tools button { color: var(--accent); font-weight: 500; padding: 4px 0; }
     .rv-tools .is-danger { color: var(--danger); }
     .rv-tools .is-done { color: var(--muted); font-weight: 400; pointer-events: none; }
+    .rv-tools .rv-g-link { padding: 4px 0; font-weight: 500; color: var(--text); text-decoration: none; }
+    .rv-share { display: grid; gap: 6px; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--panel-solid); }
+    .rv-share p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+    .rv-share-acts { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 4px; }
+    .rv-share-acts .btn { width: auto; min-height: 42px; margin: 0; padding: 0 16px; text-decoration: none; }
     .rv-reply-form { margin-top: 8px; }
     .rv-reply-form textarea { min-height: 72px; }
     .rv-reply-form .rv-actions .btn { min-height: 40px; }
@@ -3238,6 +3244,10 @@
     .lc-stamps i.is-gift::after { content: "🎁"; font-size: 13px; opacity: .9; }
     .lc-stamps i.is-on::after { content: none; }
     .lc-stamps i.is-new { animation: lc-stamp .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+    .lc-stamps.is-square i { border-radius: 24%; }
+    .lc-stamps.is-shape i.is-on { font-size: 17px; font-weight: 700; color: var(--lc-bg); background: var(--lc-fg); }
+    .lc-pass.is-compact .lc-stamps.is-shape i.is-on { font-size: 13px; }
+    .lc-until { margin: 10px 0 0; font-size: 12.5px; font-weight: 500; }
     @keyframes lc-stamp { from { scale: 1.6; opacity: 0; } }
     .lc-meter { position: relative; height: 8px; margin: 18px 0 6px; border-radius: 4px; background: color-mix(in srgb, var(--lc-fg) 22%, transparent); }
     .lc-meter > i { position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); border-radius: 4px; background: var(--lc-fg); transition: width .6s var(--ease-out, ease); }
@@ -3324,6 +3334,7 @@
     .lst-colors { display: flex; flex-wrap: wrap; gap: 12px; }
     .lst-colors button { position: relative; width: 34px; height: 34px; border-radius: 50%; background: var(--sw); transition: scale .12s ease; }
     .lst-colors button:active { scale: .9; }
+    [data-theme="dark"] .lst-colors button { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
     .lst-colors button[aria-checked="true"]::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2.5px solid var(--text); }
     .lst-icons { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
     .lst-icons button { display: grid; place-items: center; aspect-ratio: 1; max-height: 44px; border-radius: 10px; font-size: 21px; transition: scale .12s ease, background-color .15s; }
@@ -3332,6 +3343,49 @@
     .lst-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; padding: 2px; border-radius: 9px; background: var(--hover); }
     .lst-seg button { min-height: 32px; padding: 0 8px; border-radius: 7px; font-size: 13.5px; font-weight: 500; color: var(--text); transition: background-color .2s; }
     .lst-seg button[aria-pressed="true"] { font-weight: 600; background: var(--panel-solid); box-shadow: 0 0 0 .5px var(--line-strong); }
+    /* Mode avancé : couleur libre, style des tampons, textes des e-mails */
+    .lst-custom { display: flex; align-items: center; gap: 12px; font-size: 15px; }
+    .lst-custom label { flex: none; }
+    .lst-custom input[type="color"] { flex: none; width: 52px; height: 34px; padding: 0; border: 0; border-radius: 9px; background: none; cursor: pointer; }
+    .lst-custom input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    .lst-custom input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 9px; }
+    .lst-custom input[type="color"]::-moz-color-swatch { border: 0; border-radius: 9px; }
+    .lst-custom[data-on="true"] input[type="color"] { box-shadow: 0 0 0 2.5px var(--panel-solid), 0 0 0 5px var(--text); }
+    .lst-custom span { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
+    .lst-custom span.is-bad { color: var(--danger); }
+    .lst-stamps-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .lst-stamps-pick button { display: grid; justify-items: center; gap: 5px; padding: 9px 2px 7px; border-radius: 10px; font-size: 12px; color: var(--muted); transition: scale .12s ease, background-color .15s; }
+    .lst-stamps-pick button:active { scale: .94; }
+    .lst-stamps-pick button[aria-checked="true"] { color: var(--text); font-weight: 600; background: var(--hover); box-shadow: inset 0 0 0 2px var(--text); }
+    .lst-stamps-pick i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-style: normal; font-size: 16px; font-weight: 700; line-height: 1;
+      color: var(--panel-solid); background: var(--text); }
+    .lst-stamps-pick i.is-icon { color: inherit; background: var(--hover); }
+    .lst-stamps-pick.is-square i { border-radius: 24%; }
+    .lg > li.lst-text { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+    .lst-text-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; font-size: 16px; text-align: left; color: var(--text); }
+    .lst-text-head:active { background: var(--hover); }
+    .lst-text-head .lg-v { font-size: 15px; }
+    .lst-text-head .lg-v.is-own { color: var(--text); font-weight: 600; }
+    .lst-text-head::after { content: ""; flex: none; width: 8px; height: 8px; margin: 0 2px 0 4px; border: solid var(--muted); border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -2px;
+      transition: rotate .2s ease; }
+    .lst-text-head[aria-expanded="true"]::after { rotate: -135deg; translate: 0 2px; }
+    .lst-text-body { display: grid; gap: 12px; padding: 2px 16px 16px; }
+    .lst-text-body[hidden] { display: none; }
+    .lst-field { display: grid; gap: 4px; padding: 9px 12px; border-radius: 10px; background: var(--hover); }
+    .lst-field > span { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .lst-field:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+    .lg .lst-field textarea { min-height: 120px; }
+    .lst-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lst-tags .lg-chip { min-height: 32px; padding: 0 11px; font-size: 13.5px; }
+    .lst-tags small { flex-basis: 100%; font-size: 12.5px; color: var(--muted); }
+    .lst-mail-prev { padding: 14px; border: 1px solid var(--line); border-radius: 12px; font-size: 14.5px; line-height: 1.45; }
+    .lst-mail-prev small { display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .lst-mail-prev b { display: block; margin-bottom: 8px; font-weight: 600; overflow-wrap: anywhere; }
+    .lst-mail-prev p { margin: 0 0 6px; overflow-wrap: anywhere; }
+    .lst-mail-prev p:last-child { margin-bottom: 0; }
+    .lst-text-err { margin: 0; font-size: 13px; color: var(--danger); }
+    .lst-text-err:empty { display: none; }
+    @media (prefers-reduced-motion: reduce) { .lst-text-head::after { transition: none; } }
     .lst-tier { gap: 10px !important; }
     .lst-tier .lst-tier-n { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 13px; font-weight: 700; color: var(--panel-solid); background: var(--text); }
     .lst-tier .lst-tier-main { flex: 1; min-width: 0; display: grid; gap: 8px; }
@@ -3446,6 +3500,19 @@
     .lcl-sec .lg { background: var(--hover); }
     .lcl-sec .lg > li + li::before { background: var(--line); }
     .lcl-terms { margin: 14px 4px 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+    .lcl-bday-ico { flex: none; font-size: 22px; }
+    .lg > .lg-row.lcl-bday-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 10px; }
+    .lcl-bday-row .pill-btn { grid-column: 2; justify-self: start; }
+    .lcl-sec .pill-btn, .mycards-bday .pill-btn { flex: none; color: var(--panel-solid); background: var(--text); }
+    /* Anniversaire : jour et mois */
+    .bday-form { display: grid; gap: 8px; }
+    .bday-fields { display: flex; gap: 10px; }
+    .bday-fields label { flex: 1; display: grid; gap: 4px; min-width: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+    .bday-fields select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 10px; font: inherit; font-size: 16px; font-weight: 400;
+      color: var(--text); background: var(--panel-solid); }
+    [data-theme="dark"] .bday-fields select { color-scheme: dark; }
+    .bday-form .form-error:empty { display: none; }
+    .bday-form .bday-del { justify-self: start; margin-top: 2px; font-size: 14px; color: var(--danger); }
     /* Ajouter au Wallet : badge officiel d'Apple ou de Google (assets/wallet/), sinon bouton noir sobre */
     .lcl-wallet { margin-top: 14px; text-align: center; }
     .lcl-wallet-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -3795,6 +3862,11 @@
         <p class="lg-head">Récompenses</p>
         <ul class="lg lcl-tiers" id="lcl-tiers"></ul>
         <p class="lg-foot" id="lcl-rules"></p>
+      </div>
+      <div class="lcl-sec" id="lcl-bday-box" hidden>
+        <p class="lg-head">Anniversaire</p>
+        <div class="lg" id="lcl-bday"></div>
+        <p class="lg-foot">Jour et mois seulement, jamais montrés au restaurant. Le jour venu, le cadeau arrive sur votre carte si vous êtes déjà venu.</p>
       </div>
       <div class="lcl-sec" id="lcl-hist-box" hidden>
         <p class="lg-head">Historique</p>
@@ -4281,12 +4353,28 @@
           <div class="lst-tpl" id="lst-tpl" role="group" aria-label="Modèles prêts à l'emploi"></div>
         </div>
         <div class="lst-form">
+          <p class="lg-head" id="lst-h-mode">Réglages</p>
+          <div class="lg"><div class="lg-row lg-col"><div class="lst-seg" id="lst-mode" role="group" aria-labelledby="lst-h-mode">
+            <button type="button" data-v="default">Par défaut</button><button type="button" data-v="simple">Simple</button><button type="button" data-v="custom">Avancé</button>
+          </div></div></div>
+          <p class="lg-foot" id="lst-mode-foot"></p>
+
+          <div data-modes="simple custom">
           <p class="lg-head" id="lst-h-look">Apparence</p>
           <div class="lg" role="group" aria-labelledby="lst-h-look">
             <label class="lg-row"><span class="lg-k is-fixed">Nom</span><input type="text" id="lst-name" maxlength="40" placeholder="Ma carte fidélité" autocomplete="off" /><span class="lg-count" id="lst-name-count"></span></label>
-            <div class="lg-row lg-col"><span class="lg-k" id="lst-color-k">Couleur</span><div class="lst-colors" id="lst-colors" role="radiogroup" aria-labelledby="lst-color-k"></div></div>
-            <div class="lg-row lg-col"><span class="lg-k" id="lst-icon-k">Symbole</span><div class="lst-icons" id="lst-icons" role="radiogroup" aria-labelledby="lst-icon-k"></div></div>
+            <div class="lg-row lg-col"><span class="lg-k" id="lst-color-k">Couleur</span><div class="lst-colors" id="lst-colors" role="radiogroup" aria-labelledby="lst-color-k"></div>
+              <div class="lst-custom" id="lst-custom-row" data-modes="custom"><label for="lst-bg">Couleur libre</label><input type="color" id="lst-bg" value="#2a7f62" /><span id="lst-bg-note" role="status"></span></div></div>
+            <div class="lg-row lg-col"><span class="lg-k" id="lst-icon-k">Symbole<small>À côté du nom de votre restaurant, en haut de la carte</small></span><div class="lst-icons" id="lst-icons" role="radiogroup" aria-labelledby="lst-icon-k"></div></div>
+            <div class="lg-row lg-col" id="lst-stamp-row" hidden><span class="lg-k" id="lst-stamp-k">Tampons gagnés</span><div class="lst-stamps-pick" id="lst-stamp" role="radiogroup" aria-labelledby="lst-stamp-k"></div></div>
+            <div class="lg-row lg-col" id="lst-shape-row" hidden><span class="lg-k" id="lst-shape-k">Forme des tampons</span><div class="lst-seg" id="lst-shape" role="group" aria-labelledby="lst-shape-k">
+              <button type="button" data-v="round">Ronds</button><button type="button" data-v="square">Carrés</button>
+            </div></div>
+            <div class="lg-row lg-col" id="lst-layout-row" hidden><span class="lg-k" id="lst-layout-k">Affichage<small id="lst-layout-sub">Une case par visite, ou une barre de progression</small></span><div class="lst-seg" id="lst-layout" role="group" aria-labelledby="lst-layout-k">
+              <button type="button" data-v="stamps">Cases</button><button type="button" data-v="bar">Barre</button>
+            </div></div>
           </div>
+          <p class="lg-foot">Le nom de votre restaurant reste toujours en haut à gauche, dans l'application comme dans le Wallet du téléphone.</p>
 
           <p class="lg-head" id="lst-h-how">Fonctionnement</p>
           <div class="lg" role="group" aria-labelledby="lst-h-how">
@@ -4299,19 +4387,49 @@
             <div class="lg-row"><span class="lg-k" id="lst-daily-k"><span id="lst-daily-t">Une seule visite comptée par jour</span><small>Évite deux passages le même jour</small></span><button class="switch" type="button" role="switch" id="lst-daily" aria-checked="true" aria-labelledby="lst-daily-k"><i></i></button></div>
           </div>
           <p class="lg-foot" id="lst-unit-foot"></p>
+          </div>
 
           <p class="lg-head" id="lst-h-tiers">Récompenses</p>
           <ul class="lg" id="lst-tiers" aria-labelledby="lst-h-tiers"></ul>
-          <p class="lg-foot" id="lst-tiers-foot">Jusqu'à 4 récompenses. Après la dernière, la carte repart de zéro.</p>
+          <p class="lg-foot" id="lst-tiers-foot"></p>
 
+          <div data-modes="simple custom">
           <p class="lg-head" id="lst-h-days">Validité des récompenses</p>
           <div class="lg"><div class="lg-row lg-col"><div class="lst-seg" id="lst-days" role="group" aria-labelledby="lst-h-days">
             <button type="button" data-v="">Illimitée</button><button type="button" data-v="30">1 mois</button><button type="button" data-v="90">3 mois</button><button type="button" data-v="180">6 mois</button><button type="button" data-v="365">1 an</button>
           </div></div></div>
           <p class="lg-foot">Délai pour venir chercher une récompense gagnée. Le client voit la date sur sa carte.</p>
+          </div>
 
+          <div data-modes="custom">
+          <p class="lg-head" id="lst-h-exp">Expiration des tampons</p>
+          <div class="lg" role="group" aria-labelledby="lst-h-exp">
+            <div class="lg-row lg-col"><div class="lst-seg" id="lst-exp" role="group" aria-label="Expiration des tampons">
+              <button type="button" data-v="">Jamais</button><button type="button" data-v="idle">Sans visite</button><button type="button" data-v="fixed">Durée totale</button>
+            </div></div>
+            <div class="lg-row lg-col" id="lst-exp-days-row" hidden><span class="lg-k" id="lst-exp-days-k"></span><div class="lst-seg" id="lst-exp-days" role="group" aria-labelledby="lst-exp-days-k"></div></div>
+            <div class="lg-row" id="lst-exp-mail-row" hidden><span class="lg-k" id="lst-m-exp-k">E-mail de rappel avant la remise à zéro<small>« Passez avant le … pour garder vos tampons »</small></span><button class="switch" type="button" role="switch" id="lst-m-exp" aria-checked="true" aria-labelledby="lst-m-exp-k"><i></i></button></div>
+            <div class="lg-row lg-col" id="lst-warn-row" hidden><span class="lg-k" id="lst-warn-k">Envoyé</span><div class="lst-seg" id="lst-warn" role="group" aria-labelledby="lst-warn-k">
+              <button type="button" data-v="3">3 jours avant</button><button type="button" data-v="7">7 jours avant</button><button type="button" data-v="14">14 jours avant</button>
+            </div></div>
+          </div>
+          <p class="lg-foot" id="lst-exp-foot"></p>
+
+          <p class="lg-head" id="lst-h-bday">Anniversaire</p>
+          <div class="lg" role="group" aria-labelledby="lst-h-bday">
+            <div class="lg-row"><span class="lg-k" id="lst-bday-k">Cadeau d'anniversaire<small>Offert le jour de l'anniversaire du client</small></span><button class="switch" type="button" role="switch" id="lst-bday" aria-checked="false" aria-labelledby="lst-bday-k"><i></i></button></div>
+            <label class="lg-row" id="lst-bday-label-row" hidden><span class="lg-k is-fixed">Cadeau</span><input type="text" id="lst-bday-label" maxlength="60" placeholder="Ex. : un dessert offert" autocomplete="off" /></label>
+            <div class="lg-row lg-col" id="lst-bday-days-row" hidden><span class="lg-k" id="lst-bday-days-k">À utiliser dans les</span><div class="lst-seg" id="lst-bday-days" role="group" aria-labelledby="lst-bday-days-k">
+              <button type="button" data-v="7">7 jours</button><button type="button" data-v="14">14 jours</button><button type="button" data-v="30">30 jours</button>
+            </div></div>
+          </div>
+          <p class="lg-foot">Le client indique son jour d'anniversaire (sans l'année) dans l'application ; vous ne le voyez jamais. Le jour venu, s'il est déjà venu chez vous, le cadeau arrive sur sa carte avec un e-mail. Un cadeau par an.</p>
+          </div>
+
+          <div data-modes="simple custom">
           <p class="lg-head" id="lst-h-mail">E-mails à vos clients</p>
           <div class="lg" role="group" aria-labelledby="lst-h-mail">
+            <div class="lg-row"><span class="lg-k" id="lst-m-welcome-k">Bienvenue<small>Après la première visite</small></span><button class="switch" type="button" role="switch" id="lst-m-welcome" aria-checked="true" aria-labelledby="lst-m-welcome-k"><i></i></button></div>
             <div class="lg-row"><span class="lg-k" id="lst-m-reward-k">Récompense gagnée<small>« Votre récompense vous attend »</small></span><button class="switch" type="button" role="switch" id="lst-m-reward" aria-checked="true" aria-labelledby="lst-m-reward-k"><i></i></button></div>
             <div class="lg-row lg-col"><span class="lg-k" id="lst-near-k">Rappel quand il ne reste plus que…<small>Jusqu'à 3 rappels avant chaque récompense</small></span><div class="lg-chips" id="lst-near" role="group" aria-labelledby="lst-near-k"></div></div>
             <div class="lg-row lg-col" id="lst-delay-row"><span class="lg-k" id="lst-delay-k">Envoi du rappel</span><div class="lst-seg" id="lst-delay" role="group" aria-labelledby="lst-delay-k">
@@ -4324,6 +4442,13 @@
             <label class="lg-row lg-col"><span class="lg-k">Votre mot dans les e-mails <span class="lg-count" id="lst-note-count"></span></span><textarea id="lst-note" maxlength="280" rows="3" placeholder="Ex. : Merci de votre fidélité ! Toute l'équipe vous attend."></textarea></label>
           </div>
           <p class="lg-foot">Envoyés par FlashMiam aux clients qui les acceptent, avec un lien de désinscription en un clic. Vous ne voyez jamais leurs adresses.</p>
+          </div>
+
+          <div data-modes="custom">
+          <p class="lg-head" id="lst-h-texts">Textes des e-mails</p>
+          <ul class="lg" id="lst-texts" aria-labelledby="lst-h-texts"></ul>
+          <p class="lg-foot">Nos textes conviennent à la plupart des restaurants. Écrivez les vôtres si vous le souhaitez : les étiquettes (prénom, récompense…) sont remplacées pour chaque client. Pas de lien : le bouton « Voir ma carte » est ajouté pour vous.</p>
+          </div>
 
           <p class="lg-head" id="lst-h-terms">Conditions</p>
           <div class="lg"><label class="lg-row lg-col"><span class="visually-hidden">Conditions de la carte</span><textarea id="lst-terms" maxlength="200" rows="2" placeholder="Ex. : Récompense non cumulable avec les offres du jour." aria-labelledby="lst-h-terms"></textarea><span class="lg-count" id="lst-terms-count"></span></label></div>
@@ -5205,6 +5330,7 @@
           <label class="field" id="field-pl-instagram"><span>Instagram</span><input id="pl-instagram" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="@votrerestaurant" /><small class="field-error" id="err-pl-instagram" aria-live="polite"></small></label>
           <label class="field" id="field-pl-website"><span>Site internet</span><input id="pl-website" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="www.votrerestaurant.fr" /><small class="field-error" id="err-pl-website" aria-live="polite"></small></label>
           <label class="field" id="field-pl-order"><span>Commande en ligne ou livraison</span><input id="pl-order" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="Lien de votre page Uber Eats, Deliveroo…" /><small class="field-error" id="err-pl-order" aria-live="polite"></small></label>
+          <label class="field" id="field-pl-google"><span>Lien pour laisser un avis Google</span><input id="pl-google" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="https://g.page/r/…/review" aria-describedby="pl-google-hint" /><small class="field-hint" id="pl-google-hint">Fiche d'établissement Google › « Demander des avis » › copiez le lien. Après un avis sur FlashMiam, vos clients pourront le publier aussi sur Google en un geste.</small><small class="field-error" id="err-pl-google" aria-live="polite"></small></label>
         </fieldset>
         <p class="hint" data-mode="edit">Vos promotions (formule midi, afterwork, week-end, offre étudiante…) et vos stories se publient ensuite depuis votre espace restaurateur.</p>
 
@@ -5466,6 +5592,8 @@
   /** Le restaurant a-t-il cette info pratique ? (« Végétarien » : aussi les restaurants vegan) */
   /** Liens du restaurant (colonne merchants.links) : libellés des boutons de la fiche. */
   const LINKS = { instagram: 'Instagram', website: 'Site internet', order: 'Commander en ligne' };
+  /** Lien « laisser un avis » de la fiche Google du restaurant (links.google_review) : mêmes adresses que la base. */
+  const GOOGLE_REVIEW_RE = /^https:\/\/(g\.page|search\.google\.com|maps\.app\.goo\.gl|g\.co|goo\.gl|(www\.|maps\.)?google\.[a-z]{2,3}(\.[a-z]{2})?)\/[^\s<>"']+$/;
   /** Étiquettes d'un plat (menu_json[].tags) */
   const DISH_TAGS = { vege: 'Végé', vegan: 'Vegan', spicy: 'Épicé', new: 'Nouveau', homemade: 'Fait maison', halal: 'Halal' };
   const hasAmenity = (shop, a) => (shop.amenities || []).includes(a) || (a === 'vegetarian' && (shop.amenities || []).includes('vegan'));
@@ -5944,6 +6072,7 @@
       loyalty: m.loyalty_active ? LC.normalize(m.loyalty_card) : null, loyaltyCard: LC.normalize(m.loyalty_card), loyaltyPaused: !!m.loyalty_paused,
       amenities: Array.isArray(m.amenities) ? m.amenities.filter((a) => AMENITIES[a]) : [],
       links: m.links && typeof m.links === 'object' ? Object.fromEntries(Object.entries(m.links).filter(([k, v]) => LINKS[k] && /^https:\/\//.test(v))) : {},
+      googleReview: m.links && typeof m.links === 'object' && GOOGLE_REVIEW_RE.test(m.links.google_review || '') ? m.links.google_review : '',
       closure: m.closed_from && m.closed_until ? { from: m.closed_from, until: m.closed_until, note: m.closure_note || '' } : null,
       status: m.status, isOpen: m.is_open !== false, mealVouchers: !!m.accepts_meal_vouchers, published: m.status === 'published' && m.is_open && m.lat != null, isTest: !!m.is_test, honorAt: m.honor_at,
       publishedAt: m.published_at, updatedAt: m.updated_at, promos: promos.map(promoFromRow), stories: stories.map(storyFromRow),
@@ -6200,6 +6329,7 @@
       prefs: { promos: profile.notify_promos !== false, stories: profile.notify_stories !== false, messages: profile.notify_messages !== false, reviews: profile.notify_reviews !== false },
       gender: profile.gender || null, birthYear: profile.birth_year || null,
       loyaltyEmails: profile.loyalty_emails !== false,   // e-mails des cartes de fidélité (réglage général)
+      birthday: profile.birth_month && profile.birth_day ? { month: profile.birth_month, day: profile.birth_day } : null,   // cadeaux d'anniversaire (sans l'année)
       avatarPath: profile.avatar_path || null,
       // FlashMiam déjà ouverte depuis l'icône de l'écran d'accueil (noté sur le compte : sur iPhone, Safari ne le sait pas)
       appInstalledAt: (authUser.user_metadata && authUser.user_metadata.app_installed_at) || null,
@@ -8393,6 +8523,7 @@
   const Reviews = (() => {
     const cache = new Map();                 // id de la fiche → { list, at }
     let shopId = null, pick = 0, editing = false, replyFor = null;
+    let shareFor = null;   // fiche dont l'avis vient d'être publié : proposer de le publier aussi sur Google
     let myReviewIds = null;                  // avis de la personne connectée : id de la fiche → id de l'avis (lu une fois)
     async function myReviews() {
       const me = currentUser();
@@ -8425,7 +8556,7 @@
     }
     /** En-tête de la fiche (note) et onglet ; avis rechargés au besoin. */
     function render(shop) {
-      if (shopId !== shop.id) { shopId = shop.id; pick = 0; editing = false; replyFor = null; }
+      if (shopId !== shop.id) { shopId = shop.id; pick = 0; editing = false; replyFor = null; shareFor = null; }
       // Avis Google : lien vers la page du restaurant (pas pour les fiches de test, fictives)
       const g = $('rv-google');
       g.hidden = !shop.isPro || !!shop.isTest;
@@ -8563,6 +8694,7 @@
       if (mine) {
         tool('Modifier', () => { editing = true; pick = r.rating; $('rv-comment').value = r.comment || ''; updateCount(); draw(shop); $('rv-form').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
         tool('Supprimer', () => removeMine(shop, r), 'is-danger');
+        if (!shop.isTest && shareFor !== shop.id) tools.appendChild(googleLink(shop, r, 'Publier aussi sur Google ↗'));
       }
       if (own && replyFor !== r.id) {
         tool(r.reply ? 'Modifier la réponse' : 'Répondre', () => { replyFor = r.id; draw(shop); const t = document.querySelector('.rv-reply-form textarea'); if (t) t.focus(); });
@@ -8572,7 +8704,46 @@
       }
       if (tools.childNodes.length) li.appendChild(tools);
       if (own && replyFor === r.id) li.appendChild(replyForm(shop, r));
+      if (mine && shareFor === shop.id && !shop.isTest) li.appendChild(shareBox(shop, r));
       return li;
+    }
+
+    /**
+     * Avis Google : Google ne permet pas de publier un avis à la place du client. On lui propose donc, quelle que soit
+     * sa note, de copier son texte et d'ouvrir la page Google du restaurant (lien « laisser un avis » s'il l'a donné,
+     * sinon Google Maps), où il le colle lui-même.
+     */
+    function googleLink(shop, r, label) {
+      const a = document.createElement('a');
+      a.className = 'rv-g-link';
+      a.href = shop.googleReview || googleMapsUrl(shop);
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.textContent = label;
+      a.setAttribute('aria-label', (r.comment ? 'Copier mon avis et ouvrir' : 'Ouvrir') + ' la page Google de ' + shop.name + ' (nouvel onglet)');
+      a.addEventListener('click', () => {
+        Stats.track(shop.id, 'google');
+        if (r.comment && navigator.clipboard) {
+          navigator.clipboard.writeText(r.comment).then(() => toast('Avis copié : collez-le sur Google.'), () => {});
+        }
+        if (shareFor === shop.id) setTimeout(() => { shareFor = null; const m = markers.get(shop.id); if (m && selectedId === shop.id) draw(m.shop); }, 400);
+      });
+      return a;
+    }
+    function shareBox(shop, r) {
+      const box = document.createElement('div');
+      box.className = 'rv-share';
+      box.innerHTML = '<b>Publier aussi sur Google ?</b><p></p><div class="rv-share-acts"></div>';
+      box.querySelector('p').textContent = (r.comment ? 'Votre texte sera copié : collez-le sur la page Google du restaurant.' : 'Donnez aussi votre note sur la page Google du restaurant.')
+        + (shop.googleReview ? '' : ' Sur Google Maps, ouvrez « Avis », puis « Écrire un avis ».');
+      const acts = box.querySelector('.rv-share-acts');
+      const go = googleLink(shop, r, r.comment ? 'Copier et ouvrir Google ↗' : 'Ouvrir Google ↗');
+      go.classList.add('btn', 'btn-primary');
+      const no = document.createElement('button');
+      no.type = 'button'; no.className = 'btn btn-ghost'; no.textContent = 'Non merci';
+      no.addEventListener('click', () => { shareFor = null; draw(shop); });
+      acts.append(go, no);
+      return box;
     }
 
     function replyForm(shop, r) {
@@ -8693,6 +8864,7 @@
       }
       if (!own && saved) (myReviewIds || (myReviewIds = {}))[m.shop.id] = saved.id;
       const wasMine = !!own;
+      if (!wasMine) shareFor = m.shop.id;
       if (!wasMine) Push.send(m.shop.id);
       editing = false; pick = 0;
       $('rv-comment').value = ''; updateCount();
@@ -10249,25 +10421,85 @@
     };
     const ICONS = ['⭐', '☕', '🍔', '🍕', '🌮', '🥙', '🍜', '🍣', '🧁', '🍩', '🥐', '🍦', '🍟', '🥗', '🔥', '🎁'];
     const ICON_NAMES = ['Étoile', 'Café', 'Burger', 'Pizza', 'Taco', 'Kebab', 'Bol de nouilles', 'Sushi', 'Cupcake', 'Beignet', 'Croissant', 'Glace', 'Frites', 'Salade', 'Flamme', 'Cadeau'];
+    /** Tampon gagné : le symbole de la carte, ou une forme (dessinée de la même façon dans le Wallet). */
+    const STAMPS = [{ v: 'icon', name: 'Symbole de la carte' }, { v: 'check', name: 'Coche', g: '✓' }, { v: 'star', name: 'Étoile', g: '★' },
+      { v: 'heart', name: 'Cœur', g: '♥' }, { v: 'dot', name: 'Plein', g: '' }];
+    /** Relances : nom affiché au restaurateur ; {date} réservée à l'expiration et à l'anniversaire (comme la base). */
+    const MAILS = [
+      { k: 'welcome', name: 'Bienvenue', when: 'Après la première visite' }, { k: 'near', name: 'Plus que…', when: 'Rappel avant une récompense' },
+      { k: 'reward', name: 'Récompense gagnée', when: 'Dès qu\'elle est gagnée' }, { k: 'back', name: 'Vous nous manquez', when: 'Quand un client ne revient plus' },
+      { k: 'expiry', name: 'Avant la remise à zéro', when: 'Quelques jours avant que les tampons expirent' },
+      { k: 'birthday', name: 'Anniversaire', when: 'Avec le cadeau, le jour de l\'anniversaire' },
+    ];
+    const TAGS = [['prenom', 'Prénom'], ['restaurant', 'Restaurant'], ['carte', 'Nom de la carte'], ['solde', 'Solde'], ['reste', 'Reste'], ['recompense', 'Récompense'], ['date', 'Date']];
+    const INK = '#16213a';
+    const HEX = /^#[0-9a-f]{6}$/i;
     const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+    const hasColor = (k) => Object.prototype.hasOwnProperty.call(COLORS, k);   // (Object.hasOwn : iOS 15.4 et plus)
+    /** Luminance relative (WCAG 2) ; texte blanc ou encre sur une couleur libre, comme la base (private.loyalty_fg). */
+    function luminance(hex) {
+      const ch = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+    }
+    function fgFor(bg) {
+      if (!HEX.test(bg || '')) return null;
+      const l = luminance(bg), white = 1.05 / (l + 0.05), ink = (l + 0.05) / (luminance(INK) + 0.05);
+      if (Math.max(white, ink) < 4.5) return null;
+      return white >= ink ? '#fff' : INK;
+    }
+    /** Fond et texte d'une carte (couleur de la liste, ou couleur libre lisible ; sinon l'encre). */
+    function colors(c) {
+      if (c.color === 'custom' && fgFor(c.bg)) return { bg: c.bg.toLowerCase(), fg: fgFor(c.bg) };
+      return hasColor(c.color) ? COLORS[c.color] : COLORS.ink;
+    }
     const DEFAULT = () => ({
-      name: 'Carte fidélité', unit: 'visit', per_visit: 1, per_euro: 0, rewards: [{ at: 10, label: 'Un menu offert' }], welcome: 0, daily_limit: true,
-      reward_days: 90, color: 'ink', icon: '⭐', terms: '', mail: { near: [1], delay: 0, reward: true, back_days: null, note: '' },
+      mode: 'default', name: 'Carte fidélité', unit: 'visit', per_visit: 1, per_euro: 0, rewards: [{ at: 10, label: 'Un menu offert' }], welcome: 0, daily_limit: true,
+      reward_days: 90, color: 'ink', bg: '', icon: '⭐', stamp: 'icon', shape: 'round', layout: 'stamps', birthday: null, expiry: null, terms: '',
+      mail: { welcome: true, near: [1], delay: 0, reward: true, back_days: null, expiry: true, note: '', texts: {} },
     });
     /** Carte reçue de la base → objet complet (valeurs par défaut pour les clés absentes) ; null si inutilisable. */
     function normalize(c) {
       if (!c || typeof c !== 'object' || !Array.isArray(c.rewards) || !c.rewards.length) return null;
       const d = DEFAULT();
       const mail = c.mail && typeof c.mail === 'object' ? c.mail : {};
+      const texts = {};
+      if (mail.texts && typeof mail.texts === 'object') {
+        MAILS.forEach(({ k }) => { const t = mail.texts[k]; if (t && typeof t.subject === 'string' && typeof t.body === 'string') texts[k] = { subject: t.subject, body: t.body }; });
+      }
+      const bd = c.birthday && typeof c.birthday === 'object' && c.birthday.label ? { label: String(c.birthday.label), days: [7, 14, 30].includes(c.birthday.days) ? c.birthday.days : 14 } : null;
+      const ex = c.expiry && typeof c.expiry === 'object' && (c.expiry.type === 'idle' || c.expiry.type === 'fixed')
+        ? { type: c.expiry.type, days: int(c.expiry.days, 30, 730) ? c.expiry.days : 90, warn: [3, 7, 14].includes(c.expiry.warn) ? c.expiry.warn : 7 } : null;
       return {
+        mode: ['default', 'simple', 'custom'].includes(c.mode) ? c.mode : 'simple',
         name: String(c.name || d.name), unit: c.unit === 'point' ? 'point' : 'visit',
         per_visit: Number.isInteger(c.per_visit) ? c.per_visit : (c.unit === 'point' ? 0 : 1), per_euro: Number.isInteger(c.per_euro) ? c.per_euro : 0,
         rewards: c.rewards.map((r) => ({ at: Number(r.at), label: String(r.label || '') })), welcome: Number(c.welcome) || 0, daily_limit: !!c.daily_limit,
-        reward_days: Number.isInteger(c.reward_days) ? c.reward_days : null, color: COLORS[c.color] ? c.color : 'ink', icon: ICONS.includes(c.icon) ? c.icon : '⭐',
-        terms: String(c.terms || ''),
-        mail: { near: Array.isArray(mail.near) ? mail.near.map(Number) : [], delay: Number(mail.delay) || 0, reward: mail.reward !== false,
-          back_days: Number.isInteger(mail.back_days) ? mail.back_days : null, note: String(mail.note || '') },
+        reward_days: Number.isInteger(c.reward_days) ? c.reward_days : null,
+        color: hasColor(c.color) || (c.color === 'custom' && fgFor(c.bg)) ? c.color : 'ink', bg: c.color === 'custom' && HEX.test(c.bg || '') ? c.bg.toLowerCase() : '',
+        icon: ICONS.includes(c.icon) ? c.icon : '⭐',
+        stamp: STAMPS.some((x) => x.v === c.stamp) ? c.stamp : 'icon', shape: c.shape === 'square' ? 'square' : 'round', layout: c.layout === 'bar' ? 'bar' : 'stamps',
+        birthday: bd, expiry: ex, terms: String(c.terms || ''),
+        mail: { welcome: mail.welcome === true, near: Array.isArray(mail.near) ? mail.near.map(Number) : [], delay: Number(mail.delay) || 0, reward: mail.reward !== false,
+          back_days: Number.isInteger(mail.back_days) ? mail.back_days : null, expiry: mail.expiry !== false, note: String(mail.note || ''), texts },
       };
+    }
+    /** Texte d'une relance écrit par le restaurateur : mêmes règles que la base. Message d'erreur, ou ''. */
+    function checkText(k, t) {
+      const s = t.subject.trim(), b = t.body.trim();
+      if (s.length < 3 || s.length > 80) return 'l\'objet compte de 3 à 80 caractères.';
+      if (/[\r\n]/.test(t.subject)) return 'l\'objet tient sur une ligne.';
+      if (/[\x01-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(t.subject + t.body)) return 'caractère invisible à retirer.';
+      if (b.length < 10 || b.length > 600) return 'le texte compte de 10 à 600 caractères.';
+      if (/(https?:|www\.|:\/\/)/i.test(s + ' ' + b)) return 'pas de lien (le bouton « Voir ma carte » est ajouté pour vous).';
+      if (/[<>]/.test(s + b)) return 'les signes < et > ne sont pas acceptés.';
+      if (/[{}]/.test((s + b).replace(/\{(prenom|restaurant|carte|solde|reste|recompense|date)\}/g, ''))) return 'étiquette inconnue entre accolades (utilisez les boutons).';
+      if (k !== 'expiry' && k !== 'birthday' && (s + b).includes('{date}')) return 'l\'étiquette « Date » sert seulement à l\'expiration et à l\'anniversaire.';
+      return '';
+    }
+    /** Relances envoyées avec ces réglages (leurs textes sont modifiables en mode avancé). */
+    function mailsOn(c) {
+      return MAILS.filter(({ k }) => (k === 'welcome' ? c.mail.welcome : k === 'near' ? c.mail.near.length > 0 : k === 'reward' ? c.mail.reward
+        : k === 'back' ? !!c.mail.back_days : k === 'expiry' ? !!c.expiry && c.mail.expiry : !!c.birthday));
     }
     /** Mêmes règles que la base. Renvoie un message d'erreur, ou '' si la carte est valable. */
     function check(c) {
@@ -10278,26 +10510,63 @@
       let prev = 0;
       for (let i = 0; i < c.rewards.length; i++) {
         const r = c.rewards[i];
-        if (!int(r.at, prev + 1, max)) return 'Récompense ' + (i + 1) + ' : ' + (r.at > max ? 'au plus ' + max + (c.unit === 'visit' ? ' visites.' : ' points.') : 'chaque récompense demande plus que la précédente.');
+        if (!int(r.at, prev + 1, max)) return 'Récompense ' + (i + 1) + ' : ' + (r.at > max ? 'au plus ' + max + (c.unit === 'visit' ? ' tampons.' : ' points.') : 'chaque récompense demande plus que la précédente.');
         if (r.label.trim().length < 3) return 'Récompense ' + (i + 1) + ' : décrivez-la (ex. : un café offert).';
         prev = r.at;
       }
-      if (prev < 2) return 'La dernière récompense demande au moins 2 ' + (c.unit === 'visit' ? 'visites.' : 'points.');
+      if (prev < 2) return 'La dernière récompense demande au moins 2 ' + (c.unit === 'visit' ? 'tampons.' : 'points.');
       if (c.unit === 'point' && c.per_visit + c.per_euro < 1) return 'Donnez des points par visite, par euro dépensé, ou les deux.';
       if (!int(c.welcome, 0, prev - 1)) return 'Le cadeau de bienvenue doit rester sous la dernière récompense.';
+      if (c.color === 'custom' && !fgFor(c.bg)) return 'Couleur libre peu lisible : choisissez-la plus claire ou plus foncée.';
+      if (c.birthday && c.birthday.label.trim().length < 3) return 'Anniversaire : décrivez le cadeau (ex. : un dessert offert).';
+      if (c.mode === 'custom') {
+        for (const { k, name: n } of mailsOn(c)) {
+          const t = c.mail.texts[k];
+          const e = t ? checkText(k, t) : '';
+          if (e) return 'E-mail « ' + n + ' » : ' + e;
+        }
+      }
       return '';
     }
     /** Carte prête à enregistrer (clés connues seulement, textes nettoyés). */
     function clean(c) {
       const t = (v) => v.trim().replace(/\s+/g, ' ');
       const goal = c.rewards[c.rewards.length - 1].at;
-      return {
-        name: t(c.name), unit: c.unit, per_visit: c.unit === 'visit' ? 1 : c.per_visit, per_euro: c.unit === 'visit' ? 0 : c.per_euro,
+      const custom = c.mode === 'custom';
+      const out = {
+        mode: c.mode, name: t(c.name), unit: c.unit, per_visit: c.unit === 'visit' ? 1 : c.per_visit, per_euro: c.unit === 'visit' ? 0 : c.per_euro,
         rewards: c.rewards.map((r) => ({ at: r.at, label: t(r.label) })), welcome: c.welcome, daily_limit: c.daily_limit, reward_days: c.reward_days,
-        color: c.color, icon: c.icon, terms: c.terms.trim(),
-        mail: { near: [...new Set(c.mail.near)].filter((n) => n >= 1 && n < goal).sort((a, b) => a - b).slice(0, 3), delay: c.mail.delay, reward: c.mail.reward,
-          back_days: c.mail.back_days, note: c.mail.note.trim() },
+        color: !custom && c.color === 'custom' ? 'ink' : c.color, icon: c.icon, terms: c.terms.trim(),
+        mail: { welcome: c.mail.welcome, near: [...new Set(c.mail.near)].filter((n) => n >= 1 && n < goal).sort((a, b) => a - b).slice(0, 3), delay: c.mail.delay,
+          reward: c.mail.reward, back_days: c.mail.back_days, note: c.mail.note.trim() },
       };
+      if (custom) {
+        if (c.color === 'custom') out.bg = c.bg.toLowerCase();
+        Object.assign(out, { stamp: c.stamp, shape: c.shape, layout: c.layout });
+        if (c.birthday) out.birthday = { label: t(c.birthday.label), days: c.birthday.days };
+        if (c.expiry) { out.expiry = { ...c.expiry }; out.mail.expiry = c.mail.expiry; }
+        const texts = {};
+        mailsOn(c).forEach(({ k }) => { const x = c.mail.texts[k]; if (x) texts[k] = { subject: t(x.subject), body: x.body.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim() }; });
+        if (Object.keys(texts).length) out.mail.texts = texts;
+      }
+      return out;
+    }
+    /**
+     * Passage à un autre mode : « par défaut » ramène la carte à son réglage de base (une récompense en tampons),
+     * « simple » retire les réglages avancés ; « avancé » garde tout.
+     */
+    function withMode(c, mode) {
+      const x = JSON.parse(JSON.stringify(c));
+      x.mode = mode;
+      if (mode === 'custom') return x;
+      Object.assign(x, { bg: '', stamp: 'icon', shape: 'round', layout: 'stamps', birthday: null, expiry: null });
+      if (x.color === 'custom') x.color = 'ink';
+      x.mail.texts = {};
+      x.mail.expiry = true;
+      if (mode === 'simple') return x;
+      const last = c.rewards[c.rewards.length - 1];
+      const d = DEFAULT();
+      return { ...d, rewards: [{ at: c.unit === 'visit' ? last.at : 10, label: last.label }], terms: c.terms };
     }
     const goalOf = (c) => c.rewards[c.rewards.length - 1].at;
     /** Prochain palier pour un solde (le solde reste sous le dernier palier : la carte repart de zéro). */
@@ -10308,11 +10577,20 @@
     const units = (c, n) => (c.unit === 'point' ? plural(n, 'point', 'points') : plural(n, 'tampon', 'tampons'));
     /** « 3 visites » (tampons) ou « 30 points ». */
     const toGo = (c, n) => (c.unit === 'point' ? plural(n, 'point', 'points') : plural(n, 'visite', 'visites'));
+    /** Durée lisible : « 2 mois », « 1 an », « 45 jours ». */
+    const span = (d) => (d % 365 === 0 ? plural(d / 365, 'an', 'ans') : d % 30 === 0 ? plural(d / 30, 'mois', 'mois') : plural(d, 'jour', 'jours'));
     /** Règle en une ligne : « 10 visites = Un menu offert », « 3 récompenses, dès 5 visites ». */
     function summary(c) {
       const first = c.rewards[0];
       if (c.rewards.length === 1) return toGo(c, first.at) + ' = ' + first.label;
       return c.rewards.length + ' récompenses, dès ' + toGo(c, first.at);
+    }
+    /** Expiration des tampons, en clair : « tampons remis à zéro après 2 mois sans visite ». */
+    function expiryRule(c) {
+      if (!c.expiry) return '';
+      const u = c.unit === 'point' ? 'points' : 'tampons';
+      return c.expiry.type === 'idle' ? u + ' remis à zéro après ' + span(c.expiry.days) + ' sans visite'
+        : u + ' remis à zéro ' + span(c.expiry.days) + ' après le premier de la carte';
     }
     /** Façon de gagner : « 1 tampon par visite validée en caisse · une visite par jour · 2 offerts à la 1re visite ». */
     function rules(c) {
@@ -10325,33 +10603,52 @@
       if (c.daily_limit) parts.push('une visite comptée par jour');
       if (c.welcome) parts.push(units(c, c.welcome) + ' offert' + (c.welcome > 1 ? 's' : '') + ' à la première visite');
       if (c.reward_days) parts.push('récompense à utiliser dans les ' + (c.reward_days % 30 === 0 && c.reward_days < 365 ? plural(c.reward_days / 30, 'mois', 'mois') : c.reward_days === 365 ? '12 mois' : plural(c.reward_days, 'jour', 'jours')));
+      if (c.expiry) parts.push(expiryRule(c));
+      if (c.birthday) parts.push('cadeau d\'anniversaire : ' + c.birthday.label);
       return parts.join(' · ') + '.';
     }
+    /** « 12 mars » (heure de Paris), comme la base. */
+    const day = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'Europe/Paris' }).replace(/^1 /, '1er ');
+    /** Étiquettes remplacées et ponctuation nettoyée (prénom absent), comme la base (private.loyalty_render). */
+    function render(text, v) {
+      let s = String(text || '');
+      TAGS.forEach(([k]) => { s = s.split('{' + k + '}').join(String(v[k] == null ? '' : v[k]).replace(/[{}]/g, (m) => (m === '{' ? '(' : ')'))); });
+      return s.replace(/[ \t]{2,}/g, ' ').replace(/ ([,.])/g, '$1').replace(/,[ \t]*([!?])/g, ' $1').replace(/(^|\n)[ \t]+/g, '$1').replace(/^[ \t\r\n]+|[ \t\r\n]+$/g, '');
+    }
 
+    /** Couleurs de la carte sur un élément (couleur libre comprise). */
+    function paint(el, c) {
+      const k = colors(c);
+      el.style.setProperty('--lc-bg', k.bg);
+      el.style.setProperty('--lc-fg', k.fg);
+    }
     /**
      * Dessin de la carte. balance : solde du client (0 pour un aperçu) ; fresh : tampons tout juste gagnés (animés) ;
-     * compact : version des listes. Rôle « img » et description complète pour les lecteurs d'écran.
+     * compact : version des listes. Le nom du restaurant est toujours en haut à gauche. Rôle « img » et description
+     * complète pour les lecteurs d'écran.
      */
-    function pass(c, { balance = 0, shop = '', compact = false, paused = false, fresh = 0, label = '' } = {}) {
+    function pass(c, { balance = 0, shop = '', compact = false, paused = false, fresh = 0, label = '', until = null } = {}) {
       const goal = goalOf(c);
       const bal = Math.max(0, Math.min(balance, goal - 1));
       const next = nextOf(c, bal);
       const el = document.createElement('div');
       el.className = 'lc-pass' + (compact ? ' is-compact' : '') + (paused ? ' is-paused' : '');
       el.dataset.color = c.color;
+      if (c.color === 'custom') paint(el, c);
       el.setAttribute('role', 'img');
       el.innerHTML = '<div class="lc-top"><span class="lc-icon"></span><span class="lc-shop"></span><span class="lc-kind lc-soft">Fidélité</span></div><p class="lc-name"></p>';
       el.querySelector('.lc-icon').textContent = c.icon;
       el.querySelector('.lc-shop').textContent = shop;
       el.querySelector('.lc-name').textContent = c.name;
       const levels = new Set(c.rewards.slice(0, -1).map((r) => r.at));
-      if (c.unit === 'visit' && goal <= 20) {
+      if (c.unit === 'visit' && goal <= 20 && c.layout !== 'bar') {
         const grid = document.createElement('div');
-        grid.className = 'lc-stamps';
+        const style = STAMPS.find((x) => x.v === c.stamp) || STAMPS[0];
+        grid.className = 'lc-stamps' + (c.shape === 'square' ? ' is-square' : '') + (style.v !== 'icon' ? ' is-shape' : '');
         grid.style.setProperty('--lc-cols', String(goal <= 6 ? goal : goal <= 12 ? Math.ceil(goal / 2) : 10));
         for (let i = 1; i <= goal; i++) {
           const dot = document.createElement('i');
-          if (i <= bal) { dot.className = 'is-on' + (i > bal - fresh ? ' is-new' : ''); dot.textContent = c.icon; }
+          if (i <= bal) { dot.className = 'is-on' + (i > bal - fresh ? ' is-new' : ''); dot.textContent = style.v === 'icon' ? c.icon : style.g; }
           else if (levels.has(i) || i === goal) dot.className = 'is-gift';
           grid.appendChild(dot);
         }
@@ -10375,11 +10672,19 @@
       field(c.unit === 'point' ? 'Points' : 'Tampons', c.unit === 'point' ? String(bal) : bal + ' / ' + goal);
       if (next) field(label || (c.rewards.length > 1 ? 'Prochaine récompense' : 'Récompense'), next.label);
       el.appendChild(fields);
+      if (until && bal > 0) {
+        const u = document.createElement('p');
+        u.className = 'lc-until lc-soft';
+        u.textContent = (c.unit === 'point' ? 'Points' : 'Tampons') + ' valables jusqu\'au ' + day(until);
+        el.appendChild(u);
+      }
       el.setAttribute('aria-label', 'Carte de fidélité ' + c.name + (shop ? ' de ' + shop : '') + ' : ' + units(c, bal) + (c.unit === 'visit' ? ' sur ' + goal : '')
-        + (next ? '. Encore ' + toGo(c, next.remaining) + ' pour : ' + next.label + '.' : '.') + (paused ? ' Carte en pause.' : ''));
+        + (next ? '. Encore ' + toGo(c, next.remaining) + ' pour : ' + next.label + '.' : '.') + (until && bal > 0 ? ' Valables jusqu\'au ' + day(until) + '.' : '')
+        + (paused ? ' Carte en pause.' : ''));
       return el;
     }
-    return { COLORS, ICONS, ICON_NAMES, DEFAULT, normalize, check, clean, goalOf, nextOf, units, toGo, summary, rules, pass };
+    return { COLORS, ICONS, ICON_NAMES, STAMPS, MAILS, TAGS, DEFAULT, fgFor, colors, paint, normalize, mailsOn, check, checkText, clean, withMode, goalOf, nextOf, units, toGo,
+      span, summary, expiryRule, rules, day, render, pass };
   })();
 
   /**
@@ -10495,6 +10800,61 @@
     return { render, kinds, sync };
   })();
 
+  /**
+   * Anniversaire du client : jour et mois (jamais l'année), pour les cadeaux d'anniversaire des cartes de fidélité.
+   * Enregistré par public.set_my_birthday ; jamais montré aux restaurateurs.
+   */
+  const Birthday = (() => {
+    const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    const maxDay = (m) => (m === 2 ? 29 : [4, 6, 9, 11].includes(m) ? 30 : 31);
+    /** « 1er mars », « 12 mars » */
+    const text = (b) => (b ? (b.day === 1 ? '1er' : String(b.day)) + ' ' + MONTHS[b.month - 1] : '');
+    /** Formulaire jour + mois dans host ; done() après l'enregistrement, cancel() pour fermer sans rien changer. */
+    function form(host, { done = () => {}, cancel = () => {} } = {}) {
+      const me = currentUser();
+      const b = me && me.birthday;
+      const f = document.createElement('form');
+      f.className = 'bday-form';
+      f.noValidate = true;
+      f.innerHTML = '<div class="bday-fields"><label><span>Jour</span><select></select></label><label><span>Mois</span><select></select></label></div>'
+        + '<p class="form-error" role="alert"></p>'
+        + '<div class="rv-actions"><button type="button" class="btn btn-ghost">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></div>';
+      const [day, month] = f.querySelectorAll('select');
+      day.innerHTML = '<option value="">—</option>';
+      for (let d = 1; d <= 31; d++) { const o = document.createElement('option'); o.value = String(d); o.textContent = d === 1 ? '1er' : String(d); day.appendChild(o); }
+      month.innerHTML = '<option value="">—</option>';
+      MONTHS.forEach((m, i) => { const o = document.createElement('option'); o.value = String(i + 1); o.textContent = m; month.appendChild(o); });
+      if (b) { day.value = String(b.day); month.value = String(b.month); }
+      const err = f.querySelector('.form-error');
+      f.querySelector('.btn-ghost').addEventListener('click', cancel);
+      if (b) {
+        const del = document.createElement('button');
+        del.type = 'button'; del.className = 'link-btn bday-del'; del.textContent = 'Retirer mon anniversaire';
+        del.addEventListener('click', () => save(null, null));
+        f.appendChild(del);
+      }
+      async function save(m, d) {
+        err.textContent = '';
+        const { error } = await Loader.run(sb.rpc('set_my_birthday', { p_month: m, p_day: d }), 'Enregistrement…');
+        if (error) { err.textContent = cloudError(error); return; }
+        me.birthday = m ? { month: m, day: d } : null;
+        toast(m ? 'Anniversaire enregistré : le ' + text(me.birthday) + '.' : 'Anniversaire retiré.');
+        done(me.birthday);
+      }
+      f.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const m = Number(month.value), d = Number(day.value);
+        if (!m || !d) { err.textContent = 'Choisissez le jour et le mois.'; return; }
+        if (d > maxDay(m)) { err.textContent = 'Le ' + d + ' ' + MONTHS[m - 1] + ' n\'existe pas.'; return; }
+        save(m, d);
+      });
+      host.appendChild(f);
+      day.focus();
+      return f;
+    }
+    return { text, form };
+  })();
+
   const Loyalty = (() => {
     const cache = new Map();   // id de la fiche → { at, data }
     let shown = null;
@@ -10514,8 +10874,7 @@
       if (!card) return;
       const ico = $('shop-loyal-ico');
       ico.textContent = card.icon;
-      ico.style.setProperty('--lc-bg', LC.COLORS[card.color].bg);
-      ico.style.setProperty('--lc-fg', LC.COLORS[card.color].fg);
+      LC.paint(ico, card);
       $('shop-loyal-name').textContent = card.name;
       const gifts = data && data.available ? data.available.length : 0;
       row.classList.toggle('has-reward', gifts > 0);
@@ -10537,7 +10896,7 @@
       const balance = data ? Number(data.balance) || 0 : 0;
       const box = $('lcl-pass');
       box.textContent = '';
-      box.appendChild(LC.pass(card, { balance, shop: shop.name, paused: !!(data && data.active === false) || !shop.loyalty, fresh }));
+      box.appendChild(LC.pass(card, { balance, shop: shop.name, paused: !!(data && data.active === false) || !shop.loyalty, fresh, until: data && data.expires_at }));
 
       // Où en est le client
       const status = $('lcl-status');
@@ -10565,6 +10924,10 @@
       } else if (next) {
         status.append('Encore ', strong(LC.toGo(card, next.remaining)), ' pour : ', strong(next.label), '.');
       }
+      // Tampons bientôt remis à zéro (expiration choisie par le restaurant)
+      if (member && shop.loyalty && data.expires_at && new Date(data.expires_at) - Date.now() < 14 * 864e5) {
+        status.append(' ', strong('Passez avant le ' + LC.day(data.expires_at)), ' pour garder vos ' + (card.unit === 'point' ? 'points' : 'tampons') + '.');
+      }
       if (me && me.role !== 'pro' && shop.loyalty && !$('shop-visit-box').hidden) {
         const b = document.createElement('button');
         b.type = 'button'; b.className = 'btn lcl-visit'; b.textContent = 'Valider ma visite';
@@ -10578,9 +10941,10 @@
       ul.hidden = !gifts.length;
       gifts.forEach((g) => {
         const li = document.createElement('li');
-        li.innerHTML = '<span aria-hidden="true">🎁</span><div><b></b><small></small></div>';
+        li.innerHTML = '<span aria-hidden="true"></span><div><b></b><small></small></div>';
+        li.firstChild.textContent = g.birthday ? '🎂' : '🎁';
         li.querySelector('b').textContent = g.label;
-        li.querySelector('small').textContent = g.expires_at ? 'À utiliser avant le ' + fmtDate(g.expires_at) : 'Sans date limite';
+        li.querySelector('small').textContent = (g.birthday ? 'Cadeau d\'anniversaire · ' : '') + (g.expires_at ? 'À utiliser avant le ' + fmtDate(g.expires_at) : 'Sans date limite');
         ul.appendChild(li);
       });
 
@@ -10607,7 +10971,9 @@
         li.innerHTML = '<span class="lg-k"></span><span class="lg-v"></span>';
         let what;
         if (h.kind === 'reward') what = '🎁 Gagné : ' + h.label;
+        else if (h.kind === 'gift') what = '🎂 Cadeau d\'anniversaire : ' + h.label;
         else if (h.kind === 'used') what = '✓ Utilisé : ' + h.label;
+        else if (h.kind === 'expired') what = '⏳ Remis à zéro : ' + LC.units(card, Number(h.points) || 0) + ' expiré' + ((Number(h.points) || 0) > 1 ? 's' : '');
         else {
           const pts = Number(h.points) || 0;
           what = 'Visite' + (pts ? ' · +' + LC.units(card, pts) : '') + (h.amount_cents ? ' · ' + formatEuro(h.amount_cents / 100) : '');
@@ -10617,6 +10983,9 @@
         hl.appendChild(li);
       });
 
+      // Cadeau d'anniversaire : le client indique son jour (sans l'année)
+      bdayBox(shop, card, me, data);
+
       // Ajouter au Wallet du téléphone (client connecté, carte en service chez un vrai restaurant)
       Wallet.render($('lcl-wallet'), shop, !!(me && me.role !== 'pro' && shop.isPro && shop.loyalty && !(data && data.active === false)));
 
@@ -10625,6 +10994,33 @@
       $('lcl-mail').setAttribute('aria-checked', String(!(data && data.mails === false)));
       $('lcl-terms').hidden = !card.terms;
       $('lcl-terms').textContent = card.terms ? 'Conditions : ' + card.terms : '';
+    }
+
+    /** Offre d'anniversaire de la carte, et le jour du client (formulaire au besoin). */
+    function bdayBox(shop, card, me, data) {
+      const box = $('lcl-bday-box');
+      box.hidden = !(card.birthday && shop.loyalty && me && me.role !== 'pro');
+      if (box.hidden) return;
+      const list = $('lcl-bday');
+      list.textContent = '';
+      const known = me.birthday || null;
+      const row = document.createElement('div');
+      row.className = 'lg-row lcl-bday-row';
+      row.innerHTML = '<span aria-hidden="true" class="lcl-bday-ico">🎂</span><span class="lg-k"><span></span><small></small></span><button type="button" class="pill-btn"></button>';
+      row.querySelector('.lg-k > span').textContent = card.birthday.label;
+      row.querySelector('small').textContent = known ? 'Le ' + Birthday.text(known) + ' · à utiliser dans les ' + card.birthday.days + ' jours'
+        : 'Offert pour votre anniversaire · à utiliser dans les ' + card.birthday.days + ' jours';
+      const btn = row.querySelector('button');
+      btn.textContent = known ? 'Modifier' : 'Indiquer mon anniversaire';
+      btn.setAttribute('aria-label', known ? 'Modifier la date de mon anniversaire (' + Birthday.text(known) + ')' : 'Indiquer le jour de mon anniversaire');
+      btn.addEventListener('click', () => {
+        btn.hidden = true;
+        const wrap = document.createElement('div');
+        wrap.className = 'lg-row lg-col';
+        list.appendChild(wrap);
+        Birthday.form(wrap, { done: () => paint(shop, data), cancel: () => { wrap.remove(); btn.hidden = false; btn.focus(); } });
+      });
+      list.appendChild(row);
     }
 
     async function load(shop, { force = false, fresh = 0 } = {}) {
@@ -13699,6 +14095,12 @@
   const LoyaltyStudio = (() => {
     const root = $('loyalty-studio');
     let st = null, initial = '', onDone = null, lastFocus = null, sim = 3;
+    let defaults = null;      // textes des e-mails par défaut (lus dans la base)
+    let textStash = {};       // textes personnels mis de côté quand on revient au texte par défaut
+    let bdayStash = '';       // cadeau d'anniversaire retiré puis remis
+    let openText = '';        // e-mail dont l'éditeur est ouvert
+    let textsKey = null;      // e-mails listés (la liste n'est refaite que s'ils changent)
+    let expType = null;       // durées d'expiration affichées (refaites quand le type change)
     const TEMPLATES = [
       { label: '10 visites = 1 menu', card: { unit: 'visit', icon: '🍔', rewards: [{ at: 10, label: 'Un menu offert' }] } },
       { label: '5 cafés = 1 offert', card: { unit: 'visit', icon: '☕', rewards: [{ at: 5, label: 'Un café offert' }] } },
@@ -13706,10 +14108,16 @@
       { label: 'Points : 1 € = 1 point', card: { unit: 'point', icon: '⭐', per_visit: 0, per_euro: 1, rewards: [{ at: 50, label: '5 € de réduction' }, { at: 100, label: 'Un menu offert' }] } },
       { label: '10 points par visite', card: { unit: 'point', icon: '🔥', per_visit: 10, per_euro: 0, rewards: [{ at: 50, label: 'Une boisson offerte' }, { at: 100, label: 'Un plat offert' }] } },
     ];
+    const MODE_NAMES = { default: 'Par défaut', simple: 'Simple', custom: 'Avancé' };
+    const RANK = { default: 0, simple: 1, custom: 2 };
+    const EXP_DAYS = { idle: [[30, '1 mois'], [60, '2 mois'], [90, '3 mois'], [180, '6 mois'], [365, '1 an']], fixed: [[90, '3 mois'], [180, '6 mois'], [365, '1 an'], [730, '2 ans']] };
     const snapshot = () => JSON.stringify(st);
     const isPoint = () => st.unit === 'point';
     const goal = () => st.rewards[st.rewards.length - 1].at;
     const shopName = () => { const me = currentUser(); const r = myRestaurant(me); return (r && r.name) || (me && me.pro && me.pro.company && me.pro.company.tradeName) || 'Votre restaurant'; };
+    /** « a, b et c » */
+    const listFr = (x) => (x.length > 1 ? x.slice(0, -1).join(', ') + ' et ' + x[x.length - 1] : x[0] || '');
+    const pressed = (id, v) => $(id).querySelectorAll('button[data-v]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
 
     /** Compteur « − valeur + » (saisie au clavier possible). */
     function stepper(host, { id, label, get, set, min, max, step = 1 }) {
@@ -13745,6 +14153,7 @@
         b.setAttribute('aria-label', c.name);
         colors.appendChild(b);
       });
+      $('lst-bg').value = st.bg || '#2a7f62';
       const icons = $('lst-icons');
       icons.textContent = '';
       LC.ICONS.forEach((ic, i) => {
@@ -13752,6 +14161,18 @@
         b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = ic; b.textContent = ic;
         b.setAttribute('aria-label', LC.ICON_NAMES[i]);
         icons.appendChild(b);
+      });
+      const stamps = $('lst-stamp');
+      stamps.textContent = '';
+      LC.STAMPS.forEach((x) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.v = x.v;
+        b.innerHTML = '<i aria-hidden="true"></i><span></span>';
+        if (x.v === 'icon') b.firstChild.className = 'is-icon';
+        else b.firstChild.textContent = x.g;
+        b.lastChild.textContent = x.v === 'icon' ? 'Symbole' : x.name;
+        b.setAttribute('aria-label', x.name);
+        stamps.appendChild(b);
       });
       $('lst-tpl').textContent = '';
       TEMPLATES.forEach((t, i) => {
@@ -13764,14 +14185,21 @@
       stepper(document.querySelector('#lst-pe-row .stepper'), { id: 'lst-pe', label: 'Points par euro dépensé', get: () => st.per_euro, set: (v) => { st.per_euro = v; }, min: () => 0, max: () => 100 });
       $('lst-terms').value = st.terms;
       $('lst-note').value = st.mail.note;
+      $('lst-bday-label').value = st.birthday ? st.birthday.label : bdayStash;
+      textsKey = null;
+      expType = null;
       structure();
     }
 
-    /** Parties qui changent de forme (tampons ou points, nombre de récompenses) : reconstruites. */
+    /** Parties qui changent de forme (réglage, tampons ou points, nombre de récompenses) : reconstruites. */
     let syncWelcome = null;
     function structure() {
       const pt = isPoint();
-      $('lst-unit').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === st.unit)));
+      const basic = st.mode === 'default';
+      pressed('lst-mode', st.mode);
+      root.querySelectorAll('[data-modes]').forEach((el) => { el.hidden = !el.dataset.modes.split(' ').includes(st.mode); });
+      $('lst-tpl').hidden = !!initialCard() || basic;
+      pressed('lst-unit', st.unit);
       $('lst-pv-row').hidden = $('lst-pe-row').hidden = !pt;
       $('lst-daily-t').textContent = pt ? 'Points de visite une fois par jour' : 'Un seul tampon par jour';
       $('lst-welcome-sub').textContent = (pt ? 'Points' : 'Tampons') + ' offerts à la première visite';
@@ -13780,6 +14208,9 @@
       $('lst-unit-foot').textContent = pt
         ? 'Points : au scan du QR code (points par visite) et, si vous le souhaitez, selon le montant de l\'addition, saisi en caisse juste après le scan.'
         : 'Tampons : un par visite validée en caisse (QR code du client). Rien à imprimer, rien à tamponner.';
+      $('lst-tiers-foot').textContent = basic
+        ? 'Un tampon par visite validée en caisse. Au dernier, la récompense arrive sur la carte du client et la carte repart de zéro.'
+        : 'Jusqu\'à 4 récompenses. Après la dernière, la carte repart de zéro.';
       // Récompenses
       const ul = $('lst-tiers');
       ul.textContent = '';
@@ -13807,41 +14238,238 @@
         del.addEventListener('click', () => { st.rewards.splice(i, 1); structure(); update(); });
         ul.appendChild(li);
       });
-      const add = document.createElement('li');
-      add.className = 'lst-add-li';
-      add.innerHTML = '<button class="lst-add" type="button">+ Ajouter une récompense</button>';
-      const addBtn = add.firstChild;
-      addBtn.disabled = st.rewards.length >= 4;
-      if (st.rewards.length >= 4) addBtn.textContent = '4 récompenses au maximum';
-      addBtn.addEventListener('click', () => {
-        const last = st.rewards[st.rewards.length - 1];
-        const max = pt ? 10000 : 50;
-        if (last.at >= max) { $('lst-err').textContent = 'La dernière récompense est déjà au maximum : baissez-la d\'abord.'; return; }
-        st.rewards.push({ at: Math.min(max, last.at + (pt ? 50 : Math.max(2, Math.round(last.at / 2)))), label: '' });
-        structure(); update();
-        const inputs = ul.querySelectorAll('.lst-tier-label');
-        inputs[inputs.length - 1].focus();
-      });
-      ul.appendChild(add);
+      if (!basic) {
+        const add = document.createElement('li');
+        add.className = 'lst-add-li';
+        add.innerHTML = '<button class="lst-add" type="button">+ Ajouter une récompense</button>';
+        const addBtn = add.firstChild;
+        addBtn.disabled = st.rewards.length >= 4;
+        if (st.rewards.length >= 4) addBtn.textContent = '4 récompenses au maximum';
+        addBtn.addEventListener('click', () => {
+          const last = st.rewards[st.rewards.length - 1];
+          const max = pt ? 10000 : 50;
+          if (last.at >= max) { $('lst-err').textContent = 'La dernière récompense est déjà au maximum : baissez-la d\'abord.'; return; }
+          st.rewards.push({ at: Math.min(max, last.at + (pt ? 50 : Math.max(2, Math.round(last.at / 2)))), label: '' });
+          structure(); update();
+          const inputs = ul.querySelectorAll('.lst-tier-label');
+          inputs[inputs.length - 1].focus();
+        });
+        ul.appendChild(add);
+      }
       update();
+    }
+
+    /** Valeurs d'exemple des étiquettes, pour l'aperçu d'un e-mail (mêmes formats que la base). */
+    function sampleVars(k) {
+      const g = goal();
+      let bal;
+      if (k === 'near') bal = Math.max(0, g - (st.mail.near[0] || 1));
+      else if (k === 'welcome') bal = Math.min(g - 1, (st.unit === 'visit' ? 1 : st.per_visit) + st.welcome);
+      else if (k === 'reward') bal = st.rewards.length > 1 ? st.rewards[0].at : 0;
+      else bal = Math.max(1, Math.min(sim, g - 1));
+      const nx = LC.nextOf(st, bal);
+      const later = (d) => LC.day(Date.now() + d * 864e5);
+      const label = (t, dflt) => (t || '').trim() || dflt;
+      return {
+        prenom: 'Camille', restaurant: shopName(), carte: label(st.name, 'Carte fidélité'),
+        solde: LC.units(st, bal), reste: LC.units(st, nx ? nx.remaining : 0),
+        recompense: k === 'birthday' ? label(st.birthday && st.birthday.label, 'Un dessert offert')
+          : k === 'reward' ? label(st.rewards[0].label, 'Votre récompense') : label(nx && nx.label, 'Votre récompense'),
+        date: k === 'expiry' ? later(st.expiry ? st.expiry.warn : 7) : k === 'birthday' ? later(st.birthday ? st.birthday.days : 14) : '',
+      };
+    }
+
+    /** Textes des e-mails (mode avancé) : un éditeur par e-mail envoyé avec ces réglages. */
+    function buildTexts() {
+      const on = st.mode === 'custom' ? LC.mailsOn(st) : [];
+      const key = on.map((m) => m.k).join(',');
+      const ul = $('lst-texts');
+      if (key === textsKey) { ul.querySelectorAll('.lst-text').forEach(refreshText); return; }
+      textsKey = key;
+      ul.textContent = '';
+      if (!on.length) {
+        const li = document.createElement('li');
+        li.innerHTML = '<span class="lg-k"><small>Aucun e-mail activé : choisissez-les plus haut.</small></span>';
+        ul.appendChild(li);
+        return;
+      }
+      on.forEach(({ k, name, when }) => {
+        const li = document.createElement('li');
+        li.className = 'lst-text';
+        li.dataset.k = k;
+        li.innerHTML = '<button type="button" class="lst-text-head" aria-expanded="false"><span class="lg-k"><span class="lst-text-name"></span><small></small></span><span class="lg-v"></span></button>'
+          + '<div class="lst-text-body" hidden>'
+          + '<div class="lst-seg" role="group"><button type="button" data-v="std">Texte FlashMiam</button><button type="button" data-v="own">Mon texte</button></div>'
+          + '<label class="lst-field"><span>Objet <span class="lg-count" aria-hidden="true"></span></span><input type="text" maxlength="80" autocomplete="off" /></label>'
+          + '<label class="lst-field"><span>Texte <span class="lg-count" aria-hidden="true"></span></span><textarea maxlength="600" rows="6"></textarea></label>'
+          + '<div class="lst-tags" role="group"></div>'
+          + '<p class="lst-text-err" role="alert"></p>'
+          + '<div class="lst-mail-prev"><small>Aperçu</small><b></b><div></div></div></div>';
+        const head = li.querySelector('.lst-text-head');
+        const body = li.querySelector('.lst-text-body');
+        body.id = 'lst-text-' + k;
+        head.setAttribute('aria-controls', body.id);
+        li.querySelector('.lst-text-name').textContent = name;
+        li.querySelector('.lst-text-head small').textContent = when;
+        li.querySelector('.lst-seg').setAttribute('aria-label', 'Texte de l\'e-mail « ' + name + ' »');
+        const [subject, text] = li.querySelectorAll('input, textarea');
+        subject.setAttribute('aria-label', 'Objet de l\'e-mail « ' + name + ' »');
+        text.setAttribute('aria-label', 'Texte de l\'e-mail « ' + name + ' »');
+        const own = st.mail.texts[k];
+        if (own) { subject.value = own.subject; text.value = own.body; }
+        li._last = text;
+        [subject, text].forEach((f) => {
+          f.addEventListener('focus', () => { li._last = f; });
+          f.addEventListener('input', () => {
+            const t = st.mail.texts[k];
+            if (!t) return;
+            if (f === subject) t.subject = f.value; else t.body = f.value;
+            refreshText(li);
+          });
+        });
+        // Étiquettes : insérées à l'endroit du curseur
+        const tags = li.querySelector('.lst-tags');
+        tags.setAttribute('aria-label', 'Étiquettes à insérer');
+        LC.TAGS.filter(([t]) => t !== 'date' || k === 'expiry' || k === 'birthday').forEach(([t, lbl]) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'lg-chip'; b.textContent = lbl; b.dataset.tag = t;
+          b.setAttribute('aria-label', 'Insérer l\'étiquette ' + lbl);
+          tags.appendChild(b);
+        });
+        const help = document.createElement('small');
+        help.textContent = k === 'expiry' ? 'Date : jour de la remise à zéro.' : k === 'birthday' ? 'Date : dernier jour pour utiliser le cadeau.' : 'Touchez une étiquette pour l\'insérer là où se trouve le curseur.';
+        tags.appendChild(help);
+        tags.addEventListener('click', (ev) => {
+          const b = ev.target.closest('button[data-tag]');
+          if (!b || !st.mail.texts[k]) return;
+          const f = li._last;
+          const a = f.selectionStart == null ? f.value.length : f.selectionStart, z = f.selectionEnd == null ? a : f.selectionEnd;
+          f.setRangeText('{' + b.dataset.tag + '}', a, z, 'end');
+          f.focus();
+          f.dispatchEvent(new Event('input'));
+        });
+        li.querySelector('.lst-seg').addEventListener('click', (ev) => {
+          const b = ev.target.closest('button[data-v]');
+          if (!b) return;
+          const t = st.mail.texts[k];
+          if (b.dataset.v === 'std' && t) { textStash[k] = t; delete st.mail.texts[k]; }
+          else if (b.dataset.v === 'own' && !t) {
+            const n = textStash[k] || (defaults && defaults[k] ? { subject: defaults[k].subject, body: defaults[k].body } : { subject: '', body: 'Bonjour {prenom},\n' });
+            st.mail.texts[k] = { ...n };
+            subject.value = n.subject; text.value = n.body;
+          } else return;
+          refreshText(li);
+          if (st.mail.texts[k]) text.focus();
+        });
+        head.addEventListener('click', () => {
+          const open = head.getAttribute('aria-expanded') !== 'true';
+          ul.querySelectorAll('.lst-text').forEach((x) => { x.querySelector('.lst-text-head').setAttribute('aria-expanded', 'false'); x.querySelector('.lst-text-body').hidden = true; });
+          head.setAttribute('aria-expanded', String(open));
+          body.hidden = !open;
+          openText = open ? k : '';
+        });
+        if (openText === k) { head.setAttribute('aria-expanded', 'true'); body.hidden = false; }
+        ul.appendChild(li);
+        refreshText(li);
+      });
+    }
+    /** Un éditeur : état, compteurs, erreur et aperçu (sans toucher aux champs en cours de saisie). */
+    function refreshText(li) {
+      const k = li.dataset.k;
+      const own = st.mail.texts[k];
+      const t = own || (defaults && defaults[k]);
+      const v = li.querySelector('.lst-text-head .lg-v');
+      v.textContent = own ? 'Personnalisé' : 'Par défaut';
+      v.classList.toggle('is-own', !!own);
+      li.querySelectorAll('.lst-seg button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.v === 'own') === !!own)));
+      const fields = li.querySelectorAll('.lst-field');
+      fields.forEach((f) => { f.hidden = !own; });
+      li.querySelector('.lst-tags').hidden = !own;
+      if (own) {
+        fields[0].querySelector('.lg-count').textContent = own.subject.length + ' / 80';
+        fields[1].querySelector('.lg-count').textContent = own.body.length + ' / 600';
+      }
+      li.querySelector('.lst-text-err').textContent = own ? LC.checkText(k, own).replace(/^./, (c) => c.toUpperCase()) : '';
+      const prev = li.querySelector('.lst-mail-prev');
+      const b = prev.querySelector('b'), box = prev.querySelector('div');
+      box.textContent = '';
+      if (!t) { b.textContent = ''; box.textContent = 'Texte standard de FlashMiam (aperçu disponible une fois en ligne).'; return; }
+      const vars = sampleVars(k);
+      b.textContent = LC.render(t.subject, vars);
+      LC.render(t.body, vars).split('\n').filter((x) => x.trim()).forEach((line) => { const p = document.createElement('p'); p.textContent = line; box.appendChild(p); });
+      if (st.mail.note.trim()) { const p = document.createElement('p'); p.textContent = st.mail.note.trim(); box.appendChild(p); }
     }
 
     /** Aperçu, pastilles, compteurs et barre du bas, à chaque modification. */
     function update() {
       $('lst-err').textContent = '';
       const g = goal();
+      const adv = st.mode === 'custom';
       if (st.welcome > g - 1) st.welcome = Math.max(0, g - 1);
       if (syncWelcome) syncWelcome();
       document.querySelectorAll('#lst-tiers .lst-tier').forEach((li) => li._sync && li._sync());
-      $('lst-colors').querySelectorAll('button').forEach((b) => { const on = b.dataset.v === st.color; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+      // Réglage choisi
+      $('lst-mode-foot').textContent = st.mode === 'default'
+        ? 'Prêt à l\'emploi, aux couleurs de FlashMiam : vous choisissez seulement la récompense. ' + LC.rules(st)
+          + ' E-mails : bienvenue, « plus qu\'une visite », récompense gagnée.'
+        : st.mode === 'simple' ? 'Tampons ou points, jusqu\'à 4 récompenses, couleur et symbole, e-mails au choix avec nos textes.'
+        : 'Tout se règle : couleur libre, style des tampons, expiration des tampons, cadeau d\'anniversaire et textes de vos e-mails.';
+      // Apparence
+      $('lst-colors').querySelectorAll('button').forEach((b) => { const on = b.dataset.v === st.color; b.setAttribute('aria-checked', String(on)); b.tabIndex = on || (st.color === 'custom' && b === $('lst-colors').firstChild) ? 0 : -1; });
       $('lst-icons').querySelectorAll('button').forEach((b) => { const on = b.dataset.v === st.icon; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+      const custom = $('lst-custom-row');
+      custom.dataset.on = String(st.color === 'custom');
+      const fg = LC.fgFor(st.bg);
+      const note = $('lst-bg-note');
+      note.classList.toggle('is-bad', st.color === 'custom' && !fg);
+      note.textContent = st.color !== 'custom' ? 'Votre propre couleur' : fg ? 'Texte ' + (fg === '#fff' ? 'blanc' : 'foncé') + ', bien lisible' : 'Peu lisible : prenez-la plus claire ou plus foncée';
+      const bar = isPoint() || st.layout === 'bar' || g > 20;
+      $('lst-stamp-row').hidden = $('lst-shape-row').hidden = !adv || bar;
+      $('lst-layout-row').hidden = !adv || isPoint();
+      $('lst-layout-sub').textContent = g > 20 ? 'Au-delà de 20 visites, la carte affiche toujours une barre' : 'Une case par visite, ou une barre de progression';
+      $('lst-stamp').classList.toggle('is-square', st.shape === 'square');
+      $('lst-stamp').querySelectorAll('button').forEach((b) => {
+        const on = b.dataset.v === st.stamp;
+        b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1;
+        if (b.dataset.v === 'icon') b.firstChild.textContent = st.icon;
+      });
+      pressed('lst-shape', st.shape);
+      pressed('lst-layout', st.layout);
+      // Fonctionnement, validité
       $('lst-daily').setAttribute('aria-checked', String(st.daily_limit));
-      $('lst-days').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === (st.reward_days ? String(st.reward_days) : ''))));
+      pressed('lst-days', st.reward_days ? String(st.reward_days) : '');
+      // Expiration des tampons
+      const ex = st.expiry;
+      pressed('lst-exp', ex ? ex.type : '');
+      $('lst-exp-days-row').hidden = $('lst-exp-mail-row').hidden = !ex;
+      $('lst-warn-row').hidden = !ex || !st.mail.expiry;
+      if (ex && expType !== ex.type) {
+        expType = ex.type;
+        const seg = $('lst-exp-days');
+        seg.textContent = '';
+        EXP_DAYS[ex.type].forEach(([d, lbl]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = String(d); b.textContent = lbl; seg.appendChild(b); });
+        $('lst-exp-days-k').textContent = ex.type === 'idle' ? 'Remise à zéro après, sans visite' : 'Durée de la carte, depuis le premier tampon';
+      }
+      if (ex) pressed('lst-exp-days', String(ex.days));
+      $('lst-m-exp').setAttribute('aria-checked', String(st.mail.expiry));
+      if (ex) pressed('lst-warn', String(ex.warn));
+      const u = isPoint() ? 'points' : 'tampons';
+      $('lst-exp-foot').textContent = !ex ? 'Les ' + u + ' restent sur la carte sans limite de temps.'
+        : (ex.type === 'idle'
+          ? 'Exemple : un client vient le ' + LC.day(Date.now()) + '. Sans nouvelle visite, ses ' + u + ' sont remis à zéro le ' + LC.day(Date.now() + ex.days * 864e5) + '. Chaque visite relance le délai.'
+          : 'Les ' + u + ' sont remis à zéro ' + LC.span(ex.days) + ' après le premier de la carte, même si le client vient souvent. Une carte remplie repart avec un nouveau délai.')
+          + ' La règle compte à partir du jour où vous l\'enregistrez : personne ne perd de ' + u + ' avant.';
+      // Anniversaire
+      $('lst-bday').setAttribute('aria-checked', String(!!st.birthday));
+      $('lst-bday-label-row').hidden = $('lst-bday-days-row').hidden = !st.birthday;
+      if (st.birthday) pressed('lst-bday-days', String(st.birthday.days));
+      // E-mails
+      $('lst-m-welcome').setAttribute('aria-checked', String(st.mail.welcome));
       $('lst-m-reward').setAttribute('aria-checked', String(st.mail.reward));
       $('lst-m-back').setAttribute('aria-checked', String(!!st.mail.back_days));
       $('lst-back-row').hidden = !st.mail.back_days;
-      $('lst-back').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === st.mail.back_days)));
-      $('lst-delay').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.v) === st.mail.delay)));
+      pressed('lst-back', String(st.mail.back_days));
+      pressed('lst-delay', String(st.mail.delay));
       // Rappels « plus que N » : valeurs utiles pour cette carte (au plus 3 cochées)
       st.mail.near = st.mail.near.filter((n) => n >= 1 && n < g);
       const opts = [...new Set((isPoint() ? [5, 10, 20, 50, 100, 200] : [1, 2, 3, 5]).filter((n) => n < g).concat(st.mail.near))].sort((a, b) => a - b);
@@ -13857,6 +14485,7 @@
         near.appendChild(b);
       });
       $('lst-delay-row').hidden = !st.mail.near.length;
+      buildTexts();
       $('lst-name-count').textContent = st.name.length + ' / 40';
       $('lst-note-count').textContent = st.mail.note.length + ' / 280';
       $('lst-terms-count').textContent = st.terms.length + ' / 200';
@@ -13871,18 +14500,54 @@
       box.textContent = '';
       const ok = st.rewards.every((r) => r.label.trim().length >= 3);
       const shown = { ...st, rewards: st.rewards.map((r, i) => ({ at: r.at, label: r.label.trim() || 'Récompense ' + (i + 1) })), name: st.name.trim() || 'Carte fidélité' };
-      box.appendChild(LC.pass(shown, { balance: sim, shop: shopName() }));
+      box.appendChild(LC.pass(shown, { balance: sim, shop: shopName(), until: ex ? Date.now() + ex.days * 864e5 : null }));
       box.dataset.ok = String(ok);
       // Barre du bas : prix de l'option si elle n'est pas encore active
       const me = currentUser();
       const active = LoyaltyAddon.on(me && me.pro);
-      const bar = $('lst-bar-text');
-      bar.textContent = '';
+      const barText = $('lst-bar-text');
+      barText.textContent = '';
       const b = document.createElement('b');
-      if (active) { b.textContent = 'Modifiable à tout moment'; bar.append(b, 'Vos clients voient la nouvelle carte tout de suite.'); }
-      else { b.textContent = LoyaltyAddon.price() + ' HT / mois'; bar.append(b, Billing.live ? 'Sans engagement · paiement sécurisé sur Whop' : 'Démonstration : aucun paiement réel'); }
+      if (active) { b.textContent = 'Modifiable à tout moment'; barText.append(b, 'Vos clients voient la nouvelle carte tout de suite.'); }
+      else { b.textContent = LoyaltyAddon.price() + ' HT / mois'; barText.append(b, Billing.live ? 'Sans engagement · paiement sécurisé sur Whop' : 'Démonstration : aucun paiement réel'); }
       $('lst-save').textContent = active ? 'Enregistrer' : Billing.live ? 'Enregistrer et payer' : 'Enregistrer et activer';
     }
+
+    /** Réglages perdus en passant à un réglage plus simple (rien n'est enregistré avant « Enregistrer »). */
+    function lostFor(to) {
+      const x = [];
+      if (RANK[to] < RANK.custom) {
+        if (st.color === 'custom') x.push('la couleur libre');
+        if (st.stamp !== 'icon' || st.shape !== 'round' || st.layout !== 'stamps') x.push('le style des tampons');
+        if (st.expiry) x.push('l\'expiration des tampons');
+        if (st.birthday) x.push('le cadeau d\'anniversaire');
+        if (Object.keys(st.mail.texts).length) x.push('vos textes d\'e-mails');
+      }
+      if (to === 'default') {
+        const d = LC.DEFAULT(), m = st.mail;
+        if (st.unit === 'point') x.push('la carte à points');
+        if (st.rewards.length > 1) x.push('les récompenses intermédiaires');
+        if (st.name.trim() !== d.name || st.icon !== d.icon || !['ink', 'custom'].includes(st.color)) x.push('le nom, la couleur et le symbole');
+        if (st.welcome || st.reward_days !== d.reward_days || st.daily_limit !== d.daily_limit) x.push('vos réglages de fonctionnement');
+        if (m.welcome !== d.mail.welcome || m.reward !== d.mail.reward || m.delay !== d.mail.delay || m.back_days !== d.mail.back_days
+          || m.near.join() !== d.mail.near.join() || m.note.trim()) x.push('vos choix d\'e-mails');
+      }
+      return x;
+    }
+    $('lst-mode').addEventListener('click', (ev) => {
+      const b = ev.target.closest('button[data-v]');
+      if (!b || b.dataset.v === st.mode) return;
+      const to = b.dataset.v;
+      const x = RANK[to] < RANK[st.mode] ? lostFor(to) : [];
+      if (x.length && !window.confirm('Le réglage « ' + MODE_NAMES[to] + ' » retire ' + listFr(x) + '.\n\nContinuer ?')) return;
+      if (st.birthday) bdayStash = st.birthday.label;
+      st = LC.withMode(st, to);
+      textStash = {};
+      openText = '';
+      sim = Math.round(goal() * 0.4);
+      fill();
+      b.focus();
+    });
 
     // Saisies
     $('lst-name').addEventListener('input', () => { st.name = $('lst-name').value; update(); });
@@ -13904,6 +14569,11 @@
     }
     radios('lst-colors', 'color');
     radios('lst-icons', 'icon');
+    radios('lst-stamp', 'stamp');
+    $('lst-bg').addEventListener('input', () => { st.color = 'custom'; st.bg = $('lst-bg').value.toLowerCase(); update(); });
+    const seg = (id, fn) => $(id).addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (b) { fn(b.dataset.v); update(); } });
+    seg('lst-shape', (v) => { st.shape = v; });
+    seg('lst-layout', (v) => { st.layout = v; });
     $('lst-unit').addEventListener('click', (ev) => {
       const b = ev.target.closest('button[data-v]');
       if (!b || b.dataset.v === st.unit) return;
@@ -13929,16 +14599,37 @@
       const t = TEMPLATES[Number(b.dataset.i)].card;
       st = { ...st, per_visit: t.unit === 'visit' ? 1 : 0, per_euro: 0, ...JSON.parse(JSON.stringify(t)), welcome: 0, mail: { ...st.mail, near: t.unit === 'visit' ? [1] : [10] } };
       sim = Math.round(goal() * 0.4);
-      $('lst-pe') && ($('lst-pe').value = String(st.per_euro));
       fill();
       toast('Modèle appliqué : personnalisez-le à votre goût.');
     });
     $('lst-daily').addEventListener('click', () => { st.daily_limit = !st.daily_limit; update(); });
-    $('lst-days').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (!b) return; st.reward_days = b.dataset.v ? Number(b.dataset.v) : null; update(); });
+    seg('lst-days', (v) => { st.reward_days = v ? Number(v) : null; });
+    // Expiration des tampons
+    seg('lst-exp', (v) => {
+      if (!v) { st.expiry = null; return; }
+      if (st.expiry && st.expiry.type === v) return;
+      const days = EXP_DAYS[v].map(([d]) => d);
+      st.expiry = { type: v, days: st.expiry && days.includes(st.expiry.days) ? st.expiry.days : v === 'idle' ? 60 : 365, warn: st.expiry ? st.expiry.warn : 7 };
+    });
+    seg('lst-exp-days', (v) => { if (st.expiry) st.expiry.days = Number(v); });
+    seg('lst-warn', (v) => { if (st.expiry) st.expiry.warn = Number(v); });
+    $('lst-m-exp').addEventListener('click', () => { st.mail.expiry = !st.mail.expiry; update(); });
+    // Anniversaire
+    $('lst-bday').addEventListener('click', () => {
+      if (st.birthday) { bdayStash = st.birthday.label; st.birthday = null; update(); return; }
+      st.birthday = { label: bdayStash, days: 14 };
+      $('lst-bday-label').value = bdayStash;
+      update();
+      if (!bdayStash.trim()) $('lst-bday-label').focus();
+    });
+    $('lst-bday-label').addEventListener('input', () => { if (st.birthday) { st.birthday.label = $('lst-bday-label').value; update(); } });
+    seg('lst-bday-days', (v) => { if (st.birthday) st.birthday.days = Number(v); });
+    // E-mails
+    $('lst-m-welcome').addEventListener('click', () => { st.mail.welcome = !st.mail.welcome; update(); });
     $('lst-m-reward').addEventListener('click', () => { st.mail.reward = !st.mail.reward; update(); });
     $('lst-m-back').addEventListener('click', () => { st.mail.back_days = st.mail.back_days ? null : 60; update(); });
-    $('lst-back').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (!b) return; st.mail.back_days = Number(b.dataset.v); update(); });
-    $('lst-delay').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if (!b) return; st.mail.delay = Number(b.dataset.v); update(); });
+    seg('lst-back', (v) => { st.mail.back_days = Number(v); });
+    seg('lst-delay', (v) => { st.mail.delay = Number(v); });
     $('lst-near').addEventListener('click', (ev) => {
       const b = ev.target.closest('button[data-v]');
       if (!b) return;
@@ -13951,17 +14642,31 @@
     // En-tête : un filet quand le contenu défile dessous
     $('lst-scroll').addEventListener('scroll', () => root.classList.toggle('is-scrolled', $('lst-scroll').scrollTop > 4), { passive: true });
 
+    /** Carte enregistrée du restaurateur (null s'il n'en a pas encore). */
+    function initialCard() { const me = currentUser(); return (me && me.pro && me.pro.loyalty && me.pro.loyalty.card) || null; }
+    /** Textes par défaut des e-mails, lus une fois dans la base (aperçus et point de départ de « Mon texte »). */
+    async function loadDefaults() {
+      if (defaults) return;
+      try {
+        const { data, error } = await sb.rpc('loyalty_mail_defaults');
+        if (error || !data || typeof data !== 'object') return;
+        defaults = data;
+        if (!root.hidden) $('lst-texts').querySelectorAll('.lst-text').forEach(refreshText);
+      } catch (e) { /* aperçus indisponibles hors connexion */ }
+    }
+
     function open({ done = null } = {}) {
       const me = currentUser();
       if (!me || !me.pro || !me.pro.merchantId) return;
       onDone = done;
-      const saved = me.pro.loyalty && me.pro.loyalty.card;
+      const saved = initialCard();
       st = saved ? JSON.parse(JSON.stringify(saved)) : LC.DEFAULT();
-      if (!saved) st.name = 'Carte fidélité';
+      textStash = {};
+      bdayStash = '';
+      openText = '';
       sim = Math.round(goal() * 0.4);
       lastFocus = document.activeElement;
       $('lst-title').textContent = saved ? 'Ma carte de fidélité' : 'Créer ma carte';
-      $('lst-tpl').hidden = !!saved;
       fill();
       initial = snapshot();
       root.hidden = false;
@@ -13970,6 +14675,7 @@
       document.body.classList.add('lst-open');
       root.focus({ preventScroll: true });
       loadBilling().then(() => { if (!root.hidden) update(); });
+      loadDefaults();
     }
     function close() {
       if (root.hidden) return;
@@ -13996,7 +14702,14 @@
 
     $('lst-save').addEventListener('click', async () => {
       const err = LC.check(st);
-      if (err) { $('lst-err').textContent = err; $('lst-err').scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' }); return; }
+      if (err) {
+        $('lst-err').textContent = err;
+        // Erreur dans un texte d'e-mail : son éditeur est ouvert
+        const bad = st.mode === 'custom' && LC.mailsOn(st).find(({ k }) => st.mail.texts[k] && LC.checkText(k, st.mail.texts[k]));
+        if (bad) { const li = $('lst-texts').querySelector('[data-k="' + bad.k + '"]'); if (li && li.querySelector('.lst-text-body').hidden) li.querySelector('.lst-text-head').click(); }
+        $('lst-err').scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+        return;
+      }
       const me = currentUser();
       const pro = me.pro;
       const before = pro.loyalty && pro.loyalty.card;
@@ -14529,6 +15242,8 @@
     HoursEditor.fill(listed && r.hours.length ? r : null);
     $('pl-amen').querySelectorAll('input').forEach((i) => { i.checked = !!(listed && (r.amenities || []).includes(i.value)); });
     ['instagram', 'website', 'order'].forEach((k) => { $('pl-' + k).value = (listed && r.links && r.links[k]) || ''; setFieldError('pl-' + k, ''); });
+    $('pl-google').value = (listed && r.googleReview) || '';
+    setFieldError('pl-google', '');
     $('pl-phone').value = listed ? r.phone || '' : (me.phone || '');
     $('pl-mv').checked = !!(listed && r.mealVouchers);
     setMenuScanStatus('', '');
@@ -15315,6 +16030,9 @@
       if (v === null) fail('pl-' + k, msg);
       else if (v) links[k] = v;
     });
+    const google = normalizeLink('google', $('pl-google').value);
+    if (google === null || (google && !GOOGLE_REVIEW_RE.test(google))) fail('pl-google', 'Lien Google invalide : copiez celui de « Demander des avis » (il commence par https://g.page/ ou https://search.google.com/).');
+    else if (google) links.google_review = google;
     const amenities = [...$('pl-amen').querySelectorAll('input:checked')].map((i) => i.value);
     if (phone && !PHONE_RE.test(compactPhone(phone))) fail('pl-phone', 'Numéro de téléphone invalide.');
     if (firstInvalid) {
@@ -16443,6 +17161,13 @@
           p.textContent = '✉️ ' + plural(n(stats.mails_sent_30), 'e-mail envoyé', 'e-mails envoyés') + ' ces 30 derniers jours' + (n(stats.mails_pending) ? ' · ' + n(stats.mails_pending) + ' en attente' : '') + '.';
           box.appendChild(p);
         }
+        // Expiration des tampons et cadeaux d'anniversaire (mode avancé)
+        const extra = (t) => { const p = document.createElement('p'); p.className = 'ps-sub-state lpro-mails'; p.textContent = t; box.appendChild(p); };
+        if (card.expiry || n(stats.expiring_14) || n(stats.expired_30)) {
+          extra('⏳ ' + (n(stats.expiring_14) > 1 ? n(stats.expiring_14) + ' clients perdent' : n(stats.expiring_14) + ' client perd') + ' ses ' + (card.unit === 'point' ? 'points' : 'tampons')
+            + ' dans les 14 jours sans visite · ' + plural(n(stats.expired_30), 'carte remise', 'cartes remises') + ' à zéro ces 30 derniers jours.');
+        }
+        if (card.birthday || n(stats.birthdays_365)) extra('🎂 ' + plural(n(stats.birthdays_365), 'cadeau d\'anniversaire offert', 'cadeaux d\'anniversaire offerts') + ' ces 12 derniers mois.');
       }
       async function reload() {
         const me = currentUser();
@@ -18168,7 +18893,7 @@
           if (!card) return;
           const b = document.createElement('button');
           b.type = 'button';
-          const pass = LC.pass(card, { balance: Number(c.balance) || 0, shop: c.merchant_name, compact: true, paused: !c.active });
+          const pass = LC.pass(card, { balance: Number(c.balance) || 0, shop: c.merchant_name, compact: true, paused: !c.active, until: c.expires_at });
           const gifts = Number(c.available_count) || 0;
           if (gifts) {
             const badge = document.createElement('span');
@@ -18199,6 +18924,29 @@
         + '<button class="switch" type="button" role="switch" id="mc-mails" aria-labelledby="mc-mails-k"><i></i></button></div></div>'
         + '<p class="lg-foot">Pour un seul restaurant : onglet « Fidélité » de sa fiche.</p>';
       body.appendChild(box);
+      // Anniversaire (jour et mois) : cadeaux des cartes qui en proposent
+      const bday = document.createElement('div');
+      bday.className = 'lcl-sec mycards-bday';
+      bday.innerHTML = '<p class="lg-head">Anniversaire</p><div class="lg"><div class="lg-row"><span class="lg-k">Mon anniversaire<small></small></span><button type="button" class="pill-btn"></button></div></div>'
+        + '<p class="lg-foot">Pour les cadeaux d\'anniversaire des restaurants qui en offrent. Jour et mois seulement, jamais montrés aux restaurants.</p>';
+      body.appendChild(bday);
+      const drawBday = () => {
+        const lg = bday.querySelector('.lg');
+        lg.querySelectorAll('.lg-col').forEach((x) => x.remove());
+        const b = bday.querySelector('.pill-btn');
+        b.hidden = false;
+        bday.querySelector('small').textContent = me.birthday ? 'Le ' + Birthday.text(me.birthday) : 'Non renseigné';
+        b.textContent = me.birthday ? 'Modifier' : 'Indiquer';
+        b.setAttribute('aria-label', me.birthday ? 'Modifier mon anniversaire' : 'Indiquer mon anniversaire');
+      };
+      drawBday();
+      bday.querySelector('.pill-btn').addEventListener('click', (ev) => {
+        ev.currentTarget.hidden = true;
+        const wrap = document.createElement('div');
+        wrap.className = 'lg-row lg-col';
+        bday.querySelector('.lg').appendChild(wrap);
+        Birthday.form(wrap, { done: drawBday, cancel: () => { drawBday(); bday.querySelector('.pill-btn').focus(); } });
+      });
       const sw = $('mc-mails');
       sw.setAttribute('aria-checked', String(me.loyaltyEmails !== false));
       sw.addEventListener('click', async () => {

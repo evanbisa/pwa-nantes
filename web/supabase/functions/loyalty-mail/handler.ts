@@ -1,28 +1,36 @@
 /**
- * Relances des cartes de fidélité : « plus que N visites », « récompense gagnée », « vous nous manquez ».
+ * Relances des cartes de fidélité : bienvenue, « plus que N », récompense gagnée, « vous nous manquez »,
+ * expiration prochaine des tampons, anniversaire.
  *
  * La base décide de chaque relance (réglages du restaurateur, voir la migration loyalty_program) et la met en file ;
  * cette fonction, appelée par la tâche planifiée (pg_cron, jeton « x-cron-token » vérifié par la base), les prend
- * quand elles arrivent à échéance : la base vérifie qu'elles servent encore et crée la notification dans l'appli,
- * puis la fonction envoie l'e-mail (service Brevo ou Resend, clé dans les secrets) aux clients qui l'acceptent.
+ * quand elles arrivent à échéance : la base vérifie qu'elles servent encore, rend l'objet et le texte (texte par
+ * défaut ou rédigé par le restaurateur) et crée la notification dans l'appli, puis la fonction envoie l'e-mail (service Brevo ou Resend, clé dans les secrets) aux clients qui l'acceptent.
  * Sans service d'e-mail configuré, seules les notifications partent.
  *
  * Désinscription en un clic (norme RFC 8058, en-tête List-Unsubscribe) : POST ?unsubscribe=<jeton> ;
  * un GET (lien ouvert dans un navigateur) renvoie vers la page du site qui demande confirmation.
  */
+import { cardColors } from "../_shared/card-colors.ts";
 import { corsHeaders } from "../_shared/cors.ts";
 
 export interface MailRow {
   id: string;
-  kind: "near" | "reward" | "back";
+  kind: "welcome" | "near" | "reward" | "back" | "expiry" | "birthday";
   email: string;
   first_name: string | null;
   merchant_id: string;
   merchant_name: string;
-  card: { name: string; unit: "visit" | "point"; goal: number; icon: string; color: string; terms?: string };
+  card: {
+    name: string; unit: "visit" | "point"; goal: number; icon: string; color: string; bg?: string | null; terms?: string;
+    stamp?: "icon" | "check" | "star" | "heart" | "dot"; shape?: "round" | "square"; layout?: "stamps" | "bar";
+  };
   balance: number | null;
   remaining: number | null;
   reward: string | null;
+  /** Objet et texte rendus par la base (lignes séparées par « \n »). */
+  subject?: string;
+  body?: string;
   note: string;
   unsubscribe: string;
 }
@@ -42,38 +50,44 @@ export interface Deps {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const COLORS: Record<string, string> = {
-  ink: "#16213a", orange: "#ff4d2e", tomato: "#d93a2b", berry: "#b4235a", plum: "#5b3a8c",
-  ocean: "#1f5fa8", forest: "#1f6b45", espresso: "#5a3a26", gold: "#b07d12",
-};
-/** Texte posé sur la couleur de la carte : encre sur l'orange (contraste), blanc ailleurs. */
-const ON_COLOR: Record<string, string> = { orange: "#16213a" };
 
 export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const units = (row: MailRow, n: number) => row.card.unit === "visit" ? (n > 1 ? "visites" : "visite") : (n > 1 ? "points" : "point");
+const units = (row: MailRow, n: number) => (row.card.unit === "visit" ? "tampon" : "point") + (n > 1 ? "s" : "");
+
+/** Tampons de la carte, comme sur le site : icône, coche, étoile, cœur ou plein ; cases vides rondes ou carrées. */
+export function progressText(row: MailRow): string {
+  const c = row.card;
+  if (row.balance === null) return "";
+  if (c.unit === "visit" && c.goal <= 20 && c.layout !== "bar") {
+    const full = c.stamp === "check" ? "✓" : c.stamp === "star" ? "★" : c.stamp === "heart" ? "♥" : c.stamp === "dot"
+      ? (c.shape === "square" ? "■" : "●") : c.icon;
+    const empty = c.shape === "square" ? "□" : "○";
+    return Array.from({ length: c.goal }, (_, i) => (i < (row.balance ?? 0) ? full : empty)).join(" ");
+  }
+  return `${row.balance} / ${c.goal} ${units(row, c.goal)}`;
+}
+
+/** Texte par défaut si la base n'en a pas rendu (ancienne version de la base). */
+function fallback(row: MailRow): { subject: string; body: string } {
+  const hello = row.first_name ? `Bonjour ${row.first_name},` : "Bonjour,";
+  return {
+    subject: `${row.merchant_name} : votre carte de fidélité`,
+    body: `${hello}\nVotre carte « ${row.card.name} » vous attend${row.reward ? ` : ${row.reward}` : ""}.`,
+  };
+}
 
 /** Objet, texte et HTML de la relance (français, vouvoiement). */
 export function compose(row: MailRow, siteUrl: string, functionUrl: string): Mail {
-  const hello = row.first_name ? `Bonjour ${row.first_name},` : "Bonjour,";
-  const n = row.remaining ?? 0;
+  const def = row.subject && row.body ? { subject: row.subject, body: row.body } : fallback(row);
+  const subject = def.subject.replace(/\s+/g, " ").trim();
+  const paragraphs = def.body.split(/\n+/).map((p) => p.trim()).filter(Boolean);
   const cardUrl = `${siteUrl}/?r=${encodeURIComponent(row.merchant_id)}&t=loyalty`;
   const stopUrl = `${siteUrl}/?emails=stop&t=${encodeURIComponent(row.unsubscribe)}`;
-  const subject = row.kind === "reward" ? `🎉 Votre récompense vous attend chez ${row.merchant_name}`
-    : row.kind === "near" ? `Plus que ${n} ${units(row, n)} avant votre récompense chez ${row.merchant_name}`
-    : `${row.merchant_name} pense à vous`;
-  const lead = row.kind === "reward"
-    ? `Votre carte « ${row.card.name} » est complète : ${row.reward ?? "votre récompense"} vous attend. Montrez votre QR code de visite en caisse pour en profiter.`
-    : row.kind === "near"
-    ? `Votre carte « ${row.card.name} » avance : encore ${n} ${units(row, n)} et c'est ${row.reward ? "« " + row.reward + " »" : "votre récompense"}.`
-    : `Cela fait un moment ! Votre carte « ${row.card.name} » vous attend${row.reward ? `, avec « ${row.reward} » au prochain palier (encore ${n} ${units(row, n)})` : ""}.`;
-  const progress = row.card.unit === "visit" && row.balance !== null && row.card.goal <= 20
-    ? Array.from({ length: row.card.goal }, (_, i) => (i < (row.balance ?? 0) ? row.card.icon : "○")).join(" ")
-    : row.balance !== null ? `${row.balance} / ${row.card.goal} ${units(row, row.card.goal)}` : "";
-  const bg = COLORS[row.card.color] ?? COLORS.ink;
-  const fg = ON_COLOR[row.card.color] ?? "#ffffff";
+  const progress = progressText(row);
+  const { bg, fg } = cardColors(row.card);
   const note = row.note.trim();
 
-  const text = [hello, "", lead, note ? `\n« ${note} » — ${row.merchant_name}` : "", "", `Voir ma carte : ${cardUrl}`, "",
+  const text = [paragraphs.join("\n\n"), note ? `\n« ${note} » — ${row.merchant_name}` : "", "", `Voir ma carte : ${cardUrl}`, "",
     `Vous recevez cet e-mail car vous avez une carte de fidélité chez ${row.merchant_name} sur FlashMiam.`,
     `Ne plus recevoir ces e-mails : ${stopUrl}`].join("\n");
   const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head>
@@ -81,8 +95,7 @@ export function compose(row: MailRow, siteUrl: string, functionUrl: string): Mai
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef0f4"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:18px">
 <tr><td style="padding:24px 24px 8px;font-size:15px;font-weight:600">FlashMiam</td></tr>
-<tr><td style="padding:8px 24px 0;font-size:17px;line-height:24px">${esc(hello)}</td></tr>
-<tr><td style="padding:8px 24px 16px;font-size:17px;line-height:24px">${esc(lead)}</td></tr>
+${paragraphs.map((p, i) => `<tr><td style="padding:${i ? 0 : 8}px 24px ${i === paragraphs.length - 1 ? 16 : 8}px;font-size:17px;line-height:24px">${esc(p)}</td></tr>`).join("\n")}
 <tr><td style="padding:0 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${bg};color:${fg};border-radius:16px">
 <tr><td style="padding:18px 20px 4px;font-size:13px;opacity:.85">${esc(row.merchant_name)}</td></tr>
 <tr><td style="padding:0 20px;font-size:22px;font-weight:700;line-height:28px">${esc(row.card.icon)} ${esc(row.card.name)}</td></tr>

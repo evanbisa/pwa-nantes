@@ -20,6 +20,7 @@ Zone couverte : La Roche-sur-Yon et sa couronne.
 | 7 | **Espace restaurateur** (plein écran sur téléphone, grand panneau sur ordinateur ; onglets Accueil, Statistiques, Publier, Avis, Ma fiche) et **statistiques détaillées** : provenance des visites, heures, menu, photos, itinéraires, appels, partages, avis lus, lien Google, vues / « j'aime » / clics de chaque story, clics sur chaque offre, plats aimés, abonnés gagnés et perdus, clients qui reviennent ; comparaison avec la période précédente (7, 30 ou 90 jours) ; masquer temporairement sa fiche | ✅ sur le site complet (`../index.html`) ; migration `20261024090000_analytics.sql` |
 | 6 | Avis (1 à 5 étoiles, réponse du restaurateur, signalement), notifications (promos et stories des restaurants suivis, avis, réponses), alertes push, recherche par plat avec budget, partage d'une fiche, « ferme bientôt » (contour orange moins d'une heure avant la fermeture), « Offres autour de moi » (de la plus proche à la plus lointaine) | ✅ sur le site complet (`../index.html`) ; migration `20261023090000_reviews_notifications.sql`, fonction `send-push` |
 | 10 | **Notifications personnalisées** des restaurateurs (aperçu en direct, envoi tout de suite ou programmé, une par jour et trois par semaine au plus) et **carte de fidélité dans Apple Wallet et Google Wallet** (mise à jour automatique, QR code fixe scanné en caisse) | prêt dans le code ; migration `20261204090000_messages_wallet.sql` **à appliquer**, fonction `wallet` à déployer, comptes Apple / Google à créer (voir 7 ter) |
+| 11 | **Carte de fidélité personnalisable** : réglage « Par défaut » (prêt à l'emploi), « Simple » ou « Avancé » (couleur libre, style et forme des tampons, cases ou barre, cadeau d'anniversaire, expiration des tampons sans visite ou à durée fixe avec e-mail de rappel, textes des e-mails écrits par le restaurateur) ; e-mail de bienvenue ; lien « laisser un avis Google » et proposition de publier aussi son avis sur Google | prêt dans le code ; migration `20261205090000_loyalty_custom.sql` **à appliquer** (après celle du 10), fonctions `loyalty-mail` et `wallet` à redéployer (voir 7 quater) |
 
 ## Connecter le projet à Supabase (≈ 15 min)
 
@@ -184,6 +185,33 @@ Envoi à l'heure choisie : lancer une fois `supabase/manual/messages_wallet_sche
 les 5 minutes libère les messages arrivés à l'heure (`release_merchant_messages` ; un message en retard de plus de
 3 heures est annulé), puis appelle `send-push` et `wallet`.
 
+### 7 quater. Carte de fidélité personnalisable, anniversaire, expiration, avis Google
+Migration `20261205090000_loyalty_custom.sql` (après `20261204090000_messages_wallet.sql`), puis redéployer
+`loyalty-mail` et `wallet` (elles lisent les nouvelles couleurs, formes de tampons et textes). Rien d'autre à régler :
+la tâche planifiée de `loyalty-mail` (toutes les 15 minutes) fait aussi le travail du jour, entre 9 h et 20 h
+(heure de Paris) : remise à zéro des tampons expirés, e-mail de rappel avant l'expiration (une fois par date), cadeaux
+d'anniversaire (aux clients déjà venus, un par an, rattrapage sur 2 jours) et « vous nous manquez ».
+
+- **Réglages** (`merchants.loyalty_card.mode`) : `default` (une récompense en tampons, couleur encre, e-mails de
+  bienvenue, « plus qu'une visite » et « récompense gagnée »), `simple` (les réglages d'avant), `custom` (avancé).
+  Une carte enregistrée avant cette version est lue comme `simple`. La base vérifie chaque carte
+  (`is_valid_loyalty_card`) avec les mêmes règles que le studio : couleur libre lisible (contraste de 4,5:1 avec un
+  texte blanc ou encre, `private.loyalty_fg`), textes d'e-mails sans lien ni balise, étiquettes connues seulement.
+- **Textes des e-mails** : `mail.texts.{welcome,near,reward,back,expiry,birthday}` = `{ subject, body }`, sinon
+  ceux de `loyalty_mail_defaults()`. Étiquettes : `{prenom}`, `{restaurant}`, `{carte}`, `{solde}`, `{reste}`,
+  `{recompense}`, `{date}` (expiration et anniversaire seulement), remplacées par `private.loyalty_render` au moment
+  de l'envoi (même règle que `LC.render` dans `index.html`, pour l'aperçu).
+- **Expiration** (`expiry: { type: idle|fixed, days, warn }`) : `idle`, remise à zéro après N jours sans visite ;
+  `fixed`, N jours après le premier tampon de la carte en cours. Jamais rétroactive : le délai ne part pas avant le
+  jour où la règle est enregistrée (`merchants.loyalty_expiry_from`). Le solde affiché est 0 dès la date passée, même
+  avant le passage de la tâche planifiée.
+- **Anniversaire** (`birthday: { label, days }`) : le client indique jour et mois (`set_my_birthday`,
+  `profiles.birth_month` / `birth_day`, jamais l'année, jamais visibles des restaurateurs).
+- **Avis Google** : Google ne permet à aucune application de publier un avis à la place d'un client. Après un avis
+  sur FlashMiam, le client se voit proposer (quelle que soit sa note : pas de tri des avis, interdit par Google) de
+  copier son texte et d'ouvrir le lien « laisser un avis » du restaurant (`merchants.links.google_review`, saisi dans
+  « Ma fiche », adresses Google seulement), sinon sa page Google Maps.
+
 ### 7 ter. Carte de fidélité dans le Wallet du téléphone (Apple Wallet, Google Wallet)
 `supabase/functions/wallet/` : le client ajoute sa carte de fidélité au Wallet de son téléphone (onglet « Fidélité »
 de la fiche). La carte montre le solde, la prochaine récompense et un **QR code fixe** que le restaurateur scanne en
@@ -242,6 +270,7 @@ aussi le projet Supabase actif (l'offre gratuite le met en pause après 7 jours 
 | E-mail | `auth.users` (schéma non exposé par l'API) | personne côté navigateur | l'utilisateur, via Supabase Auth |
 | Prénom, nom, téléphone | `profiles` | son propriétaire | son propriétaire (pas le rôle) |
 | Sexe, année de naissance (facultatifs) | `profiles` | son propriétaire ; les restaurateurs n'ont que des totaux, à partir de 5 personnes | son propriétaire |
+| Anniversaire : jour et mois (facultatif) | `profiles.birth_month`, `birth_day` | son propriétaire ; les restaurateurs : le nombre de cadeaux offerts seulement | son propriétaire (`set_my_birthday`) |
 | Fiche : nom, catégorie, menu, horaires, statut… | `merchants` | **tout le monde**, si publiée et ouverte | son propriétaire |
 | SIRET, raison sociale | `merchant_private` | son propriétaire | le serveur uniquement (clé secrète) |
 | Abonnement du restaurateur (formule, période, échéance) | `merchant_subscriptions` | le restaurateur | le serveur (fonctions `whop-billing` et `whop-webhook`, d'après Whop) ; le restaurateur seulement en mode « démonstration », tant que le paiement Whop est fermé |

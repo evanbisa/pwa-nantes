@@ -4,7 +4,7 @@
  * lien « Ajouter à Google Wallet » (jeton JWT signé, qui ne contient que la référence de la carte).
  * Documentation : developers.google.com/wallet (Loyalty cards, REST API, JWT « savetowallet »).
  */
-import { appLink, availableText, colorsOf, formatCode, howText, type PassData, privacyText, rewardsText, statusOf,
+import { appLink, availableText, colorsOf, expiryDate, formatCode, howText, type PassData, privacyText, rewardsText, statusOf,
   unitWord } from "./card.ts";
 
 export const WALLET_API = "https://walletobjects.googleapis.com/walletobjects/v1";
@@ -30,7 +30,14 @@ const fr = (value: string) => ({ defaultValue: { language: "fr-FR", value } });
 
 /** Adresse de l'image de la bande : décrite entièrement dans l'adresse (aucune donnée personnelle, mise en cache par Google). */
 export function stripUrl(functionUrl: string, d: PassData): string {
-  const q = new URLSearchParams({ c: d.card.color, u: d.card.unit, g: String(d.card.goal), b: String(d.balance), m: d.card.rewards.map((r) => r.at).join(".") });
+  const { bgHex } = colorsOf(d.card);
+  const q = new URLSearchParams({
+    c: d.card.color === "custom" ? bgHex.slice(1) : d.card.color, u: d.card.unit, g: String(d.card.goal), b: String(d.balance),
+    m: d.card.rewards.map((r) => r.at).join("."),
+  });
+  if (d.card.stamp && d.card.stamp !== "icon") q.set("s", d.card.stamp);
+  if (d.card.shape === "square") q.set("h", "square");
+  if (d.card.layout === "bar") q.set("l", "bar");
   return `${functionUrl}/strip.png?${q}`;
 }
 
@@ -40,7 +47,7 @@ export function loyaltyClass(d: PassData, cfg: GoogleConfig) {
     issuerName: d.merchant.name.slice(0, 40),
     programName: d.card.name,
     programLogo: { sourceUri: { uri: `${cfg.siteUrl.replace(/\/+$/, "")}/icon-1024.png` }, contentDescription: fr("Logo FlashMiam") },
-    hexBackgroundColor: colorsOf(d.card.color).bgHex,
+    hexBackgroundColor: colorsOf(d.card).bgHex,
     countryCode: "FR",
     reviewStatus: "UNDER_REVIEW",
     multipleDevicesAndHoldersAllowedStatus: "ONE_USER_ALL_DEVICES",
@@ -57,6 +64,8 @@ export function loyaltyObject(d: PassData, cfg: GoogleConfig) {
   if (d.next && c.active && d.merchant.published) {
     modules.push({ id: "next", header: "Prochaine récompense", body: `${d.next.label} : encore ${d.next.remaining} ${unitWord(c.unit, d.next.remaining)}` });
   }
+  const until = expiryDate(d);
+  if (until && !status) modules.push({ id: "expires", header: "Remise à zéro", body: `Vos ${units} seront remis à zéro le ${until} : passez avant pour les garder.` });
   modules.push({ id: "how", header: "Comment ça marche", body: howText(d) });
   modules.push({ id: "rewards", header: "Récompenses", body: rewardsText(c) });
   if (c.terms.trim()) modules.push({ id: "terms", header: "Conditions du restaurant", body: c.terms.trim() });

@@ -1410,6 +1410,137 @@ select t.fails($$ select public.requeue_wallet_updates(array['x']) $$, 'wallet :
 reset role;
 select set_config('request.jwt.claims', '', false);
 
+
+-- ===== Carte personnalisable : design, anniversaire, expiration des tampons, e-mails rédigés, avis Google =====
+reset role;
+select set_config('request.jwt.claims', '', false);
+-- (Inès : compte étudiant créé plus haut ; QR codes des scénarios précédents vieillis)
+update visit_passes set created_at = created_at - interval '2 hours', expires_at = expires_at - interval '2 hours' where user_id = '66666666-6666-6666-6666-666666666666';
+select set_config('test.card2', '{"mode":"custom","name":"Club Burger","unit":"visit","rewards":[{"at":4,"label":"Un menu offert"}],"color":"custom","bg":"#123456","icon":"🍔","stamp":"heart","shape":"square","layout":"stamps","birthday":{"label":"Un dessert offert","days":14},"expiry":{"type":"idle","days":60,"warn":7},"mail":{"welcome":true,"near":[1],"reward":true,"expiry":true,"texts":{"near":{"subject":"Encore {reste}, {prenom} !","body":"Plus que {reste} avant : {recompense}. À bientôt chez {restaurant}."}}}}', false);
+select set_config('test.bad', '{"name":"Club","unit":"visit","rewards":[{"at":4,"label":"Un menu"}]}', false);
+set role anon;
+select t.ok((select count(*) = 6 and bool_and(private.loyalty_text_ok(value, key)) from jsonb_each(public.loyalty_mail_defaults())),
+  'e-mails : 6 textes par défaut, lisibles par tous, tous valides');
+reset role;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"color":"custom","bg":"#808080"}'), 'couleur libre trop peu lisible (texte blanc ou foncé) refusée');
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"color":"ink","bg":"#123456"}'), 'couleur libre sans « custom » refusée');
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"stamp":"skull"}'), 'forme de tampon hors liste refusée');
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"birthday":{"label":"Un dessert","days":10}}'), 'anniversaire : durée hors liste refusée');
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"expiry":{"type":"idle","days":20,"warn":7}}'), 'expiration : moins de 30 jours refusé');
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"expiry":{"type":"idle","days":30,"warn":5}}'), 'expiration : relance hors liste (3, 7 ou 14 jours avant) refusée');
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"mail":{"texts":{"near":{"subject":"Promo","body":"Commandez sur https://pirate.example"}}}}'), 'e-mail rédigé : lien refusé');
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"mail":{"texts":{"near":{"subject":"Promo","body":"<b>Bonjour</b> {prenom}"}}}}'), 'e-mail rédigé : balise refusée');
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"mail":{"texts":{"near":{"subject":"Bonjour {nom}","body":"Plus que {reste} !"}}}}'), 'e-mail rédigé : étiquette inconnue refusée');
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"mail":{"texts":{"near":{"subject":"Avant le {date}","body":"Plus que {reste} !"}}}}'), 'e-mail rédigé : {date} réservée à l''expiration et à l''anniversaire');
+select t.fails(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.bad')::jsonb || '{"mail":{"texts":{"spam":{"subject":"Bonjour","body":"Plus que {reste} !"}}}}'), 'e-mail rédigé : relance inconnue refusée');
+select t.ok(t.affected(format($$update merchants set loyalty_card = %L where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, current_setting('test.card2'))) = 1,
+  'carte avancée enregistrée (couleur libre, cœurs carrés, anniversaire, expiration, e-mail rédigé)');
+select t.fails($$update merchants set loyalty_expiry_from = now() - interval '1 year' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'expiration : la date d''effet est tenue par la base');
+select t.ok(t.affected($$update merchants set links = '{"google_review":"https://g.page/r/CdEf123_xyz/review"}' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$) = 1, 'avis Google : lien de la fiche Google enregistré');
+select t.fails($$update merchants set links = '{"google_review":"https://pirate.example/review"}' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'avis Google : lien hors Google refusé');
+select t.fails($$update merchants set links = '{"google_review":"http://g.page/r/CdEf123/review"}' where id = 'aaaaaaaa-0000-0000-0000-000000000005'$$, 'avis Google : lien non sécurisé refusé');
+reset role;
+select t.ok((select loyalty_expiry_from > now() - interval '1 minute' and loyalty_active from merchants where id = 'aaaaaaaa-0000-0000-0000-000000000005'), 'expiration : jamais rétroactive (délai compté d''aujourd''hui)');
+select t.ok((select x -> 'card' ->> 'fg' = '#ffffff' and x -> 'card' ->> 'bg' = '#123456' and x -> 'card' ->> 'stamp' = 'heart' and x -> 'card' ->> 'shape' = 'square'
+  from (select private.wallet_pass_data(serial) x from wallet_passes where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005' limit 1) q), 'Wallet : couleur libre (texte blanc choisi), cœurs carrés');
+
+-- Inès : anniversaire (jour et mois), première visite → bienvenue
+select set_config('request.jwt.claims', '{"sub":"66666666-6666-6666-6666-666666666666","role":"authenticated"}', false);
+set role authenticated;
+select t.fails($$select public.set_my_birthday(2, 30)$$, 'anniversaire : 30 février refusé');
+select t.fails($$update profiles set birth_month = 13, birth_day = 1 where id = '66666666-6666-6666-6666-666666666666'$$, 'anniversaire : mois impossible refusé');
+select t.ok(public.set_my_birthday(extract(month from now() at time zone 'Europe/Paris')::int, extract(day from now() at time zone 'Europe/Paris')::int),
+  'anniversaire : la cliente donne son jour et son mois');
+select set_config('test.lt5', (select token from public.issue_visit_pass('aaaaaaaa-0000-0000-0000-000000000005')), false);
+reset role;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select count(*) = 0 from profiles where birth_month is not null), 'anniversaire : jamais visible par le restaurateur');
+select set_config('test.r', (public.redeem_visit_pass(current_setting('test.lt5')) -> 'loyalty')::text, false);
+select t.ok((select (x ->> 'balance')::int = 1 and (x ->> 'expires_at')::timestamptz between now() + interval '59 days' and now() + interval '61 days'
+  from (select current_setting('test.r')::jsonb x) q), '1re visite : 1 tampon, à utiliser dans les 60 jours sans visite');
+reset role;
+select t.ok((select count(*) = 1 from loyalty_mails where user_id = '66666666-6666-6666-6666-666666666666' and kind = 'welcome' and status = 'pending'
+  and send_after > now() + interval '9 minutes'), 'bienvenue : relance mise en file (10 minutes après la visite)');
+select t.ok((select count(*) = 0 from loyalty_mails where user_id = '66666666-6666-6666-6666-666666666666' and kind <> 'welcome'), 'bienvenue : une seule relance pour la première visite');
+select t.ok((private.loyalty_upkeep(true) ->> 'birthday')::int = 1, 'anniversaire : cadeau offert à la cliente déjà venue');
+select t.ok((private.loyalty_upkeep(true) ->> 'birthday')::int = 0, 'anniversaire : un seul cadeau par an');
+select t.ok((select count(*) = 1 from loyalty_rewards where user_id = '66666666-6666-6666-6666-666666666666' and birthday and reward = 'Un dessert offert'
+  and expires_at between now() + interval '13 days' and now() + interval '15 days'), 'anniversaire : cadeau valable 14 jours');
+update loyalty_mails set send_after = now() where user_id = '66666666-6666-6666-6666-666666666666' and kind = 'welcome';
+insert into loyalty_mails (merchant_id, user_id, kind, remaining, reward, created_at) values
+  ('aaaaaaaa-0000-0000-0000-000000000005', '66666666-6666-6666-6666-666666666666', 'near', 3, 'Un menu offert', now() + interval '1 second');
+set role service_role;
+select set_config('test.claim2', (select jsonb_agg(x) from jsonb_array_elements(public.claim_loyalty_mails(50, false)) x where x ->> 'email' = 'ines@etu.fr')::text, false);
+reset role;
+select t.ok((select x ->> 'subject' = 'Bienvenue dans la carte fidélité de Chez Sam'
+    and x ->> 'body' = E'Bonjour Inès,\nMerci pour votre visite ! Votre carte « Club Burger » est ouverte : vous avez 1 tampon. Prochaine récompense dans 3 tampons : Un menu offert.'
+  from jsonb_array_elements(current_setting('test.claim2')::jsonb) x where x ->> 'kind' = 'welcome'), 'e-mail de bienvenue : texte par défaut rendu (prénom, carte, solde, prochaine récompense)');
+select t.ok((select x ->> 'subject' = 'Joyeux anniversaire de la part de Chez Sam' and x ->> 'body' like '%vous offre : Un dessert offert. C''est valable jusqu''au ' || private.fr_day(now() + interval '14 days') || '%'
+  from jsonb_array_elements(current_setting('test.claim2')::jsonb) x where x ->> 'kind' = 'birthday'), 'e-mail d''anniversaire : cadeau et date limite');
+select t.ok((select x ->> 'subject' = 'Encore 3 tampons, Inès !' and x ->> 'body' = 'Plus que 3 tampons avant : Un menu offert. À bientôt chez Chez Sam.'
+  from jsonb_array_elements(current_setting('test.claim2')::jsonb) x where x ->> 'kind' = 'near'), 'e-mail rédigé par le restaurateur : étiquettes remplacées');
+select t.ok((select count(*) = 3 and bool_and(tab = 'loyalty') from notifications where user_id = '66666666-6666-6666-6666-666666666666' and kind = 'loyalty'),
+  'relances : une notification chacune (objet en titre), ouvre l''onglet fidélité');
+select t.ok(private.loyalty_render('Bonjour {prenom}, merci {prenom} !', '{"prenom":""}') = 'Bonjour, merci !', 'e-mails : prénom inconnu, ponctuation nettoyée');
+select t.ok(private.loyalty_render('{restaurant} {date}', '{"restaurant":"Chez {date}","date":"1er mars"}') = 'Chez (date) 1er mars', 'e-mails : accolades des noms neutralisées');
+set role service_role;
+select public.finish_loyalty_mail((x ->> 'id')::uuid, true) from jsonb_array_elements(current_setting('test.claim2')::jsonb) x;
+reset role;
+
+-- Expiration : relance 7 jours avant, remise à zéro, nouvelle carte à la visite suivante
+update merchants set loyalty_expiry_from = now() - interval '100 days' where id = 'aaaaaaaa-0000-0000-0000-000000000005';
+update loyalty_members set last_visit_at = now() - interval '55 days', last_at = now() - interval '55 days', cycle_started_at = now() - interval '55 days'
+ where user_id = '66666666-6666-6666-6666-666666666666';
+select t.ok((private.loyalty_upkeep(true) ->> 'expiry')::int = 1, 'expiration : relance 7 jours avant la remise à zéro');
+select t.ok((private.loyalty_upkeep(true) ->> 'expiry')::int = 0, 'expiration : une seule relance par date');
+set role service_role;
+select set_config('test.claim3', (select jsonb_agg(x) from jsonb_array_elements(public.claim_loyalty_mails(50, false)) x where x ->> 'email' = 'ines@etu.fr')::text, false);
+reset role;
+select t.ok((select x ->> 'subject' = 'Chez Sam : votre carte sera remise à zéro le ' || private.fr_day(now() + interval '5 days') and x ->> 'body' like '%Vous avez 1 tampon sur votre carte%'
+  from jsonb_array_elements(current_setting('test.claim3')::jsonb) x where x ->> 'kind' = 'expiry'), 'e-mail d''expiration : date de la remise à zéro et solde');
+select set_config('request.jwt.claims', '{"sub":"66666666-6666-6666-6666-666666666666","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select (x ->> 'balance')::int = 1 and (x ->> 'expires_at')::timestamptz between now() + interval '4 days' and now() + interval '6 days' and (x ->> 'birthday_set')::boolean
+  and x -> 'birthday' ->> 'label' = 'Un dessert offert' and jsonb_array_length(x -> 'available') = 1 and (x -> 'available' -> 0 ->> 'birthday')::boolean
+  from (select public.my_loyalty('aaaaaaaa-0000-0000-0000-000000000005') x) q), 'la cliente voit la date d''expiration et son cadeau d''anniversaire');
+reset role;
+update loyalty_members set last_visit_at = now() - interval '61 days' where user_id = '66666666-6666-6666-6666-666666666666';
+select set_config('request.jwt.claims', '{"sub":"66666666-6666-6666-6666-666666666666","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((public.my_loyalty('aaaaaaaa-0000-0000-0000-000000000005') ->> 'balance')::int = 0, 'expiration : solde affiché à zéro dès la date passée');
+reset role;
+select t.ok((private.loyalty_upkeep(true) ->> 'reset')::int = 1, 'expiration : tampons remis à zéro par la tâche planifiée');
+select t.ok((select balance = 0 and expired_points = 1 and expired_at > now() - interval '1 minute' and cycle_started_at is null from loyalty_members
+  where user_id = '66666666-6666-6666-6666-666666666666'), 'expiration : remise à zéro notée (1 tampon perdu)');
+select t.ok((select count(*) = 1 from wallet_updates) or not exists (select 1 from wallet_passes w where w.user_id = '66666666-6666-6666-6666-666666666666'),
+  'expiration : carte du Wallet à mettre à jour (si ajoutée)');
+select set_config('request.jwt.claims', '{"sub":"66666666-6666-6666-6666-666666666666","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select x -> 'history' -> 0 ->> 'kind' = 'expired' and (x -> 'history' -> 0 ->> 'points')::int = 1 from (select public.my_loyalty('aaaaaaaa-0000-0000-0000-000000000005') x) q),
+  'expiration : visible dans l''historique de la cliente');
+reset role;
+-- Visite après la date (tâche pas encore passée) : remise à zéro au moment de la visite, puis le nouveau tampon
+update visits set visited_at = visited_at - interval '1 hour' where merchant_id = 'aaaaaaaa-0000-0000-0000-000000000005';
+update loyalty_members set balance = 2, last_visit_at = now() - interval '61 days' where user_id = '66666666-6666-6666-6666-666666666666';
+select set_config('request.jwt.claims', '{"sub":"66666666-6666-6666-6666-666666666666","role":"authenticated"}', false);
+set role authenticated;
+select set_config('test.lt6', (select token from public.issue_visit_pass('aaaaaaaa-0000-0000-0000-000000000005')), false);
+reset role;
+select set_config('request.jwt.claims', '{"sub":"55555555-5555-5555-5555-555555555555","role":"authenticated"}', false);
+set role authenticated;
+select t.ok((select (x ->> 'expired')::int = 2 and (x ->> 'balance')::int = 1 and (x ->> 'welcome')::int = 0
+  from (select public.redeem_visit_pass(current_setting('test.lt6')) -> 'loyalty' x) q), 'visite après expiration : 2 tampons perdus, nouvelle carte à 1 tampon');
+select t.ok((select (x ->> 'birthdays_365')::int = 1 and (x ->> 'expired_30')::int = 1 from (select public.my_loyalty_stats() x) q), 'statistiques : cadeaux d''anniversaire et cartes expirées');
+-- Règle changée (date fixe, 90 jours) : le délai repart d'aujourd'hui pour tout le monde
+update merchants set loyalty_card = jsonb_set(loyalty_card, '{expiry}', '{"type":"fixed","days":90,"warn":14}') where id = 'aaaaaaaa-0000-0000-0000-000000000005';
+reset role;
+select t.ok((select private.loyalty_expiry(m.loyalty_card, m.loyalty_expiry_from, mem) between now() + interval '89 days' and now() + interval '91 days'
+  from loyalty_members mem join merchants m on m.id = mem.merchant_id where mem.user_id = '66666666-6666-6666-6666-666666666666'), 'expiration « date fixe » : 90 jours, comptés à partir du changement');
+select set_config('request.jwt.claims', '', false);
+
 \set QUIET off
 select (case when ok then '  ✔ ' else '  ✘ ' end) || label as resultat from t.results order by n;
 select count(*) filter (where not ok) as echecs, count(*) as total from t.results;
